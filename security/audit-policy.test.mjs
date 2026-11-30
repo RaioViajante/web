@@ -378,7 +378,11 @@ test("docs/security-maintenance.md names every exception and its expiry", async 
     assert.ok(doc.includes(e.package), `${e.package} is not in the doc`);
     assert.ok(doc.includes(e.expires), `${e.expires} is not in the doc`);
   }
-  for (const withdrawn of ["GHSA-vfj7-8cjw-p6xm", "GHSA-hp3w-g68c-fv3c"]) {
+  for (const withdrawn of [
+    "GHSA-vfj7-8cjw-p6xm",
+    "GHSA-hp3w-g68c-fv3c",
+    "GHSA-gcqx-w48m-w2h4",
+  ]) {
     assert.ok(doc.includes(withdrawn), `${withdrawn} is not in the doc`);
   }
 });
