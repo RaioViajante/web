@@ -20,6 +20,11 @@ export const gear: GearItem[] = [
   },
   { name: "Apple Pencil Pro", category: "stylus" },
   {
+    name: "Apple iPhone 18 Pro",
+    category: "phone",
+    url: "https://meli.la/1YfjjBK",
+  },
+  {
     name: "LG UltraGear 34-inch · 160 Hz",
     category: "monitor",
     url: "https://meli.la/14oybLi",
