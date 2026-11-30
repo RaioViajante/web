@@ -22,11 +22,7 @@ fails too. The rules are pure code with fixture tests
 
 ### Temporary exceptions
 
-There is currently one dependency-audit exception, reviewed on 2026-10-29 and
-expiring 2026-12-28: `deepmerge` 4.3.1 (GHSA-gcqx-w48m-w2h4, low, prototype
-poisoning in `mergeObject()`). Only Jest's `jest-config` reaches it, in dump's
-test tooling; `pnpm audit --prod` reports no production path. 4.3.1 is the latest
-release and the advisory has no patched version, so there is nothing to upgrade.
+There are currently no dependency-audit exceptions.
 
 Any exception is not a permanent waiver. It must expire no more than 60
 days after its decision. When the date passes, the gate fails and a person must
@@ -168,6 +164,25 @@ the lockfile still includes `sprintf-js` 1.0.3 through dump's `gray-matter >
 js-yaml > argparse` and Jest's development tooling. There is no patched
 `sprintf-js` release or dependency upgrade for this withdrawn advisory. The
 gate still fails on any new advisory, including a future one for this package.
+
+The former `deepmerge` exception (GHSA-gcqx-w48m-w2h4) was removed after GitHub
+[withdrew the advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) on
+2026-11-16. It is no longer reported by the full or production pnpm audit; the
+lockfile still includes `deepmerge` 4.3.1 only through Jest's `jest-config` in
+dump's test tooling, and `pnpm why -r --prod deepmerge` reports no production
+path. 4.3.1 remains the latest release, so there is no patched dependency update
+to make. The gate still fails on any new advisory, including a future one for
+this package.
+
+### Next.js (November 2026)
+
+Between 2026-11-16 and 2026-11-19 GitHub published seven moderate Next.js
+advisories affecting the `next` 16.4.1 that root and dump used
+(GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2,
+GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj and
+GHSA-vvgp-ww4w-46vf), all fixed in 16.4.5, and `dependency-audit` failed on
+every branch. Root and dump moved `next` and `eslint-config-next` to 16.4.6, the
+latest 16.4 release. No exception was added.
 
 ## Dependabot
 
