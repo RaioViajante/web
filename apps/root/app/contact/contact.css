@@ -539,6 +539,11 @@ h2 + .ct-group {
   .ct-sticky.is-on {
     transform: none;
   }
+  /* Same fill as .about-button: keep the label off the shared a:hover color. */
+  .ct-sticky:hover,
+  .ct-sticky:focus-visible {
+    color: var(--bg);
+  }
   .ct-sticky__address {
     flex: 1 1 auto;
     overflow: hidden;
