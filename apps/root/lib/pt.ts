@@ -797,6 +797,7 @@ export const ptGearCategories: Record<string, string> = {
   laptop: "notebook",
   tablet: "tablet",
   stylus: "caneta",
+  phone: "celular",
   monitor: "monitor",
   keyboard: "teclado",
   mouse: "mouse",
