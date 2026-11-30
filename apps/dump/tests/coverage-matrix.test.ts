@@ -38,6 +38,7 @@ const PORTUGUESE_ORIGINALS = [
   "algumas-coisas-nao-sabem-como-terminar",
   "acho-que-nao-deveriamos-ter-conseguido-fazer-isso",
   "eu-queria-um-lugar-para-guardar-todas-essas-musicas",
+  "eu-estava-procurando-um-emprego",
 ];
 
 // When each work's original first went public (UTC), from the original's
@@ -56,10 +57,11 @@ const ORIGINAL_DATES: Record<string, string> = {
   "algumas-coisas-nao-sabem-como-terminar": "2026-10-30",
   "acho-que-nao-deveriamos-ter-conseguido-fazer-isso": "2026-11-02",
   "eu-queria-um-lugar-para-guardar-todas-essas-musicas": "2026-11-03",
+  "eu-estava-procurando-um-emprego": "2026-11-29",
 };
 
 describe("works x locale coverage", () => {
-  it("covers all thirteen published works", () => {
+  it("covers all fourteen published works", () => {
     expect([...works.keys()].sort()).toEqual(
       [...ENGLISH_ORIGINALS, ...PORTUGUESE_ORIGINALS].sort(),
     );
