@@ -12,6 +12,13 @@ import { RECORDED_BEFORE_UPDATE, VERIFIED_UPDATES } from "./verified-updates";
 // frozen pre-migration set; everything else below must stay untouched.
 const ADDED_ENGLISH = [
   {
+    slug: "i-was-looking-for-a-job",
+    contentId: "eu-estava-procurando-um-emprego",
+    originalLocale: "pt-BR",
+    publishedAt: "2026-11-29",
+    tags: ["personal", "writing"],
+  },
+  {
     slug: "i-wanted-somewhere-to-put-all-these-songs",
     contentId: "eu-queria-um-lugar-para-guardar-todas-essas-musicas",
     originalLocale: "pt-BR",
