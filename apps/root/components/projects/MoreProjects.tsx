@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { lastLowered } from "./step";
 
 /**
  * The projects grid on /projects: the first cards always, the rest behind a
@@ -22,7 +23,11 @@ export function MoreProjects({
   const id = useId();
   return (
     <>
-      <div className="pj-pks" id={id}>
+      <div
+        className="pj-pks"
+        id={id}
+        data-last-lowered={lastLowered(first.length + (open ? rest.length : 0))}
+      >
         {first}
         {rest.map((card, index) => (
           <div key={index} className="pj-pks__more" hidden={!open}>

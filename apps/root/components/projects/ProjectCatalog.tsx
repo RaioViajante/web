@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { countLabel } from "../../lib/count-label";
 import type { ProjectCategory } from "../../lib/projects";
+import { lastLowered } from "./step";
 
 type Filter = ProjectCategory | "all";
 
@@ -60,7 +61,10 @@ export function ProjectCatalog({
           )}
         </p>
       </div>
-      <div className="pj-grid">
+      {/* An even count ends on a lowered tile; the grid then leaves room for
+          its step (pages.css). Computed here because :has() with
+          nth-child(of) is not re-evaluated when only `hidden` changes. */}
+      <div className="pj-grid" data-last-lowered={lastLowered(shown)}>
         {items.map((item) => (
           <div
             key={item.id}
