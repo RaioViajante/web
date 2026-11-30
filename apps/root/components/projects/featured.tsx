@@ -19,6 +19,7 @@ import { MiniSketch } from "./catalog-minis";
 import { MoreProjects } from "./MoreProjects";
 import { projectCards } from "./project-cards";
 import { QuadraArt } from "./QuadraArt";
+import { lastLowered } from "./step";
 import { StuccoArt } from "./StuccoArt";
 import "@raioviajante/design/project-art.css";
 
@@ -60,7 +61,10 @@ export function ProjectsBody({ locale }: { locale: LocaleId }) {
 
       <Section number="02.1" title={copy.page.cases} id="cases-heading">
         <p className="pj-lead">{copy.page.casesLead}</p>
-        <div className="pj-pks pj-cases">
+        <div
+          className="pj-pks pj-cases"
+          data-last-lowered={lastLowered(cases.length)}
+        >
           {cases.map((item, index) => (
             <CaseCard
               key={item.id}

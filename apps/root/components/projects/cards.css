@@ -156,7 +156,10 @@
 }
 
 /* the project and case cards of the home page and /projects: two columns,
-   the second a step lower */
+   the second a step lower. The step is a shift, not a margin, so the rows keep
+   the same 22px between cards as between the columns. When the last shown
+   card is a lowered one (an even count, marked data-last-lowered by the
+   markup), the grid makes room for the step below it. */
 
 .pj-pks {
   display: grid;
@@ -166,7 +169,11 @@
 }
 
 .pj-pks > :nth-child(even) {
-  margin-top: 26px;
+  transform: translateY(26px);
+}
+
+.pj-pks[data-last-lowered] {
+  padding-bottom: 26px;
 }
 
 .pj-pks__more {
@@ -351,7 +358,10 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .pj-pks > :nth-child(even) {
-    margin-top: 0;
+    transform: none;
+  }
+  .pj-pks[data-last-lowered] {
+    padding-bottom: 0;
   }
   .pj-pk__body {
     padding: 18px 14px 10px;

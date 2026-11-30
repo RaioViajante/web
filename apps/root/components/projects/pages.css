@@ -137,9 +137,17 @@
   display: none;
 }
 
-/* Two columns, the second a step lower; filtering keeps the step on the shown tiles. */
+/* Two columns, the second a step lower; filtering keeps the step on the shown
+   tiles. The step is a shift, not a margin, so the rows keep the same 16px
+   between tiles as between the columns. When the last shown tile is a lowered
+   one (an even count, marked data-last-lowered by ProjectCatalog), the grid
+   makes room for the step below it. */
 .pj-grid > .pj-grid__item:nth-child(even of :not([hidden])) {
-  margin-top: 26px;
+  transform: translateY(26px);
+}
+
+.pj-grid[data-last-lowered] {
+  padding-bottom: 26px;
 }
 
 .pj-tile__body {
@@ -222,7 +230,10 @@
     margin-left: 0;
   }
   .pj-grid > .pj-grid__item:nth-child(even of :not([hidden])) {
-    margin-top: 0;
+    transform: none;
+  }
+  .pj-grid[data-last-lowered] {
+    padding-bottom: 0;
   }
   .pj-filters__shown {
     width: 100%;

@@ -5,6 +5,7 @@ import { featuredProjects } from "../../lib/projects";
 import { routes } from "../../lib/routes";
 import { projectsCopyFor } from "./copy";
 import { projectCards } from "./project-cards";
+import { lastLowered } from "./step";
 
 /** The home page's project section (00.1): the same cards as /projects. */
 export function HomeProjects({ locale }: { locale: LocaleId }) {
@@ -16,7 +17,12 @@ export function HomeProjects({ locale }: { locale: LocaleId }) {
       id="projects-heading"
       index
     >
-      <div className="pj-pks">{projectCards(locale, featuredProjects)}</div>
+      <div
+        className="pj-pks"
+        data-last-lowered={lastLowered(featuredProjects.length)}
+      >
+        {projectCards(locale, featuredProjects)}
+      </div>
       <div className="pj-home-more">
         <LeaderRow
           linkComponent={Link}
