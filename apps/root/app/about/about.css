@@ -225,6 +225,13 @@
   border-color: var(--bg);
 }
 
+/* The shared `a:hover` sets the link color to --fg, the button's own fill;
+   keep the label on --bg so it stays readable. */
+.about-button:hover,
+.about-button:focus-visible {
+  color: var(--bg);
+}
+
 .about-button:hover .about-arrow,
 .about-button:focus-visible .about-arrow {
   transform: translateX(3px);
