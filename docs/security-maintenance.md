@@ -75,7 +75,8 @@ range covers every release below 11.0.1, but the vulnerable function
 checked by reading the source and by a bounded reproduction (separate process,
 256 MB heap, 20 s deadline) using the pattern from the upstream fix's test: 10.2.6
 built 256, 1,024, 4,096 and 8,192 pattern sets for 8, 10, 12 and 13 repetitions,
-3.1.5 built one, and 11.0.3 and the shim stop at the `braceExpandMax` limit. None
+3.1.5 built one, and 11.0.3 (the shim's release at the time) stopped at the
+`braceExpandMax` limit. None
 of eslint, `@eslint/config-array`, `@eslint/eslintrc` or the three plugins sets
 `optimizationLevel`; the default is 1. Replacing 3.1.5 removes a release the
 audit flags without evidence of exposure, and puts the code with the upstream
@@ -83,8 +84,9 @@ fix in its place. The 11.0.3 fix bounds the work (it stops splitting at
 `braceExpandMax`, 100,000 by default, and skips the quadratic comparison above
 1,000 sets); it does not make an unusually large pattern free.
 
-**Verified compatibility.** In an ad hoc comparison against minimatch 3.1.5
-itself (a script run once, not kept in the repository), the callable form agreed
+**Verified compatibility.** These measurements were made with minimatch 11.0.3
+in October 2026 and were not re-run for 11.0.10 (see December 2026 below). In an
+ad hoc comparison against minimatch 3.1.5 itself (a script run once, not kept in the repository), the callable form agreed
 in 5,730 of 5,733 combinations of 21 patterns, 21 paths and 13 option sets, and
 the `Minimatch` class used by eslint, eslintrc and config-array agreed in 1,323
 of 1,323. The three differences are `!(a|b)*` with `nonegate: true`, which no
@@ -140,9 +142,6 @@ remaining minimatch and glob overrides can be reviewed one by one. Watch
 [jsx-eslint/eslint-plugin-jsx-a11y](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y)
 and [isaacs/minimatch](https://github.com/isaacs/minimatch).
 
-The measurements above were made with minimatch 11.0.3, the version the shim
-used in October 2026.
-
 ### cross-spawn, ws, minimatch and glob (December 2026)
 
 **What was reported.** Between 2026-12-01 and 2026-12-04, nine advisories were
@@ -150,16 +149,16 @@ published against releases in the lockfile, and `dependency-audit` failed on
 every branch with no change to it. `pnpm audit --prod` stayed empty: every path
 is development tooling.
 
-| Package     | In the tree       | Advisories                                                                         | Through                                      | Now               |
-| ----------- | ----------------- | ---------------------------------------------------------------------------------- | -------------------------------------------- | ----------------- |
-| cross-spawn | 7.0.6             | GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (high) | eslint                                       | 7.1.2             |
-| ws          | 8.21.3 and 7.5.13 | GHSA-37g9-w4hg-h9qr (high)                                                         | jsdom (vitest in design) and lighthouse      | 8.23.1 and 7.5.14 |
-| minimatch   | 11.0.3            | GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75 (moderate)    | the overrides above and the shim             | 11.0.10           |
-| glob        | 14.0.3            | GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g (moderate)                                | the override above (Jest's coverage tooling) | 14.0.7            |
+| Package     | In the tree       | Advisories                                                                         | Through                                             | Now               |
+| ----------- | ----------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------- | ----------------- |
+| cross-spawn | 7.0.6             | GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (high) | eslint; Jest (jest-changed-files, execa)            | 7.1.2             |
+| ws          | 8.21.3 and 7.5.13 | GHSA-37g9-w4hg-h9qr (high)                                                         | jsdom (vitest, Jest) and puppeteer-core; lighthouse | 8.23.1 and 7.5.14 |
+| minimatch   | 11.0.3            | GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75 (moderate)    | the overrides above and the shim                    | 11.0.10           |
+| glob        | 14.0.3            | GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g (moderate)                                | the override above (Jest's coverage tooling)        | 14.0.7            |
 
 The three cross-spawn advisories affect Windows only; CI and Vercel build on
 Linux. They were fixed anyway, because a patched release exists in the range
-eslint asks for.
+eslint and execa ask for.
 
 **Remediation.** No exception was added.
 
@@ -182,13 +181,27 @@ eslint asks for.
   (magic-string 1.4.5, lru-cache 11.5.3 and the optional
   `@napi-rs/wasm-runtime` 1.2.7). No `package.json` changed.
 
-**Behaviour change.** Past the `braceExpandMax` limit at `optimizationLevel` 2,
-minimatch 11.0.10 throws a `RangeError` ("too many patterns") where 11.0.3
-returned a pattern set cut at the limit. Nothing in this repository sets
-`optimizationLevel`, so no config reaches that path; the shim's limit test in
-`security/minimatch-compat.test.mjs` now pins the refusal. The other shim tests
-(call shape, the 21 results taken from 3.1.5, the missing `makeRe`) pass
-unchanged.
+**Behaviour changes from minimatch 11.0.3 to 11.0.10.**
+
+- Past the `braceExpandMax` limit at `optimizationLevel` 2, 11.0.10 throws a
+  `RangeError` ("too many patterns") where 11.0.3 returned the pattern set cut
+  at the limit. eslint and its plugins, the shim's consumers, do not set
+  `optimizationLevel`. glob does: 14.0.7 always passes level 2 with
+  `braceExpandMax` 10,000, so a glob pattern that repeats `**/../<dir>` 14 or
+  more times now throws where it was truncated (13 repetitions build 8,192
+  sets). No pattern in this repository contains `**/..`. The shim's limit test in
+  `security/minimatch-compat.test.mjs` pins both sides with
+  `braceExpandMax: 64`: six repetitions build exactly 64 sets, seven are
+  refused.
+- `escape()` now also escapes a leading `#` or `!` (`\#a`, `\!a`), and
+  `unescape()` matches. None of the shim's consumers calls either.
+- A pattern with more than 256 extglobs throws a `TypeError` ("too many
+  extglobs") at any optimization level.
+
+The other shim tests (call shape, the 21 results taken from 3.1.5, the missing
+`makeRe`) pass unchanged. The ad hoc comparisons in "Verified compatibility"
+(5,733 and 2,176 combinations, and the `..` segment difference) were made with
+11.0.3 and were not re-run for 11.0.10.
 
 The former `satori` advisory (GHSA-wx4j-mvgx-mqwp, SVG escaping, fixed in
 0.33.5) is not an exception: `@vercel/og` 0.11.1 pins `satori` 0.25.0 exactly, so
