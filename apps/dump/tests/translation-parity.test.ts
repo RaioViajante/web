@@ -95,6 +95,25 @@ const SIBLING_ROOTS: Record<string, string> = {
 const toEnglishRoot = (link: string) =>
   Object.entries(SIBLING_ROOTS).find(([, pt]) => pt === link)?.[0] ?? link;
 
+// A link to another Dump post names a version: `/posts/<slug>` in English,
+// `/pt/posts/<slug>` in Portuguese. Each language links its own version of the
+// same work, so the comparison is by the work's contentId, not the slug. Only
+// published versions count: a link to a draft would 404.
+const POST_LINK =
+  /^https:\/\/dump\.raioviajante\.com(\/pt)?\/posts\/([a-z0-9-]+)$/;
+const linkedPost = (link: string) => {
+  const match = POST_LINK.exec(link);
+  if (!match) return undefined;
+  const locale = match[1] ? "pt-BR" : "en";
+  return posts.find(
+    (post) => !post.draft && post.slug === match[2] && post.locale === locale,
+  );
+};
+const asWork = (link: string) => {
+  const post = linkedPost(link);
+  return post ? `post:${post.contentId}` : toEnglishRoot(link);
+};
+
 describe("translation parity", () => {
   it("compares every translated work with its original", () => {
     // Every work has exactly one original and one translation.
@@ -111,7 +130,7 @@ describe("translation parity", () => {
       expect(b.headings).toEqual(a.headings);
       expect(b.blocks).toBe(a.blocks);
       expect(b.inlineCode).toEqual(a.inlineCode);
-      expect(b.links.map(toEnglishRoot)).toEqual(a.links.map(toEnglishRoot));
+      expect(b.links.map(asWork)).toEqual(a.links.map(asWork));
       expect(b.images).toEqual(a.images);
       expect(b.directives).toBe(a.directives);
       expect(b.lists).toBe(a.lists);
@@ -143,6 +162,19 @@ describe("links from posts to the sibling sites", () => {
         if (translation.locale === "pt-BR") expect(english).not.toContain(link);
         else expect(portuguese).not.toContain(link);
       }
+    },
+  );
+});
+
+describe("links between posts", () => {
+  it.each(posts.map((post) => [post.slug, post] as const))(
+    "%s links existing posts in its own language",
+    (slug, post) => {
+      const links = structureOf(slug).links.filter((link) =>
+        POST_LINK.test(link),
+      );
+      for (const link of links)
+        expect([link, linkedPost(link)?.locale]).toEqual([link, post.locale]);
     },
   );
 });
