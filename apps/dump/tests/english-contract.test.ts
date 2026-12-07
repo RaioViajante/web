@@ -12,6 +12,13 @@ import { RECORDED_BEFORE_UPDATE, VERIFIED_UPDATES } from "./verified-updates";
 // frozen pre-migration set; everything else below must stay untouched.
 const ADDED_ENGLISH = [
   {
+    slug: "these-things-take-time",
+    contentId: "essas-coisas-levam-tempo",
+    originalLocale: "pt-BR",
+    publishedAt: "2026-12-06",
+    tags: ["personal", "writing"],
+  },
+  {
     slug: "i-was-looking-for-a-job",
     contentId: "eu-estava-procurando-um-emprego",
     originalLocale: "pt-BR",

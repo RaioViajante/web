@@ -127,6 +127,12 @@ describe("English /rss.xml against the production snapshot", () => {
     );
     expect(added).toEqual([
       {
+        guid: "tag:dump.raioviajante.com,2026:post/essas-coisas-levam-tempo/en",
+        isPermaLink: "false",
+        link: `${PRODUCTION_ORIGIN}/posts/these-things-take-time`,
+        pubDate: "Sun, 06 Dec 2026 00:00:00 GMT",
+      },
+      {
         guid: "tag:dump.raioviajante.com,2026:post/eu-estava-procurando-um-emprego/en",
         isPermaLink: "false",
         link: `${PRODUCTION_ORIGIN}/posts/i-was-looking-for-a-job`,

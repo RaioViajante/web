@@ -1,0 +1,54 @@
+---
+contentId: "essas-coisas-levam-tempo"
+locale: "en"
+originalLocale: "pt-BR"
+title: "These Things Take Time"
+description: "About learning to work on a system that existed before me, understanding its rules, and contributing while I'm still figuring out how everything works."
+publishedAt: "2026-12-06"
+tags:
+  - personal
+  - writing
+draft: false
+---
+
+Apparently I now read my own life through Smiths song titles. In the [last post](https://dump.raioviajante.com/posts/i-was-looking-for-a-job) it was *Heaven Knows I'm Miserable Now*. A week later, I remembered the same band has a song called *These Things Take Time*, and I couldn't come up with a more accurate title for this week. I'm not sure whether that says more about Morrissey or about me, and I'd rather not look into it.
+
+In that post I wrote that I was about to become a beginner again, and that it excited me more than it scared me. I still feel that way. The difference is that last week, becoming a beginner again was an idea. Now it's a week of work, which is a lot more concrete.
+
+I took part in my first daily stand-ups, which confirms the prediction that I'd now be talking to people before I talk to the terminal. I added input masks to a few form fields. I fixed a few bugs in Oracle queries. None of these would have made a post on its own. What did was the place where they happened.
+
+All of my projects started with me. [yanawa](https://dump.raioviajante.com/posts/started-designing-a-language-before-i-could-compile-one), [jobs-mcp](https://dump.raioviajante.com/posts/started-writing-down-the-failures-before-the-features), [Refrain](https://dump.raioviajante.com/posts/i-wanted-somewhere-to-put-all-these-songs), this site. I was there when each of them was just an empty directory and an optimistic idea, and I watched the complexity show up a little at a time. So I knew where every complicated part came from: most of the time, from me.
+
+I've only just realized that was an advantage. In a project that's born with you, complexity arrives at roughly the speed you can absorb it.
+
+These days I'm working on a large legacy monolith that works, runs in production and serves real users. It has a history, and I wasn't in it. All of its complexity was already there on my first day, and this time I'm the one who has to arrive at it, a little at a time, without really knowing in what order things were built, or why.
+
+And a system that has been working for a while carries something my projects never had: people who depend on it being the way it is today. A lot of what I see as code is how some real need got met, at some point, by people with context I don't have yet. So when something looks strange to me, the likeliest explanation is that there's a reason I don't know about yet.
+
+And there's a contradiction I find really interesting. I need to understand the system to change it, but a good part of that understanding only comes from changing it. There's no phase where I read everything, understand everything, and only then start contributing. The system isn't going to stop and wait for me to finish studying it. It keeps running, people keep using it, and my learning happens inside it, in real tasks.
+
+The hardest part so far has been understanding what the system does for the people who use it.
+
+I can read a query and understand every join, every filter, every grouping. I can tell you, technically, what it returns, and still not know whether what it returns is right. The query does exactly what's written. The question is whether what's written is what needed to be done, and Oracle has no way of telling me that.
+
+I knew that knowing how to program and understanding the problem the software solves were different kinds of knowledge, but I knew it the way you know you should go to bed earlier. In my projects, the rules were mine. If jobs-mcp had to handle time a certain way, it was because I'd decided so, and when I found out I'd decided wrong, I wrote [a whole post](https://dump.raioviajante.com/posts/gave-one-operation-more-than-one-deadline) about it and nobody complained.
+
+Here, the rules exist regardless of what I think of them. They represent real needs, and many of them make sense for reasons that aren't in the code. The code shows what happens, but it doesn't always show why. To understand the why, I need to know a piece of the world that doesn't fit in the repository.
+
+That's where my insecurity comes from, and it's a very specific one. Right now, my ability to understand a change is greater than my ability to predict everything it might affect. I can read the code and write the change. What I can't do yet is know, with confidence, what else it touches.
+
+So every change comes with a question I almost never had to ask in my own projects: what else depends on this? On my own, the answer used to be "nothing" or "me", and either way the damage was manageable. Here the answer is always bigger than the piece of code in front of me.
+
+That gap between understanding and predicting is made of context, and context doesn't arrive ready-made. It gets built with every task, every question, every working day in which some part of the system stops being just a name and starts having a reason. I have little doubt that the insecurity will shrink as I get to know the system and the business better.
+
+When someone moves through the system with ease, knowing where everything lives and what each change might affect, what I see is the result. The road that got them there doesn't show. But those people had a first week too. And I suspect their familiarity arrived over ordinary days: small tasks, the same part of the code opened for the third time, the moment they realized they already knew where they were.
+
+In the last post I was afraid of getting used to the good things. Now I realize that, at least with the system, getting used to it is exactly what I want. I'm not quite sure how to reconcile the two, and maybe I don't have to.
+
+An input mask on a form field isn't the most technically complex thing I've ever written. But someone is going to type data into that field, and now it'll be a little easier. How much a change matters to the person using it doesn't always track how complex it is. A change that takes hours of investigation can go unnoticed, and one that looks simple can change something in someone's routine.
+
+That person doesn't know my name, hasn't seen my GitHub and has no opinion about my architecture decisions. They don't need to. They just need the field to work. That changes how I measure my own work a little. In my projects, the measure used to be how interesting something was to build. Here, the measure sits on the other side of the screen.
+
+It was only the first week. I've started to get to know a small part of the system, and I'm already quite curious about the rest. There are rules I don't know yet, parts of the code I haven't opened, people I'll be learning from, about things I don't even know I need to know yet. I'm really curious about all of it.
+
+And tomorrow, the second week begins.
