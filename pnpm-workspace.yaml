@@ -31,12 +31,14 @@ allowBuilds:
 #   its plugins) calls the module itself, which 11 does not export, so it goes
 #   to security/minimatch-compat, a shim over 11 with the 3 call shape (see
 #   docs/security-maintenance.md for its limits). Remove
-#   an entry when its owning packages ship the fix.
+#   an entry when its owning packages ship the fix. In December 2026 the
+#   targets (and the shim's) moved to minimatch 11.0.10 and glob 14.0.7 for
+#   advisories in 11.0.3 and 14.0.3 themselves.
 overrides:
   "fflate@0.7.3": "0.7.5"
   "satori@0.25.0": "0.33.5"
   "sharp@0.34.5": "0.35.5"
   "zod@^3.25.0 || ^4.0.0": "4.6.7"
-  "minimatch@>=9.0.0 <11.0.1": "11.0.3"
-  "glob@>=9.0.0 <14.0.2": "14.0.3"
+  "minimatch@>=9.0.0 <11.0.1": "11.0.10"
+  "glob@>=9.0.0 <14.0.2": "14.0.7"
   "minimatch@3.1.5": "file:security/minimatch-compat"

@@ -93,11 +93,21 @@ test("the patched pattern preprocessing limit applies through the shim", () => {
   // `**/..` repeated doubles the pattern set at optimizationLevel 2. A release
   // before 11.0.1 ignores braceExpandMax and builds 2^30 sets, so this runs in
   // a child process with a small heap and a deadline instead of in this one.
+  // Both sides of the configured limit are pinned, so the option itself is
+  // what bounds the work: six repetitions build exactly 64 sets, and seven
+  // would pass 64, which 11.0.10 refuses with a RangeError (11.0.1 to 11.0.3
+  // returned the set cut at the limit instead).
   const script = `
     const m = require(${JSON.stringify(shimEntry)});
-    const pattern = Array(30).fill("**/../a/b").join("/");
-    const set = new m.Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 }).set;
-    console.log(set.length);`;
+    const options = { optimizationLevel: 2, braceExpandMax: 64 };
+    const pattern = (n) => Array(n).fill("**/../a/b").join("/");
+    console.log(new m.Minimatch(pattern(6), options).set.length);
+    try {
+      new m.Minimatch(pattern(7), options);
+      console.log("built");
+    } catch (error) {
+      console.log(error instanceof RangeError ? "refused: " + error.message : "threw: " + error);
+    }`;
   const run = spawnSync(
     process.execPath,
     ["--max-old-space-size=256", "-e", script],
@@ -105,7 +115,9 @@ test("the patched pattern preprocessing limit applies through the shim", () => {
   );
   assert.equal(run.error, undefined, "finished before the deadline");
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.stdout.trim(), "64");
+  const [atLimit, pastLimit] = run.stdout.trim().split("\n");
+  assert.equal(atLimit, "64");
+  assert.match(pastLimit, /^refused: .*too many patterns/);
 });
 
 test("known gap: minimatch 11 has no makeRe, so the shim has none", () => {
