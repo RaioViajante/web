@@ -82,7 +82,11 @@ test("the function and the Minimatch class match what minimatch 3.1.5 matched", 
   for (const [path, pattern, options, expected] of cases) {
     const label = `${path} against ${pattern} ${JSON.stringify(options)}`;
     assert.equal(shim(path, pattern, options), expected, label);
-    assert.equal(new shim.Minimatch(pattern, options).match(path), expected, label);
+    assert.equal(
+      new shim.Minimatch(pattern, options).match(path),
+      expected,
+      label,
+    );
   }
   assert.deepEqual(["a.js", "b.md"].filter(shim.filter("*.js")), ["a.js"]);
   assert.deepEqual(shim.match(["a.js", "b.md"], "*.js"), ["a.js"]);
@@ -93,11 +97,18 @@ test("the patched pattern preprocessing limit applies through the shim", () => {
   // `**/..` repeated doubles the pattern set at optimizationLevel 2. A release
   // before 11.0.1 ignores braceExpandMax and builds 2^30 sets, so this runs in
   // a child process with a small heap and a deadline instead of in this one.
+  // 11.0.1 to 11.0.3 stopped at braceExpandMax; the release in the tree now
+  // refuses the pattern with a RangeError once it would pass the limit. Either
+  // way the work is bounded; this pins the current, stricter behaviour.
   const script = `
     const m = require(${JSON.stringify(shimEntry)});
     const pattern = Array(30).fill("**/../a/b").join("/");
-    const set = new m.Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 }).set;
-    console.log(set.length);`;
+    try {
+      new m.Minimatch(pattern, { optimizationLevel: 2, braceExpandMax: 64 });
+      console.log("built");
+    } catch (error) {
+      console.log(error instanceof RangeError ? "refused: " + error.message : "threw: " + error);
+    }`;
   const run = spawnSync(
     process.execPath,
     ["--max-old-space-size=256", "-e", script],
@@ -105,7 +116,7 @@ test("the patched pattern preprocessing limit applies through the shim", () => {
   );
   assert.equal(run.error, undefined, "finished before the deadline");
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(run.stdout.trim(), "64");
+  assert.match(run.stdout.trim(), /^refused: .*too many patterns/);
 });
 
 test("known gap: minimatch 11 has no makeRe, so the shim has none", () => {
