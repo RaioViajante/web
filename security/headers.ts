@@ -26,8 +26,8 @@ export interface Framing {
   embeddableBySelf?: boolean;
   /**
    * Style attributes are allowed (`style-src-attr 'unsafe-inline'`). Only the
-   * Quadra demo, whose templates write them (`workHeaders`); scripts stay as
-   * strict as everywhere else.
+   * Quadra and Order Up! demos, whose templates write them (`workHeaders`);
+   * scripts stay as strict as everywhere else.
    */
   styleAttributes?: boolean;
 }
@@ -38,6 +38,8 @@ export const demoHostPaths = [
   "/pt/projects/stucco",
   "/projects/quadra",
   "/pt/projects/quadra",
+  "/projects/order-up",
+  "/pt/projects/order-up",
 ];
 
 /** The framing a nonce-carrying Root page gets, by exact path. */
@@ -111,7 +113,7 @@ export function staticHeaders(site: Site) {
 }
 
 /** The static demos whose templates write style attributes. */
-export const demosWithStyleAttributes = ["/work/quadra/"];
+export const demosWithStyleAttributes = ["/work/quadra/", "/work/order-up/"];
 
 /**
  * Root's static demos under /work/: embeddable by Root's own pages, and kept

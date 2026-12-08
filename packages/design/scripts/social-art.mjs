@@ -19,6 +19,8 @@ export const socialArt = [
   ["quadra-desktop.jpg", "quadra/desktop-dashboard-1440.webp", 960],
   ["quadra-phone.jpg", "quadra/mobile-login-640.webp", 320],
   ["quadra-background.jpg", "quadra/card-background-800.webp", 800],
+  ["order-up-desktop.jpg", "order-up/desktop-orders-1440.webp", 960],
+  ["order-up-phone.jpg", "order-up/mobile-store-640.webp", 320],
 ];
 
 export const derive = (source, width) =>

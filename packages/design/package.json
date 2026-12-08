@@ -25,6 +25,7 @@
     "./projects": "./components/projects.ts",
     "./stucco": "./components/stucco.ts",
     "./quadra": "./components/quadra.ts",
+    "./order-up": "./components/order-up.ts",
     "./refrain": "./components/refrain.ts",
     "./avatar": "./components/avatar.ts",
     "./theme-color": "./theme-color.ts",
@@ -75,6 +76,7 @@
     "project-icons": "node scripts/project-icons.mjs",
     "stucco-art": "node scripts/stucco-art.mjs",
     "quadra-art": "node scripts/quadra-art.mjs",
+    "order-up-art": "node scripts/order-up-art.mjs",
     "refrain-art": "node scripts/refrain-art.mjs",
     "social-art": "node scripts/social-art.mjs"
   },

@@ -28,6 +28,11 @@ export function GET() {
       "/projects/quadra",
       "Academic case: events and space bookings for a university",
     ],
+    [
+      "Order Up! case",
+      "/projects/order-up",
+      "Own product: online ordering and a kitchen display for restaurants",
+    ],
   ].map(([title, href, description], index) => ({
     site: "root",
     locale: DEFAULT_LOCALE,

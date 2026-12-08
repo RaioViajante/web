@@ -34,6 +34,11 @@ const nextConfig: NextConfig = {
         destination: "/work/quadra/index.html",
         permanent: false,
       },
+      {
+        source: "/work/order-up",
+        destination: "/work/order-up/index.html",
+        permanent: false,
+      },
     ];
   },
 };

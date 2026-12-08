@@ -3,7 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * Holds a case card's slideshow (Stucco., Quadra) on its first frame until 45%
+ * Holds a case card's slideshow (Stucco., Quadra, Order Up!) on its first frame until 45%
  * of the art is in view. Without
  * JavaScript, or under reduced motion, it simply stays there.
  */

@@ -14,6 +14,7 @@ export type RouteKey =
   | "projects-all"
   | "projects-stucco"
   | "projects-quadra"
+  | "projects-order-up"
   | "contact"
   | "gallery"
   | "this-site"
@@ -37,6 +38,10 @@ export const routes: Record<RouteKey, RoutePaths> = {
     en: "/projects/quadra",
     "pt-BR": "/pt/projects/quadra",
   },
+  "projects-order-up": {
+    en: "/projects/order-up",
+    "pt-BR": "/pt/projects/order-up",
+  },
   contact: { en: "/contact", "pt-BR": "/pt/contact" },
   gallery: { en: "/gallery", "pt-BR": "/pt/gallery" },
   "this-site": { en: "/this-site", "pt-BR": "/pt/this-site" },
@@ -50,7 +55,11 @@ export const routes: Record<RouteKey, RoutePaths> = {
  * Static demos served from public/, one language each. They are not pages:
  * they stay out of the sitemap and the search index, and answer with noindex.
  */
-export const staticDemos = ["/work/stucco/", "/work/quadra/"] as const;
+export const staticDemos = [
+  "/work/stucco/",
+  "/work/quadra/",
+  "/work/order-up/",
+] as const;
 
 export const routeKeys = Object.keys(routes) as RouteKey[];
 
@@ -72,6 +81,7 @@ export const navigationParent: Partial<Record<RouteKey, RouteKey>> = {
   "projects-all": "projects",
   "projects-stucco": "projects",
   "projects-quadra": "projects",
+  "projects-order-up": "projects",
 };
 
 /** The real counterparts of a page: its other declared locales. Never inferred from a path. */

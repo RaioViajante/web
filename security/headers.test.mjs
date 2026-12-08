@@ -100,6 +100,8 @@ test("only the case pages may embed a same-origin frame", () => {
     "/pt/projects/stucco",
     "/projects/quadra",
     "/pt/projects/quadra",
+    "/projects/order-up",
+    "/pt/projects/order-up",
   ]);
   for (const path of demoHostPaths) {
     const csp = contentSecurityPolicy("root", nonce, false, rootFraming(path));
@@ -119,6 +121,7 @@ test("only the case pages may embed a same-origin frame", () => {
     "/pt/projects",
     "/work/stucco",
     "/work/quadra",
+    "/work/order-up",
   ]) {
     const csp = contentSecurityPolicy("root", nonce, false, rootFraming(path));
     assert.equal(directive(csp, "frame-src"), "frame-src 'none'", path);
@@ -154,8 +157,11 @@ test("only /work/ may be framed, by the same origin, and it is noindexed", () =>
   assert.equal(directive(everywhere, "frame-src"), "frame-src 'none'");
 });
 
-test("only the Quadra demo may use style attributes, and its scripts stay strict", async () => {
-  assert.deepEqual(demosWithStyleAttributes, ["/work/quadra/"]);
+test("only the Quadra and Order Up! demos may use style attributes, and their scripts stay strict", async () => {
+  assert.deepEqual(demosWithStyleAttributes, [
+    "/work/quadra/",
+    "/work/order-up/",
+  ]);
   // Root's config applies the exception from this list, to nothing else.
   const config = await readFile(
     new URL("../apps/root/next.config.ts", import.meta.url),
@@ -263,7 +269,11 @@ test("the Quadra demo loads nothing from elsewhere and runs no inline script", a
       file.href,
     );
     assert.match(html, /name="robots"[^>]*noindex/, `${file}: noindex`);
-    assert.doesNotMatch(html, /(?:src|href)="(?:https?:|data:)/, `${file}: external`);
+    assert.doesNotMatch(
+      html,
+      /(?:src|href)="(?:https?:|data:)/,
+      `${file}: external`,
+    );
   }
   assert.equal(pages, 1);
   const css = await readFile(
@@ -275,4 +285,46 @@ test("the Quadra demo loads nothing from elsewhere and runs no inline script", a
     /@import|url\(["']?(?:https?|data):/,
     "external or data: URL in CSS (img-src is 'self')",
   );
+});
+
+test("the Order Up! demo loads nothing from elsewhere and runs no inline script", async () => {
+  const demo = new URL("../apps/root/public/work/order-up/", import.meta.url);
+  let pages = 0;
+  for await (const file of htmlFiles(demo)) {
+    const html = await readFile(file, "utf8");
+    pages++;
+    for (const attributes of scriptOpenTags(html))
+      assert.match(attributes, /\bsrc="js\/[^" ]+\.js"/, file.href);
+    for (const { body } of scriptElements(html))
+      assert.equal(body.trim(), "", `${file}: inline script`);
+    assert.doesNotMatch(
+      html,
+      /<style\b|\sstyle=|\son\w+=|http-equiv="content-security-policy"/i,
+      file.href,
+    );
+    assert.match(html, /name="robots"[^>]*noindex/, `${file}: noindex`);
+    assert.doesNotMatch(
+      html,
+      /(?:src|href)="(?:https?:|data:)/,
+      `${file}: external`,
+    );
+  }
+  assert.equal(pages, 1);
+  const css = await readFile(new URL("css/order-up.css", demo), "utf8");
+  assert.doesNotMatch(
+    css,
+    /@import|url\(["']?(?:https?|data):/,
+    "external or data: URL in CSS (img-src is 'self')",
+  );
+  // Its templates write markup: an inline handler there would be blocked.
+  for (const name of ["app.js", "site.js", "pages.js", "main.js"]) {
+    const script = await readFile(new URL(`js/${name}`, demo), "utf8");
+    assert.doesNotMatch(script, /\son[a-z]+=["'\\]/, `${name}: inline handler`);
+    // The SVG namespace is an identifier, not a request.
+    assert.doesNotMatch(
+      script.replaceAll("http://www.w3.org/2000/svg", ""),
+      /https?:\/\//,
+      `${name}: external`,
+    );
+  }
 });

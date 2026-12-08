@@ -2,9 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { base, isolate, settleMotion, watchHealth } from "./support";
 
-// The parts of Root's redesign only interaction reaches: the Quadra demo
-// layer (whose demo handles Esc itself and stores nothing), and Contact's
-// email card, subjects, copy button and phones' sticky button.
+// The parts of Root's redesign only interaction reaches: the Quadra and
+// Order Up! demo layers (the Quadra demo handles Esc itself; neither stores
+// anything), and Contact's email card, subjects, copy button and phones'
+// sticky button.
 
 async function open(page: Page, path: string) {
   await isolate(page, []);
@@ -64,6 +65,41 @@ test("the Quadra demo opens in the layer, keeps its own Esc and stores nothing",
     ]),
   ).toEqual([0, 0]);
   // Otherwise Esc inside the demo closes the layer.
+  await page.keyboard.press("Escape");
+  await expect(layer).toHaveCount(0);
+  await expect(demo).toBeFocused();
+  expect(health).toEqual([]);
+});
+
+test("the Order Up! demo opens in the layer, runs under its CSP and stores nothing", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const health = await open(page, "/projects/order-up");
+  const demo = page.getByRole("button", { name: "Open the demo" });
+  await demo.click();
+  const layer = page.getByRole("dialog", { name: "Order Up! demo" });
+  await expect(layer).toBeVisible();
+  const frame = page.frameLocator('iframe[title="Order Up! demo"]');
+  // The demo's scripts ran and drew the marketing site.
+  await expect(
+    frame.getByRole("heading", { name: /Take orders under your own name/ }),
+  ).toBeVisible();
+  // Its forms route through one listener, not inline handlers.
+  await frame.getByRole("button", { name: "Get started" }).click();
+  const demoWindow = page
+    .frames()
+    .find((item) => item.url().includes("/work/order-up/"))!;
+  await expect
+    .poll(() => demoWindow.evaluate(() => location.hash))
+    .toBe("#signup");
+  expect(
+    await demoWindow.evaluate(() => [
+      localStorage.length,
+      sessionStorage.length,
+    ]),
+  ).toEqual([0, 0]);
+  await frame.locator("body").click({ position: { x: 5, y: 300 } });
   await page.keyboard.press("Escape");
   await expect(layer).toHaveCount(0);
   await expect(demo).toBeFocused();
