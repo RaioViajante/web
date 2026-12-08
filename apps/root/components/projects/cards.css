@@ -176,6 +176,27 @@
   padding-bottom: 26px;
 }
 
+/* The cases' summaries differ in length, so the cards of a row share the
+   row's height: each column keeps the same 22px between its cards, as the
+   projects above do, and "Read the case" rests at the bottom. */
+.pj-cases {
+  align-items: stretch;
+}
+
+.pj-cases > .pj-pk {
+  display: flex;
+  flex-direction: column;
+}
+
+.pj-cases .pj-pk__body {
+  flex: 1;
+}
+
+.pj-cases .pj-pk__foot {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
 .pj-pks__more {
   display: flex;
 }
