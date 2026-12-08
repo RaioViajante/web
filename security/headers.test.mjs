@@ -320,9 +320,10 @@ test("the Order Up! demo loads nothing from elsewhere and runs no inline script"
   for (const name of ["app.js", "site.js", "pages.js", "main.js"]) {
     const script = await readFile(new URL(`js/${name}`, demo), "utf8");
     assert.doesNotMatch(script, /\son[a-z]+=["'\\]/, `${name}: inline handler`);
+    // The SVG namespace is an identifier, not a request.
     assert.doesNotMatch(
-      script,
-      /https?:\/\/(?!www\.w3\.org)/,
+      script.replaceAll("http://www.w3.org/2000/svg", ""),
+      /https?:\/\//,
       `${name}: external`,
     );
   }

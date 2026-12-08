@@ -220,7 +220,9 @@ picture.
   are `data-go` routes handled by one listener in `js/main.js`, its four
   check marks are SVG files instead of `data:` URLs, and its four typefaces
   (Rubik, Shrikhand, Bagel Fat One and Alfa Slab One, OFL) are served from
-  its own folder instead of Google Fonts. The food is Microsoft Fluent Emoji
+  its own folder instead of Google Fonts. After CodeQL's review, its view dispatch calls
+  only the views it defines and its names escape every ampersand, not the
+  first. The food is Microsoft Fluent Emoji
   (MIT, `img/LICENSE`). It keeps its state in page memory and stores nothing.
   Its templates write `style` attributes, so like Quadra's it has
   `style-src-attr 'unsafe-inline'` and strict scripts
