@@ -1,5 +1,5 @@
 /**
- * Column spans of the Personal collage on its 12-column grid, as
+ * Column spans of the drawings' collage on its 12-column grid, as
  * app/gallery/gallery.css places each piece: [desktop, phone]. They give every
  * image a `sizes` hint close to its real width. tests/gallery-layout.test.mjs
  * keeps this table equal to the stylesheet.

@@ -244,8 +244,12 @@ manual sound dispatch. Under reduced motion the sticker leaves at once with
 the plain `gallery` click; without JavaScript the drawings are simply there
 and the sticker is not shown. The Branding sticker sheet, the avatar frames,
 the profile pictures, the section navigation and the ZIP download were
-removed from the page by the owner's decision; their artwork stays in the
-shared design package, where Contact and the shell still use it.
+removed from the page by the owner's decision. Their files stay in the
+shared design package: Contact draws its stickers from the sheet's preview
+(regenerate it with
+`pnpm --filter @raioviajante/design exec node scripts/gallery-art.mjs`); the
+full sheet, the avatar-frame sheet and the profile pictures are unused for
+now.
 
 The drawings form a responsive overlapping collage on a 12-column grid,
 placed in reading order so keyboard order follows the layout. Each piece

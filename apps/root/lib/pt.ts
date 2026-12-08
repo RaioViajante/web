@@ -409,7 +409,7 @@ export const ptAbout: AboutCopy = {
       { name: "Back-end", note: "APIs, dados, regras de negócio" },
       {
         name: "Desenho e identidade",
-        note: "personagens, ilustrações, stickers",
+        note: "personagens, ilustrações",
         to: "gallery",
       },
       {

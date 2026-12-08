@@ -274,6 +274,20 @@ test("Under reduced motion the sticker leaves at once and nothing pops", async (
   ).toBe("none");
 });
 
+for (const path of ["/gallery", "/pt/gallery"])
+  test(`${path} passes axe with the sticker alone and with the drawings`, async ({
+    page,
+  }) => {
+    await isolate(page, []);
+    await page.goto(base("root") + path);
+    await settleMotion(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.locator(".gallery-cover button").click();
+    await expect(page.locator("#gallery-collection")).toBeVisible();
+    await settleMotion(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
 test("The drawings are there without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();

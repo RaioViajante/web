@@ -185,7 +185,6 @@ export function GalleryBoard({ copy }: { copy: GalleryCopy }) {
       <div className="gallery-cover" hidden={phase === "open"}>
         <button
           type="button"
-          aria-expanded={phase === "open"}
           aria-controls="gallery-collection"
           aria-label={ui.reveal}
           data-sound="gallery"
