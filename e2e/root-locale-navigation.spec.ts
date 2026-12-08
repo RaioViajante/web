@@ -211,9 +211,6 @@ test("Root opens exactly the links that leave the four sites in a new tab", asyn
       path === "/pt" || path.startsWith("/pt/")
         ? "(abre em nova aba)"
         : "(opens in a new tab)";
-    // The gallery shows its profile links once the collection is open.
-    if (/\/gallery$/.test(path))
-      await page.locator('button[aria-controls="gallery-collection"]').click();
     const links = await page.locator("main a[href]").evaluateAll((nodes) =>
       nodes.map((a) => ({
         href: a.getAttribute("href")!,
@@ -240,7 +237,6 @@ test("Root opens exactly the links that leave the four sites in a new tab", asyn
   // languages; content can change without touching this list.
   for (const path of [
     "",
-    "/gallery",
     "/setup",
     "/projects",
     "/projects/all",

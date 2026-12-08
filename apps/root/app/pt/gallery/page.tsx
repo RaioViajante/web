@@ -17,7 +17,7 @@ export default function GalleryPt() {
         title={ptGallery.title}
         line={ptGallery.line}
       />
-      <GalleryBoard copy={ptGalleryCopy} locale="pt-BR" />
+      <GalleryBoard copy={ptGalleryCopy} />
     </RootShell>
   );
 }

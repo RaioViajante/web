@@ -6,11 +6,6 @@ const POP_STEP_MS = 110;
 /** How long a piece waits for its image before it pops anyway. */
 const IMAGE_WAIT_MS = 500;
 
-function center(element: Element) {
-  const box = element.getBoundingClientRect();
-  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-}
-
 /** Resolves when the named CSS animations inside `root` have finished or been cancelled. */
 export function animationsSettle(root: Element, names: readonly string[]) {
   return Promise.allSettled(
@@ -22,43 +17,6 @@ export function animationsSettle(root: Element, names: readonly string[]) {
           names.includes(animation.animationName),
       )
       .map((animation) => animation.finished),
-  );
-}
-
-/**
- * Points every sticker in `root` at `origin`, so the burst in gallery.css
- * starts inside the cover and the gather ends there. Nearest stickers go first.
- */
-export function aimStickers(origin: Element, root: Element) {
-  const stickers = Array.from(
-    root.querySelectorAll<HTMLElement>(".gallery-sticker"),
-  );
-  // An earlier opening's offset would be part of what is measured below.
-  for (const sticker of stickers) {
-    sticker.style.removeProperty("--burst-x");
-    sticker.style.removeProperty("--burst-y");
-  }
-  const from = center(origin);
-  stickers
-    .map((sticker) => {
-      const home = center(sticker);
-      return { sticker, x: from.x - home.x, y: from.y - home.y };
-    })
-    .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))
-    .forEach(({ sticker, x, y }, order) => {
-      sticker.style.setProperty("--burst-x", `${Math.round(x)}px`);
-      sticker.style.setProperty("--burst-y", `${Math.round(y)}px`);
-      sticker.style.setProperty("--burst-order", String(order));
-    });
-}
-
-/** Aims the stickers and keeps them out of the pointer's way while they fly. */
-export function aimStickerBurst(origin: Element, root: Element) {
-  aimStickers(origin, root);
-  // In flight they would pass under a resting pointer and play its hover sound.
-  root.setAttribute("data-bursting", "");
-  void animationsSettle(root, ["gallery-sticker-burst"]).then(() =>
-    root.removeAttribute("data-bursting"),
   );
 }
 

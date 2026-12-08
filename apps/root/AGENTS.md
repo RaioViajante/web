@@ -47,9 +47,9 @@ routes here.
   call-to-action card. Cases may frame their screenshots in browser and phone
   chrome and animate their demo layer (see the repository-wide case
   exceptions). The
-  gallery is the other owner-approved exception: its stickers burst out of the
-  cover and gather back into it, and its Personal artwork pops in on scroll,
-  each with its own voice; under reduced motion nothing animates and only the
+  gallery is the other owner-approved exception: its Work of Art sticker
+  peels off the page when clicked and the drawings pop in on scroll, each
+  with its own voice; under reduced motion nothing animates and only the
   cover's plain click plays
   ([docs/design.md](docs/design.md)). Do not extend these to other pages.
 
