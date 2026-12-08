@@ -19,9 +19,8 @@ export type SoundKind =
   | "gallery"
   | "gallery-reveal"
   | "typing"
-  // root gallery: the stickers leave the cover, and are gathered back into it
-  | "gallery-spread"
-  | "gallery-gather";
+  // root gallery: the work of art sticker peels off the page
+  | "gallery-spread";
 
 /** `hover` is very soft: at most one per 80ms. `tick` is the quietest. */
 export const HOVER_THROTTLE_MS = 80;

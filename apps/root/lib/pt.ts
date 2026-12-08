@@ -410,7 +410,7 @@ export const ptAbout: AboutCopy = {
       { name: "Back-end", note: "APIs, dados, regras de negócio" },
       {
         name: "Desenho e identidade",
-        note: "personagens, ilustrações, stickers",
+        note: "personagens, ilustrações",
         to: "gallery",
       },
       {
@@ -639,34 +639,9 @@ export const ptGallery = {
   line: "Ilustrações, personagens e cenas do mundo do RaioViajante, organizadas como um quadro.",
 };
 
-/** Artwork titles stay as supplied (proper names and artistic titles); everything else is translated. */
+/** Artwork titles stay as supplied (artistic titles); everything else is translated. */
 export const ptGalleryCopy: GalleryCopy = {
-  categories: {
-    branding: {
-      title: "Identidade visual",
-      description:
-        "O personagem, em adesivos. Alguns têm uma função nestes sites: passe o mouse para ver onde.",
-      note: "folha de adesivos + quadros do avatar",
-    },
-    profiles: {
-      title: "Perfis",
-      description: "Onde o RaioViajante aparece fora destes sites.",
-      note: "fotos de perfil",
-    },
-    personal: {
-      title: "Pessoais",
-      description:
-        "Desenhados sem outro motivo além da vontade. Fixados na ordem em que surgiram.",
-      note: "ilustrações",
-    },
-  },
-  stickerAlt: "Adesivo do RaioViajante: {title}",
   alts: {
-    "profile-laptop":
-      "RaioViajante coçando a cabeça diante de um laptop, com dois pontos de interrogação ao lado",
-    "profile-hmm": "RaioViajante com a mão no queixo, olhando para cima",
-    "profile-headphones":
-      "Desenho a traço de RaioViajante de cabelo cacheado e fones de ouvido, de olhos fechados",
     lab: "RaioViajante de jaleco segurando um frasco verde entre tanques luminosos etiquetados com linguagens",
     portrait:
       "Retrato pintado de RaioViajante com uma camiseta escura sobre fundo roxo",
@@ -695,57 +670,17 @@ export const ptGalleryCopy: GalleryCopy = {
     "quiet-bells":
       "RaioViajante de capa de chuva amarela carregando uma vela diante de uma grande lanterna, sob sinos suspensos no escuro",
   },
-  uses: {
-    "gallery cover": "capa da galeria",
-    "404 · every site": "404 · todos os sites",
-    "search · every site": "busca · todos os sites",
-    "empty search": "busca vazia",
-    "profile picture": "foto de perfil",
-  },
-  linkLabels: { source: "Código dos Vídeos" },
-  kinds: {
-    branding: { type: "adesivo", group: "identidade visual" },
-    profiles: { type: "foto de perfil", group: "perfis" },
-    personal: { type: "pessoal", group: "pessoais" },
-  },
+  kind: "desenho",
   ui: {
-    sections: "Seções da coleção",
-    collection: "Coleção",
-    reveal: "Mostrar a coleção de arte",
+    collection: "Desenhos, {n} obras",
+    reveal: "Mostrar os desenhos",
     coverAlt: "RaioViajante sob uma placa que diz “work of art”",
-    hintOpen: "clique para guardar tudo",
-    hintClosed: "clique no adesivo",
-    avatar: "Avatar",
-    avatarFlip: "Virar o avatar do RaioViajante",
-    avatarStill: "Personagem ilustrado do RaioViajante",
-    avatarMeta: "páginas iniciais · 10 quadros",
-    avatarFrames: "Animação do avatar, dez quadros",
-    avatarFrame: "Quadro {n} do avatar",
-    sheetTitle: "Adesivos do RaioViajante",
-    sheetCount: "{n} adesivos",
+    hint: "clique no adesivo",
     view: "Ver {title}",
-    profilesOf: "Perfis de {title}",
     close: "fechar",
     download: "baixar",
     previous: "Obra anterior",
     next: "Próxima obra",
-    usedOn: "usado em",
-    downloadLabel: "Download",
-    downloadTitle: "Leve um pouco de arte com você",
-    downloadIntro: "Escolha as categorias que quiser. Só elas são salvas.",
-    legend: "Categorias",
-    files: { one: "{n} arquivo", other: "{n} arquivos" },
-    clear: "limpar seleção",
-    selectAll: "selecionar tudo",
-    saves: "Será salvo como {filename}.",
-    savesFolders: "Será salvo como {filename}, com uma pasta por categoria.",
-    nothing: "Nada selecionado ainda.",
-    packing: "Compactando {i} de {n}…",
-    saved: "{filename} salvo, {files}.",
-    failed: "Não foi possível salvar a coleção. Tente novamente.",
-    busy: "compactando…",
-    zip: "baixar .zip",
-    zipCount: "baixar .zip · {files}",
   },
 };
 

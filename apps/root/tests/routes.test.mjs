@@ -337,24 +337,26 @@ test("Portuguese Gallery has route, SEO, search, page and widget copy", () => {
       "midnight",
       "mirror",
       "portrait",
-      "profile-headphones",
-      "profile-hmm",
-      "profile-laptop",
       "quiet-bells",
       "songs-for-rain",
       "stillness-below",
       "sunset",
     ].sort(),
   );
-  assert.deepEqual(Object.keys(ptGalleryCopy.categories), [
-    "branding",
-    "profiles",
-    "personal",
+  // The gallery holds only the drawings: no categories, stickers or ZIP.
+  assert.deepEqual(Object.keys(ptGalleryCopy.ui).sort(), [
+    "close",
+    "collection",
+    "coverAlt",
+    "download",
+    "hint",
+    "next",
+    "previous",
+    "reveal",
+    "view",
   ]);
-  assert.equal(ptGalleryCopy.ui.files.one, "{n} arquivo");
-  assert.equal(ptGalleryCopy.ui.files.other, "{n} arquivos");
-  for (const key of ["saves", "savesFolders", "saved"])
-    assert.match(ptGalleryCopy.ui[key], /\{filename\}/);
+  assert.match(ptGalleryCopy.ui.collection, /\{n\}/);
+  assert.match(ptGalleryCopy.ui.view, /\{title\}/);
 });
 
 test("Portuguese Setup translates the copy and keeps the gear facts", () => {

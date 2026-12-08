@@ -8,7 +8,7 @@ export interface PrimaryLink {
   description: string;
   /** `me` marks a profile of the site owner. */
   rel?: string;
-  /** The more personal networks use the hand-drawn gallery picture. */
+  /** The more personal networks use the hand-drawn profile picture. */
   picture?: "drawing";
 }
 
@@ -111,7 +111,7 @@ export const profileLinks: PrimaryLink[] = [
   videoSourceLink,
 ];
 
-/** The more personal networks, which use the hand-drawn picture in the gallery. */
+/** The more personal networks, which use the hand-drawn profile picture. */
 export const personalProfileLinks = profileLinks.filter(
   (link) => link.picture === "drawing",
 );

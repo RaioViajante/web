@@ -120,7 +120,7 @@ export const aboutCopy: AboutCopy = {
       { name: "Back end", note: "APIs, data, business rules" },
       {
         name: "Drawing and identity",
-        note: "characters, illustrations, stickers",
+        note: "characters, illustrations",
         to: "gallery",
       },
       {
