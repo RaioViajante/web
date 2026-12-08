@@ -393,6 +393,7 @@ export const ptAbout: AboutCopy = {
     paragraphs: [
       "Sou o Bryan. Na internet, sou também o RaioViajante, meu alter ego e uma forma de dar vida às coisas que passam pela minha cabeça.",
       "Gosto de criar coisas. Programo, desenho, escrevo e começo projetos que nem sempre sei onde vão terminar. Sou curioso demais para me prender a uma coisa só, e boa parte do que faço começa simplesmente porque tive vontade de tentar.",
+      "Durante a semana, trabalho em tempo integral, presencialmente, como desenvolvedor web full-stack Java numa empresa que desenvolve um ERP para gestão pública. Todo o resto daqui acontece em volta disso: tento encaixar os projetos, os desenhos e a escrita no que sobra do dia, e em algumas semanas isso funciona melhor do que em outras.",
       "Nem tudo que faço precisa ter uma finalidade. Algumas coisas existem porque achei bonitas, outras porque queria aprender, e algumas porque precisava colocar algum sentimento em algum lugar.",
       "Este site é um pouco de tudo isso. Um espaço para guardar minhas ideias, projetos, desenhos, pensamentos e tudo mais que eu encontrar pelo caminho. Ainda estou descobrindo muita coisa, e provavelmente sempre vou estar.",
     ],
