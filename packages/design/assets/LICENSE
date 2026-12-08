@@ -9,3 +9,9 @@ Contact: mail@raioviajante.com
 The typefaces in projects/refrain/fonts/ are not RaioViajante artwork: they are
 subsets of Archivo, Instrument Serif, Silkscreen and La Belle Aurore, licensed
 under the SIL Open Font License 1.1 (projects/refrain/fonts/OFL.txt).
+
+The Order Up! screenshots and boards in projects/order-up/ and social/order-up-*
+show food drawn from Microsoft Fluent Emoji (MIT License, Copyright (c)
+Microsoft Corporation, https://github.com/microsoft/fluentui-emoji) and icons
+from Lucide (ISC License, Copyright (c) Lucide Contributors; the full notices
+are in apps/root/public/work/order-up/img/LICENSE).

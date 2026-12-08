@@ -1,0 +1,7 @@
+/* The Order Up! case page's own part: the brand's light gray behind its
+   boards while they load. The rest is board-case.css and stucco-case.css. */
+
+.ou-cover img,
+.ou-board img {
+  background: var(--order-up-gray);
+}

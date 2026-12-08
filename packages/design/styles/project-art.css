@@ -86,6 +86,11 @@
   --quadra-blue: #2f4fe0;
   --quadra-chalk: #f2f1ec;
 
+  /* Order Up!: the brand's order red and light gray, behind its card and
+     brand boards */
+  --order-up-red: #f5361b;
+  --order-up-gray: #f5f5f7;
+
   --yanawa-bg: #110c1a;
   --yanawa-node: #1a1226;
   --yanawa-fg: #e6dcef;

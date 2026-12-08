@@ -10,10 +10,18 @@ import { ptHome } from "../../../lib/pt";
 import { routeOfPath } from "../../../lib/routes";
 import { allPages, notFoundPages, origin } from "../../../lib/seo";
 import {
+  orderUpCopyFor,
   projectsCopyFor,
   quadraCopyFor,
   stuccoCopyFor,
 } from "../../../components/projects/copy";
+
+/** Each case's page copy, for its kicker. */
+const caseCopyFor = {
+  stucco: stuccoCopyFor,
+  quadra: quadraCopyFor,
+  "order-up": orderUpCopyFor,
+} as const;
 export const dynamic = "force-static";
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -42,10 +50,7 @@ export async function GET(
     );
   const item = cases.find(({ route: key }) => key === route?.key);
   if (route && item) {
-    const caseCopy =
-      item.id === "stucco"
-        ? stuccoCopyFor(route.locale)
-        : quadraCopyFor(route.locale);
+    const caseCopy = caseCopyFor[item.id](route.locale);
     return createCaseSocialImage(item.id, {
       kicker: caseCopy.kicker,
       title: item.name,

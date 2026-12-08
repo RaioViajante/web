@@ -51,7 +51,7 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
   glow, colored badges, emoji, bento grids or second typeface. Preserve the
   documented root gallery effects and the case and Refrain exceptions below;
   do not add shadows elsewhere.
-- Cases on Root (client work and academic projects) are the one other
+- Cases on Root (client work, academic projects and an own product) are the one other
   exception, only inside each case's approved design: shadows on framed
   screenshots, printed pieces and the demo layer, a blurred backdrop on that
   layer, a photo scrim and the brand's own typeface inside the card art, and a

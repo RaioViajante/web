@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ptProjectsCopy, ptQuadraCopy, ptStuccoCopy } from "../lib/pt.ts";
+import {
+  ptOrderUpCopy,
+  ptProjectsCopy,
+  ptQuadraCopy,
+  ptStuccoCopy,
+} from "../lib/pt.ts";
 import {
   cases,
   countLabel,
@@ -15,6 +20,7 @@ import {
   mochifileResult,
   mochifileTargets,
 } from "../lib/sketch-demos.ts";
+import { orderUpCopy } from "../lib/order-up.ts";
 import { quadraCopy, quadraPartner } from "../lib/quadra.ts";
 import { routes, routeKeys } from "../lib/routes.ts";
 import { stuccoCopy } from "../lib/stucco.ts";
@@ -151,12 +157,13 @@ test("Refrain's art draws only characters its cut-down typefaces have", () => {
         assert.ok(set.includes(char), `${key}: "${char}"`);
 });
 
-test("the published cases are Stucco. and Quadra, and their pages exist", () => {
+test("the published cases are Stucco., Quadra and Order Up!, and their pages exist", () => {
   assert.deepEqual(
     cases.map(({ id, name, year }) => [id, name, year]),
     [
       ["stucco", "Stucco.", "2026"],
       ["quadra", "Quadra", "2025"],
+      ["order-up", "Order Up!", "2025"],
     ],
   );
   for (const { route } of cases) {
@@ -181,6 +188,18 @@ test("each case has the same shape in both languages", () => {
   assert.notEqual(ptStuccoCopy.intro, stuccoCopy.intro);
   assert.deepEqual(paths(ptQuadraCopy), paths(quadraCopy));
   assert.notEqual(ptQuadraCopy.intro, quadraCopy.intro);
+  assert.deepEqual(paths(ptOrderUpCopy), paths(orderUpCopy));
+  assert.notEqual(ptOrderUpCopy.intro, orderUpCopy.intro);
+});
+
+test("the Order Up! case says what is fictional, and its stack is the product's", () => {
+  for (const copy of [orderUpCopy, ptOrderUpCopy]) {
+    assert.match(copy.note, /fictional|fictícios/);
+    assert.match(copy.note, /sample data|dados de exemplo/);
+    // The whole stack is the product's: no row is labelled as a proposal.
+    for (const { term, value } of copy.tech.rows)
+      assert.doesNotMatch(`${term} ${value}`, /propos/i, term);
+  }
 });
 
 test("the Quadra case says what is fictional and that its demo stores nothing", () => {
@@ -219,6 +238,8 @@ test("nothing published is a placeholder", () => {
     ptStuccoCopy,
     quadraCopy,
     ptQuadraCopy,
+    orderUpCopy,
+    ptOrderUpCopy,
   ])) {
     assert.doesNotMatch(text, /[[\]]/, text);
     assert.doesNotMatch(text, /\bTODO\b|lorem ipsum/, text);

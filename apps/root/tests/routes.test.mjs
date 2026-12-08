@@ -92,6 +92,7 @@ test("English paths are unprefixed and unchanged", () => {
     "projects-all": "/projects/all",
     "projects-stucco": "/projects/stucco",
     "projects-quadra": "/projects/quadra",
+    "projects-order-up": "/projects/order-up",
     contact: "/contact",
     gallery: "/gallery",
     "this-site": "/this-site",
@@ -169,6 +170,7 @@ test("the shipped Portuguese pages include the translated This Site route", () =
       "/pt/privacy",
       "/pt/projects",
       "/pt/projects/all",
+      "/pt/projects/order-up",
       "/pt/projects/quadra",
       "/pt/projects/stucco",
       "/pt/search",
@@ -199,6 +201,7 @@ test("Root participation activates only its published Portuguese routes", () => 
     "projects-all",
     "projects-stucco",
     "projects-quadra",
+    "projects-order-up",
     "contact",
     "gallery",
     "this-site",
@@ -229,6 +232,7 @@ test("rollback disables Root participation while its Portuguese routes stay publ
       "/pt/privacy",
       "/pt/projects",
       "/pt/projects/all",
+      "/pt/projects/order-up",
       "/pt/projects/quadra",
       "/pt/projects/stucco",
       "/pt/search",
@@ -373,7 +377,11 @@ test("Setup discloses affiliate links in both languages", () => {
 });
 
 test("static demos are never declared as pages, so no index lists them", () => {
-  assert.deepEqual(staticDemos, ["/work/stucco/", "/work/quadra/"]);
+  assert.deepEqual(staticDemos, [
+    "/work/stucco/",
+    "/work/quadra/",
+    "/work/order-up/",
+  ]);
   for (const { path } of declaredPages())
     assert.equal(path.startsWith("/work"), false, path);
 });
@@ -408,4 +416,15 @@ test("Portuguese projects pages have their own metadata and search copy", () => 
     ptSearchDescriptions["projects-all"],
     "Todos os projetos, por tipo",
   );
+});
+
+test("the Order Up! case is declared in both languages with reciprocal counterparts", () => {
+  assert.deepEqual(counterpartsOf("projects-order-up", "en"), [
+    { locale: "pt-BR", path: "/pt/projects/order-up" },
+  ]);
+  assert.deepEqual(counterpartsOf("projects-order-up", "pt-BR"), [
+    { locale: "en", path: "/projects/order-up" },
+  ]);
+  assert.ok(ptPageSeo["projects-order-up"]?.title);
+  assert.ok(ptSearchDescriptions["projects-order-up"]);
 });

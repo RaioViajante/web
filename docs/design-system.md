@@ -68,6 +68,7 @@ Everything below that appears on more than one page or site is **one shared impl
 | `projects/*.webp`                               | root projects pages and home: project icons (128px), derived from `projects/source/` by `pnpm --filter @raioviajante/design project-icons`                  |
 | `projects/stucco/*.webp`                        | root Stucco. client case: tour, brand and card images, derived from a local kit by `pnpm --filter @raioviajante/design stucco-art <kit>`                                               |
 | `projects/quadra/*.webp`                        | root Quadra case: tour, brand boards and card images, derived from the handoff by `pnpm --filter @raioviajante/design quadra-art <handoff>`                                            |
+| `projects/order-up/*.webp`                      | root Order Up! case: tour, brand boards and card images, derived from the owner's kit by `pnpm --filter @raioviajante/design order-up-art <kit>`                                     |
 | `projects/refrain/`                             | Refrain's card art: paper and navy textures, torn edge, sleeve photo and its four subset typefaces (OFL), by `pnpm --filter @raioviajante/design refrain-art`                          |
 | `social/*.jpg`                                  | the case pages' social cards: JPEG copies of the cases' screens, by `pnpm --filter @raioviajante/design social-art`                                                                    |
 
@@ -81,7 +82,7 @@ All files are exports of the original artwork. The screenshot crops from the des
 4. **Whitespace organizes, not boxes.** Only code blocks and lab benches get a frame.
 5. **Soft blocks.** Everything that interrupts prose (code, terminals, notes, tables, lab benches) sits on one surface: `#212121`, 10px corners, no border, label above. Only warnings are outlined. Sections are never boxed.
 6. **Sound and character are identity.** Every site uses the root's sounds, the avatar and the sticker.
-7. **Never:** gradients, glow, shadows, bento grids, colored badges, emoji, a second typeface, an accent color for links. One exception: the root gallery's tiles keep their shadows (artwork pinned to a board). The pressed state of a leader row also keeps root's inset shadow. Root's cases (client work and academic projects) are the other exception, only inside each case's approved design: framed screenshots, printed pieces and the demo layer have shadows, and the card art repeats the demo's photo scrim and uses the brand's typeface. Refrain's card art shares that latitude: its app's four typefaces, cut down to the characters drawn, its textures, and its record's grooves, shine and shadows (`apps/root/docs/design.md`).
+7. **Never:** gradients, glow, shadows, bento grids, colored badges, emoji, a second typeface, an accent color for links. One exception: the root gallery's tiles keep their shadows (artwork pinned to a board). The pressed state of a leader row also keeps root's inset shadow. Root's cases (client work, academic projects and an own product) are the other exception, only inside each case's approved design: framed screenshots, printed pieces and the demo layer have shadows, and the card art repeats the demo's photo scrim and uses the brand's typeface. Refrain's card art shares that latitude: its app's four typefaces, cut down to the characters drawn, its textures, and its record's grooves, shine and shadows (`apps/root/docs/design.md`).
 
 ## 2. Tokens
 
@@ -99,7 +100,7 @@ All tokens live in `packages/design/styles/tokens.css`. The two `[CHECK]` values
 | `--block`       | `#212121`                  | code blocks, benches                            |
 | `--block-inner` | `#262626`                  | inline code                                     |
 
-Project artwork: the code-drawn sketches inside Root's project cards use their own palettes (`--mochi-*`, `--ordelis-*`, `--refrain-*`, `--orbit-*`, `--yanawa-*`, `--sweep-*`, `--hum-*`, `--ferry-*`, and the cases' `--stucco-*` and `--quadra-*`), declared as tokens in `styles/project-art.css` (exported as `@raioviajante/design/project-art.css`) and loaded only by the pages that show the sketches, so no other page or site carries them. As with code and bench output, color appears only inside those frames; their text pairs are held to 4.5:1 by `tests/contrast.test.ts`.
+Project artwork: the code-drawn sketches inside Root's project cards use their own palettes (`--mochi-*`, `--ordelis-*`, `--refrain-*`, `--orbit-*`, `--yanawa-*`, `--sweep-*`, `--hum-*`, `--ferry-*`, and the cases' `--stucco-*`, `--quadra-*` and `--order-up-*`), declared as tokens in `styles/project-art.css` (exported as `@raioviajante/design/project-art.css`) and loaded only by the pages that show the sketches, so no other page or site carries them. As with code and bench output, color appears only inside those frames; their text pairs are held to 4.5:1 by `tests/contrast.test.ts`.
 
 Syntax: keyword `#d8bd84` · type `#bfa6d9` · function `#8fb8d6` · string `#a8c791` · number `#de9f8c` · comment `#9aa3af` italic · punctuation `--fg-2`.
 

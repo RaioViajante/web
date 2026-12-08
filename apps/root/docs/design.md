@@ -23,7 +23,7 @@ for `next/font`.
 Artwork is not stored in the app: the avatar frames, the gallery images and the
 "work of art" sticker come from `packages/design/assets`. Gallery styles are scoped to its route; the shared shell keeps its existing geometry.
 
-Root has routes for home, about, projects, all projects, the Stucco. and Quadra cases, contact, gallery, this site, setup,
+Root has routes for home, about, projects, all projects, the Stucco., Quadra and Order Up! cases, contact, gallery, this site, setup,
 search, privacy, and terms of use, and a 404 page (`app/not-found.tsx`) built on
 the shared template. The primary navigation contains the local content
 routes except Setup,
@@ -50,7 +50,7 @@ that leaves the four sites (profiles, Setup's affiliate links, project
 actions, GitHub, the ANPD guide) opens in a new tab and says so to assistive
 technology; the email and every RaioViajante destination stay in the tab.
 The one exception is a case's demo layer, whose "New tab" button opens
-its static demo (`/work/stucco/`, `/work/quadra/`) in a new tab by design, and says so. The avatar flips on click
+its static demo (`/work/stucco/`, `/work/quadra/`, `/work/order-up/`) in a new tab by design, and says so. The avatar flips on click
 with a separate two-part flip sound.
 Its ten-frame illustration loops every three seconds after the frames have
 loaded. Reduced motion keeps the centered portrait still and disables the flip.
@@ -81,8 +81,9 @@ word drawn inside the sketches. Components are in `components/projects/`.
   JavaScript they stay hidden and "View all projects" lists every one. The
   earlier interactive sketches (Mochifile's tabs, Ordelis's approval, the
   Orbit simulation, the Refrain record) were retired with this design.
-  Then "02.1 Cases": Stucco. (client work) and Quadra (an academic
-  project), each card a browser and a phone showing its demo.
+  Then "02.1 Cases": Stucco. (client work), Quadra (an academic
+  project) and Order Up! (an own product), each card a browser and a phone
+  showing its demo.
 - **`/projects/all`.** All eight projects as smaller tiles in the same two
   stepped columns, filtered by kind (all, tools, music, systems, languages,
   games) with pressed-state buttons and a polite count; the step follows the
@@ -126,12 +127,15 @@ word drawn inside the sketches. Components are in `components/projects/`.
   focus, and otherwise rest on a complete frame (WCAG 2.2.2). Everything
   stops under reduced motion.
 
-### Cases: Stucco. and Quadra
+### Cases: Stucco., Quadra and Order Up!
 
-Both cases share their page's parts: the facts, the tour
+The cases share their page's parts: the facts, the tour
 (`components/projects/CaseTour.tsx`), the demo layer (`CaseDemo.tsx`), the
-numbered sections and the way back. Their cards share the browser and phone
-of `stucco-art.css`.
+numbered sections and the way back. Quadra and Order Up! are told with brand
+boards and share their whole page (`BoardCase.tsx`, `board-case.css`, copy
+typed by `BoardCaseCopy` in `lib/case.ts`); each case's file adds only its
+copy, images, demo and colors. Their cards share the browser and phone of
+`stucco-art.css`.
 
 #### Stucco. (client work)
 
@@ -185,11 +189,43 @@ derived from the handoff by
   folder instead of Google Fonts, its icon and its selects' arrow are files
   instead of `data:` URLs (`img-src 'self'`), and its state lives in the page's memory instead of `localStorage`,
   so a reload starts over and nothing is stored (the case and the demo say
-  so). Its templates write `style` attributes, so `/work/quadra/*` alone has
-  `style-src-attr 'unsafe-inline'`; its scripts stay as strict as everywhere
+  so). Its templates write `style` attributes, so `/work/quadra/*` (and, for the
+  same reason, `/work/order-up/*`) has `style-src-attr 'unsafe-inline'`; its scripts stay as strict as everywhere
   else (`docs/security-headers.md`). When the demo uses Esc itself (a dialog,
   a drawer, a popover, its search results, its menu) it marks the key handled, and the demo
   layer stays open.
+
+#### Order Up! (own product)
+
+`/projects/order-up` and its Portuguese counterpart tell the restaurant
+ordering product Bryan designed and built, in operation since 2025,
+redesigned under the fictional Order Up! identity for a US market (copy in
+`lib/order-up.ts` and `ptOrderUpCopy`). The original product's name is never
+used; Lou & Dot's and Paloma are fictional, every price, order and guest is
+sample data, and the case keeps the original product and the case's concepts
+apart. The engineering rows are the product's real stack, as the owner
+confirmed. Images are derived from the owner's kit (`order-up/`, local and
+untracked) by `pnpm --filter @raioviajante/design order-up-art <kit>` into
+`packages/design/assets/projects/order-up/` and imported from the generated
+`@raioviajante/design/order-up`. The kit's brand files are named against
+their pictures (the red cover is `03-flow.png`); the script maps them by
+picture.
+
+- **Card.** The kit's four desktop screens in the browser and four guest
+  screens in the phone, on the brand's order red, with the same slideshow
+  rules as Stucco.'s.
+- **`/work/order-up/`.** The demo is the kit's front-end build, about 20
+  views, unchanged except where the site's rules require: its CSS and scripts
+  are files instead of inline blocks, its three inline `onsubmit` handlers
+  are `data-go` routes handled by one listener in `js/main.js`, its four
+  check marks are SVG files instead of `data:` URLs, and its four typefaces
+  (Rubik, Shrikhand, Bagel Fat One and Alfa Slab One, OFL) are served from
+  its own folder instead of Google Fonts. The food is Microsoft Fluent Emoji
+  (MIT, `img/LICENSE`). It keeps its state in page memory and stores nothing.
+  Its templates write `style` attributes, so like Quadra's it has
+  `style-src-attr 'unsafe-inline'` and strict scripts
+  (`docs/security-headers.md`). It does not use Esc itself, so Esc always
+  closes the demo layer.
 
 ### Gallery
 

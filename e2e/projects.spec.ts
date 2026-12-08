@@ -76,17 +76,21 @@ for (const width of [1440, 390, 360]) {
     await expect(page.locator("#morrowferry")).toContainText(
       "no public link yet",
     );
-    await expect(cards).toHaveCount(10);
+    await expect(cards).toHaveCount(11);
     await fewer.click();
     await expect(more).toHaveAttribute("aria-expanded", "false");
 
-    // Cases: both published, each linking only to its page. The demos are
-    // only reachable from the case pages.
+    // Cases: all three published, each linking only to its page. The demos
+    // are only reachable from the case pages.
     await expect(page.locator("#stucco h3")).toHaveText("Stucco.");
     await expect(page.locator("#quadra h3")).toHaveText("Quadra");
     await expect(
       page.getByRole("link", { name: /^Read the case\s*: Quadra$/ }),
     ).toHaveAttribute("href", "/projects/quadra");
+    await expect(page.locator("#order-up h3")).toHaveText("Order Up!");
+    await expect(
+      page.getByRole("link", { name: /^Read the case\s*: Order Up!$/ }),
+    ).toHaveAttribute("href", "/projects/order-up");
     await expect(page.locator('main a[href*="/work/"]')).toHaveCount(0);
     await expect(page.locator('a[href*="/projects/clients"]')).toHaveCount(0);
 
@@ -227,9 +231,11 @@ test("projects pages link only to real pages and public destinations", async ({
     "/projects",
     "/projects/all",
     "/projects/quadra",
+    "/projects/order-up",
     "/pt/projects",
     "/pt/projects/all",
     "/pt/projects/quadra",
+    "/pt/projects/order-up",
     "/",
     "/pt",
     "/about",

@@ -4,7 +4,7 @@
 // number in the demo is invented. This file imports types only, so a plain
 // Node test can load it.
 
-import type { CaseDemoCopy, CaseDevice, CaseTourCopy } from "./case.ts";
+import type { BoardCaseCopy, CaseDevice } from "./case.ts";
 
 export type QuadraDevice = CaseDevice;
 export type QuadraGroup =
@@ -27,49 +27,9 @@ export const quadraPartner = {
   profile: "https://www.linkedin.com/in/diasgarcia/",
 } as const;
 
-export interface QuadraCopy {
-  kicker: string;
-  title: string;
-  intro: string;
+export interface QuadraCopy extends BoardCaseCopy<QuadraGroup, QuadraBoard> {
   /** "Made with" before Rafael's name, and the name of his profile's site. */
   credit: { with: string; profile: string };
-  note: string;
-  demo: CaseDemoCopy;
-  facts: readonly { term: string; value: string; wide: boolean }[];
-  tour: CaseTourCopy<QuadraGroup>;
-  brief: {
-    heading: string;
-    lead: string;
-    items: readonly string[];
-    note: string;
-  };
-  goals: { heading: string; items: readonly string[] };
-  done: {
-    heading: string;
-    lead: string;
-    groups: readonly { title: string; items: readonly string[] }[];
-  };
-  brand: {
-    heading: string;
-    lead: string;
-    cover: string;
-    coverAlt: string;
-    boards: Record<QuadraBoard, { title: string; spec: string }>;
-  };
-  tech: {
-    heading: string;
-    lead: string;
-    rows: readonly { term: string; value: string }[];
-  };
-  reimagined: {
-    heading: string;
-    lead: string;
-    original: { title: string; items: readonly string[] };
-    concepts: { title: string; items: readonly string[] };
-  };
-  result: { heading: string; lead: string; items: readonly string[] };
-  cta: string;
-  backAll: string;
 }
 
 export const quadraCopy: QuadraCopy = {

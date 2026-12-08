@@ -189,12 +189,12 @@ export function projectLink(project: Project, locale: LocaleId) {
   return { href: href.en, hrefLang: "en" as const };
 }
 
-export type CaseId = "stucco" | "quadra";
+export type CaseId = "stucco" | "quadra" | "order-up";
 
-/** Client work and academic projects, each told as a case. Only real, published cases belong here. */
+/** Client work, academic projects and own products, each told as a case. Only real, published cases belong here. */
 export interface Case {
   id: CaseId;
-  /** The name shown publicly; both brands are the demos' fictional ones. */
+  /** The name shown publicly; every brand is its demo's fictional one. */
   name: string;
   year: string;
   /** The page that tells the case. */
@@ -204,6 +204,12 @@ export interface Case {
 export const cases: readonly Case[] = [
   { id: "stucco", name: "Stucco.", year: "2026", route: "projects-stucco" },
   { id: "quadra", name: "Quadra", year: "2025", route: "projects-quadra" },
+  {
+    id: "order-up",
+    name: "Order Up!",
+    year: "2025",
+    route: "projects-order-up",
+  },
 ];
 
 /** Every word a case card shows. */
@@ -407,6 +413,13 @@ export const projectsCopy: ProjectsCopy = {
         "An events and space-booking system for a university, made with Rafael as an academic project and reimagined as the fictional Quadra: a calendar of periods, requests that need approval, check-in, analytics and a public agenda.",
       action: "Read the case",
     },
+    "order-up": {
+      scope: "own product · brand + product + UI · concept demo",
+      line: "Online ordering and a kitchen display for independent restaurants.",
+      summary:
+        "A restaurant ordering product I designed and built, in operation since 2025, redesigned as the fictional Order Up!: one board for every order, a kitchen display colored by time, a storefront in the restaurant's own name and a text when the food is ready.",
+      action: "Read the case",
+    },
   },
   noLink: "no public link yet",
   englishOnly: "",
@@ -420,7 +433,8 @@ export const projectsCopy: ProjectsCopy = {
     less: "Show fewer projects",
     viewAll: "View all projects",
     cases: "Cases",
-    casesLead: "Client work and academic projects, each written up as a case.",
+    casesLead:
+      "Client work, academic projects and my own product, each written up as a case.",
     caseLabel: "case",
     cta: "Have a project in mind? Write to",
   },

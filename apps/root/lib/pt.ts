@@ -1,7 +1,7 @@
 // Root's Portuguese (pt-BR) editorial copy. App-owned and manually authored:
 // the shared UI strings live in packages/design's catalog. Only pages that ship
-// in Portuguese appear here (Home, About, Projects, All projects, the Stucco.
-// and Quadra cases, Contact,
+// in Portuguese appear here (Home, About, Projects, All projects, the Stucco.,
+// Quadra and Order Up! cases, Contact,
 // Gallery, This site, Setup, Terms, Privacy, Search and the 404). The legal documents' bodies live
 // in their pages, beside the English originals. Names, handles, the email
 // address and tool names are not translated.
@@ -10,6 +10,7 @@ import { aboutNow, toolsUnder, type AboutCopy } from "./about.ts";
 import type { ContactCopy } from "./contact.ts";
 import type { GalleryCopy } from "./gallery.ts";
 import type { ProjectsCopy } from "./projects.ts";
+import type { OrderUpCopy } from "./order-up.ts";
 import type { QuadraCopy } from "./quadra.ts";
 import type { StuccoCopy } from "./stucco.ts";
 import type { OtherSite } from "./this-site.ts";
@@ -47,7 +48,7 @@ export const ptPageSeo: Partial<
   projects: {
     title: "projetos",
     description:
-      "O que o RaioViajante constrói: Mochifile, Ordelis, Refrain, Orbit e mais quatro projetos, e os cases de trabalhos para clientes e acadêmicos.",
+      "O que o RaioViajante constrói: Mochifile, Ordelis, Refrain, Orbit e mais quatro projetos, e os cases de trabalhos para clientes, projetos acadêmicos e um produto meu.",
   },
   "projects-stucco": {
     title: "Stucco. · para clientes",
@@ -58,6 +59,11 @@ export const ptPageSeo: Partial<
     title: "Quadra · projeto acadêmico",
     description:
       "Case de um sistema de eventos e reserva de espaços para uma faculdade, feito por duas pessoas como projeto acadêmico e reimaginado como produto fictício, com uma demo de front-end.",
+  },
+  "projects-order-up": {
+    title: "Order Up! · produto próprio",
+    description:
+      "Case de um produto de pedidos para restaurantes que projetei e desenvolvi, em operação desde 2025, redesenhado como a marca fictícia Order Up!: pedidos online, tela da cozinha e loja com o nome do restaurante, com uma demo de front-end.",
   },
   "projects-all": {
     title: "todos os projetos",
@@ -108,6 +114,8 @@ export const ptSearchDescriptions: Partial<Record<RouteKey, string>> = {
   "projects-all": "Todos os projetos, por tipo",
   "projects-stucco": "Case: site e marca para um estúdio de gesso",
   "projects-quadra": "Case: sistema de eventos e reservas para uma faculdade",
+  "projects-order-up":
+    "Case: pedidos online e tela da cozinha para restaurantes",
   contact: "Formas de entrar em contato",
   gallery: "Arte e imagens",
   "this-site": "Como este site é construído",
@@ -297,6 +305,13 @@ export const ptProjectsCopy: ProjectsCopy = {
         "Um sistema de eventos e reserva de espaços para uma faculdade, feito com o Rafael como projeto acadêmico e reimaginado como a Quadra, uma marca fictícia: calendário por períodos, pedidos com aprovação, check-in, análises e agenda pública.",
       action: "Ler o case",
     },
+    "order-up": {
+      scope: "produto próprio · marca + produto + UI · demo conceitual",
+      line: "Pedidos online e tela da cozinha para restaurantes independentes.",
+      summary:
+        "Um produto de pedidos para restaurantes que projetei e desenvolvi, em operação desde 2025, redesenhado como a Order Up!, uma marca fictícia: um quadro com todos os pedidos, uma tela da cozinha colorida pelo tempo, uma loja com o nome do restaurante e uma mensagem quando a comida fica pronta.",
+      action: "Ler o case",
+    },
   },
   noLink: "sem link público ainda",
   englishOnly: " (em inglês)",
@@ -311,7 +326,7 @@ export const ptProjectsCopy: ProjectsCopy = {
     viewAll: "Ver todos os projetos",
     cases: "Cases",
     casesLead:
-      "Trabalhos para clientes e projetos acadêmicos, cada um contado como um case.",
+      "Trabalhos para clientes, projetos acadêmicos e um produto meu, cada um contado como um case.",
     caseLabel: "case",
     cta: "Tem um projeto em mente? Escreva para",
   },
@@ -1543,6 +1558,409 @@ export const ptQuadraCopy: QuadraCopy = {
       "aprovar um de dois pedidos concorrentes e ver o calendário atualizar;",
       "criar um evento em seis passos;",
       "navegar pela agenda pública e se inscrever num evento.",
+    ],
+  },
+  cta: "Tem um projeto assim? Escreva para",
+  backAll: "Voltar para projetos",
+};
+
+/** The Order Up! case page. */
+export const ptOrderUpCopy: OrderUpCopy = {
+  kicker: "PRODUTO PRÓPRIO · CASE 03",
+  title: "Order Up!",
+  intro:
+    "Pedidos online, uma tela de cozinha e uma loja com o nome do próprio restaurante. É uma nova identidade e um redesenho de um produto de pedidos para restaurantes que eu projetei e desenvolvi, e que está em operação hoje.",
+  note: "Order Up!, Lou & Dot’s e Paloma são fictícios. As interfaces foram reinterpretadas, não copiadas do original. Preços, pedidos, clientes e números são dados de exemplo, e este case não afirma que o produto original faz tudo o que aparece aqui.",
+  demo: {
+    open: "Abrir a demo",
+    hint: "Abre sobre esta página · cerca de 20 telas · Esc para fechar",
+    label: "Demo Order Up!",
+    newTab: "Nova aba",
+    close: "Fechar a demo",
+    loading: "Carregando a demo…",
+  },
+  facts: [
+    { term: "Desde", value: "2025", wide: false },
+    { term: "Status", value: "Produto original em operação", wide: false },
+    {
+      term: "Meu papel",
+      value:
+        "Branding, conceito do produto, design de interface, front-end, back-end e decisões de arquitetura",
+      wide: true,
+    },
+    {
+      term: "Demo",
+      value:
+        "Site, central de ajuda, entrar e cadastro, painel do restaurante, tela da cozinha e página de pedidos do cliente, só front-end. Nada é salvo, e todos os pedidos são dados de exemplo.",
+      wide: true,
+    },
+  ],
+  tour: {
+    heading: "O tour",
+    device: "Tamanho da tela",
+    steps: "Passos do tour",
+    desktop: "desktop",
+    mobile: "celular",
+    previous: "Anterior",
+    next: "Próximo",
+    shotAlt: "Order Up! · {title} · {device}",
+    groups: {
+      website: "Site",
+      access: "Acesso",
+      restaurant: "Restaurante",
+      kitchen: "Cozinha",
+      guest: "Cliente",
+    },
+    captions: {
+      desktop: {
+        site: {
+          title: "Site",
+          caption:
+            "Feito como as páginas de parceiros do iFood e da 99Food: a promessa numa linha, três garantias curtas e o formulário de cadastro já na primeira tela.",
+        },
+        benefits: {
+          title: "O que você ganha",
+          caption:
+            "Seis benefícios, cada um com um ícone e uma linha. Sem foto de banco de imagem, sem enchimento.",
+        },
+        page: {
+          title: "A página do restaurante",
+          caption:
+            "Dois restaurantes fictícios na mesma página de pedidos, cada um com sua cor quente e seu letreiro.",
+        },
+        kds: {
+          title: "A cozinha no site",
+          caption:
+            "A tela da cozinha de verdade, em tamanho real, no lugar de um desenho dela.",
+        },
+        steps: {
+          title: "Três passos",
+          caption:
+            "Cadastre-se, monte o cardápio, divulgue o link. Cada passo mostra a coisa real: o formulário, o cardápio e um cartão de QR para a mesa.",
+        },
+        plans: {
+          title: "Planos",
+          caption:
+            "Três planos mensais com o mais popular no vermelho da marca. Os preços são fictícios.",
+        },
+        faq: {
+          title: "Perguntas dos donos",
+          caption:
+            "As dúvidas que impedem um restaurante de se cadastrar, respondidas em palavras simples.",
+        },
+        pricing: {
+          title: "Página de preços",
+          caption:
+            "Os mesmos três planos numa página própria, com um título direto.",
+        },
+        compare: {
+          title: "Comparar planos",
+          caption:
+            "Todos os limites lado a lado, para ninguém precisar ler letra miúda.",
+        },
+        help: {
+          title: "Central de ajuda",
+          caption:
+            "Primeiro a busca, depois seis temas e as respostas mais lidas, com um jeito de falar com uma pessoa.",
+        },
+        signup: {
+          title: "Cadastro",
+          caption:
+            "Quatro passos curtos. O primeiro pede só o que o cliente vai ver: nome, endereço e como a comida chega.",
+        },
+        golive: {
+          title: "Pronto para vender",
+          caption:
+            "O último passo entrega o link de pedidos, os QR codes das mesas e o painel do restaurante.",
+        },
+        signin: {
+          title: "Entrar",
+          caption:
+            "O vermelho da marca com os quadrados de comida de um lado e um formulário simples do outro. Também dá para entrar com código por SMS.",
+        },
+        today: {
+          title: "Hoje",
+          caption:
+            "O que o dono olha durante o serviço: vendas, tempo de preparo, o que está atrasado, o que está em falta e todas as comandas na linha agora.",
+        },
+        orders: {
+          title: "Pedidos",
+          caption:
+            "Pedidos da loja, do QR e do telefone num quadro só, por etapa. O #0427 está pronto e a Dana já recebeu a mensagem.",
+        },
+        new: {
+          title: "Um pedido novo",
+          caption:
+            "Um pedido de mesa que acabou de chegar, esperando ser aceito, com os itens e as mudanças em vermelho.",
+        },
+        kitchen: {
+          title: "Tela da cozinha",
+          caption:
+            "Comandas das mais antigas para as novas, amarelas aos nove minutos, vermelhas quando atrasam e um botão verde grande para dar baixa. Embaixo, o que está pronto no passe e o que vem a seguir.",
+        },
+        bumped: {
+          title: "Depois de dar baixa",
+          caption:
+            "A comanda atrasada saiu, o milk-shake do #0427 foi riscado e a tela oferece chamar de volta a última comanda.",
+        },
+        menu: {
+          title: "Cardápio",
+          caption:
+            "Itens com foto, preço e disponibilidade. Os grupos de opções têm regras, e uma opção pode ficar em falta até um horário.",
+        },
+        storefront: {
+          title: "Configuração da loja",
+          caption:
+            "O restaurante escolhe logo, cor e fonte dos títulos e vê a página mudar ao lado do formulário.",
+        },
+        customers: {
+          title: "Clientes",
+          caption:
+            "Cada cliente é do restaurante: com que frequência pede, o que costuma pedir e um recado para a cozinha.",
+        },
+        promos: {
+          title: "Promoções",
+          caption:
+            "Ofertas que o cliente vê na página de pedidos, cada uma com quantas vezes foi usada. A sugestão usa os horários fracos do próprio restaurante.",
+        },
+        reports: {
+          title: "Relatórios",
+          caption:
+            "A semana em quatro números, vendas por dia, mais vendidos e de onde vieram os pedidos.",
+        },
+        settings: {
+          title: "Configurações",
+          caption:
+            "Horário de funcionamento com datas especiais e uma equipe em que cada papel vê só o que precisa.",
+        },
+      },
+      mobile: {
+        store: {
+          title: "A página do Lou & Dot’s",
+          caption:
+            "A página do restaurante no amarelo mostarda dele, com os mais pedidos no topo.",
+        },
+        list: {
+          title: "O cardápio",
+          caption:
+            "Cada prato num quadrado suave, com um botão de mais para adicionar. A sacola fica embaixo.",
+        },
+        item: {
+          title: "Montando o hambúrguer",
+          caption:
+            "Uma imagem grande do prato, o preço e o primeiro grupo de opções.",
+        },
+        options: {
+          title: "Opções",
+          caption:
+            "Um grupo obrigatório, adicionais até quatro e uma opção em falta até as 15h.",
+        },
+        bag: {
+          title: "Sua sacola",
+          caption: "Os itens com quantidade editável e o horário de retirada.",
+        },
+        pay: {
+          title: "Pagamento",
+          caption:
+            "Gorjeta para a cozinha, mensagem quando ficar pronto, o total de US$ 49,23 e Apple Pay.",
+        },
+        status: {
+          title: "Seu pedido saiu",
+          caption:
+            "As palavras que o cozinheiro grita no passe, enviadas para a Dana com o número do pedido no saco.",
+        },
+        site: {
+          title: "Site",
+          caption: "No celular, a promessa e as três garantias vêm primeiro.",
+        },
+        form: {
+          title: "Formulário de cadastro",
+          caption:
+            "O formulário vem logo depois, num cartão branco sobre o vermelho da marca.",
+        },
+        benefits: {
+          title: "O que você ganha",
+          caption: "Os benefícios empilham, um ícone e uma linha cada.",
+        },
+        paloma: {
+          title: "Mesma página, outro restaurante",
+          caption:
+            "A Paloma, uma taqueria, na mesma página de pedidos, com seu rosa e seu letreiro.",
+        },
+        plans: {
+          title: "O plano popular",
+          caption:
+            "O plano que a maioria das cozinhas escolhe, no vermelho da marca.",
+        },
+        orders: {
+          title: "Pedidos no celular",
+          caption:
+            "O painel do restaurante funciona no celular, com o menu numa fileira de ícones no topo.",
+        },
+        kitchen: {
+          title: "Cozinha em tela pequena",
+          caption:
+            "Duas colunas de comandas, ainda com as cores do tempo e um botão de baixa em cada.",
+        },
+        steps: {
+          title: "Primeiro passo",
+          caption: "Cadastre-se em cerca de cinco minutos.",
+        },
+        faq: {
+          title: "Perguntas",
+          caption: "As respostas abrem e fecham no lugar.",
+        },
+        signin: {
+          title: "Entrar",
+          caption: "O mesmo formulário no celular, sem os quadrados de comida.",
+        },
+        signup: {
+          title: "Cadastro no celular",
+          caption: "Cada passo cabe numa tela, com opções grandes para tocar.",
+        },
+        help: {
+          title: "Ajuda no celular",
+          caption: "A busca vem primeiro.",
+        },
+        customers: {
+          title: "Clientes no celular",
+          caption: "A lista mantém nome, pedidos e quanto gastou.",
+        },
+      },
+    },
+  },
+  brief: {
+    heading: "O desafio",
+    lead: "Restaurantes independentes recebem pedidos pelo site, por um QR code na mesa e pelo telefone, e querem tudo isso com o próprio nome. A cozinha precisa desses pedidos num lugar só, na ordem certa, e o cliente quer saber quando ir ao balcão. O produto precisava:",
+    items: [
+      "juntar todos os pedidos, de todos os canais, numa lista que o restaurante controla;",
+      "levar cada pedido à cozinha na sequência e mostrar o que está atrasando;",
+      "deixar o cliente pedir pelo celular numa página com a cara do restaurante, não a nossa;",
+      "avisar o cliente quando a comida estiver pronta, sem ninguém gritando nomes.",
+    ],
+    note: "O produto original tem nome e mercado próprios. Para este case, ele ganhou uma identidade fictícia em inglês, para os Estados Unidos, com preços em dólar.",
+  },
+  goals: {
+    heading: "Decisões de design",
+    items: [
+      "O número do pedido é o fio. O #0427 é o mesmo no quadro, na comanda impressa, na tela da cozinha, no saco e na mensagem.",
+      "Na cozinha, o tempo decide a cor. A comanda fica amarela aos nove minutos e vermelha quando atrasa. Nada mais naquela tela tem cor, só os adicionais.",
+      "Uma cor faz o reconhecimento. O vermelho-alaranjado marca a marca e toda ação principal; o verde só aparece quando a comida está pronta, e o vermelho só quando algo atrasa.",
+      "Na loja, a marca do restaurante vem primeiro. A Order Up! assina uma vez, pequena e cinza, no rodapé.",
+      "Um item marcado em falta some ao mesmo tempo da loja, do cardápio do QR e da cozinha.",
+    ],
+  },
+  done: {
+    heading: "Meu papel",
+    lead: "É um produto meu, e trabalhei nele do nome aos servidores.",
+    groups: [
+      {
+        title: "Eu",
+        items: [
+          "Branding e identidade visual.",
+          "Conceito e escopo do produto.",
+          "Design de interface do site, do painel do restaurante, da cozinha e do cliente.",
+          "Desenvolvimento front-end.",
+          "Desenvolvimento back-end.",
+          "Decisões de arquitetura.",
+        ],
+      },
+    ],
+  },
+  brand: {
+    heading: "A identidade",
+    lead: "A referência são os grandes apps de delivery do Brasil, iFood e 99Food: uma cor forte que faz o reconhecimento, tipografia pesada em caixa-baixa com pontas suaves, cantos generosos, comida que dá vontade de tocar e páginas de parceiros que vão direto ao cadastro. A Order Up! leva essa escola para o lado do restaurante, sem pegar emprestada a marca de ninguém.",
+    cover:
+      "Vermelho-alaranjado #F5361B, preto, pêssego e cinza claro, Rubik como família única e comida em objetos 3D brilhantes.",
+    coverAlt:
+      "Identidade da Order Up!: o logotipo vermelho-alaranjado ao lado da página de pedidos do Lou & Dot’s e da tela de pedido pronto, com batatas fritas e um copo em 3D",
+    boards: {
+      mark: {
+        title: "Logotipo e ícone",
+        spec: "Rubik ExtraBold em caixa-baixa; o ícone guarda só o “up!”",
+      },
+      system: {
+        title: "Cor, tipografia e comida",
+        spec: "Uma cor de marca, verde só para pronto, vermelho só para atraso",
+      },
+      flow: {
+        title: "Um pedido, três telas",
+        spec: "O celular da Dana, a tela da cozinha e a tela de pedido pronto, todas do #0427",
+      },
+    },
+  },
+  tech: {
+    heading: "Engenharia",
+    lead: "As linhas abaixo são a stack do produto. A demo deste case é um front-end à parte, feito para o portfólio, sem servidor e sem contas reais.",
+    rows: [
+      {
+        term: "Front-end",
+        value:
+          "Next.js, React, TypeScript, Tailwind CSS, Radix UI, TanStack Query, Zustand, React Hook Form, Zod, Recharts e Lucide",
+      },
+      {
+        term: "Back-end",
+        value:
+          "Java 21 e Spring Boot · monólito modular, multi-tenant · REST · JWT e acesso por papel · WebSocket para pedidos ao vivo · eventos assíncronos · recursos liberados por plano",
+      },
+      {
+        term: "Dados",
+        value: "PostgreSQL, Redis, RabbitMQ e Flyway",
+      },
+      {
+        term: "Integrações",
+        value:
+          "Mercado Pago, PIX, WhatsApp Business API, Google Maps e Amazon S3",
+      },
+      {
+        term: "Testes e qualidade",
+        value:
+          "JUnit, Mockito, Testcontainers, Vitest, React Testing Library, Playwright e SonarQube",
+      },
+      {
+        term: "Deploy e monitoramento",
+        value:
+          "Docker, Nginx, GitHub Actions, AWS EC2, RDS e S3, Cloudflare · Micrometer, Prometheus, Grafana e Sentry",
+      },
+      {
+        term: "Demo",
+        value:
+          "HTML, CSS e JavaScript, sem build. Rubik, Shrikhand, Bagel Fat One, Alfa Slab One, ícones Lucide e Microsoft Fluent Emoji (MIT) para a comida",
+      },
+    ],
+  },
+  reimagined: {
+    heading: "Reimaginação",
+    lead: "A Order Up! parte do produto original e acrescenta como uma próxima versão poderia ser. Aqui as duas coisas ficam separadas:",
+    original: {
+      title: "Do produto original",
+      items: [
+        "restaurantes recebendo pedidos com o próprio nome;",
+        "um painel onde o restaurante recebe pedidos e cuida do cardápio;",
+        "uma página onde o cliente pede pelo celular;",
+        "um laranja quente, levado aqui para um vermelho-alaranjado.",
+      ],
+    },
+    concepts: {
+      title: "Conceitos deste case",
+      items: [
+        "o nome Order Up!, o logotipo e a identidade de app de delivery;",
+        "o design de todas as telas deste case;",
+        "a tela da cozinha com comandas coloridas pelo tempo;",
+        "a configuração da loja com prévia ao vivo e a mensagem de pedido pronto;",
+        "o mercado americano, os textos em inglês, os preços em dólar e os planos;",
+        "Lou & Dot’s e Paloma, os restaurantes fictícios.",
+      ],
+    },
+  },
+  result: {
+    heading: "O que a demo mostra",
+    lead: "A demo acompanha um almoço movimentado por quatro lados: o site, o restaurante, a cozinha e o cliente. Nela dá para:",
+    items: [
+      "abrir qualquer pedido do quadro e levá-lo de “novo” a “pronto” e a “retirado”;",
+      "dar baixa em comandas na tela da cozinha, marcar itens prontos e chamar de volta a última;",
+      "marcar um item do cardápio em falta;",
+      "pedir o Double Smash como a Dana, do cardápio até o “seu pedido saiu”.",
     ],
   },
   cta: "Tem um projeto assim? Escreva para",

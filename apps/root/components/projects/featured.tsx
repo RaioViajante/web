@@ -17,6 +17,7 @@ import { CaseCard, Email } from "./cards";
 import { projectsCopyFor } from "./copy";
 import { MiniSketch } from "./catalog-minis";
 import { MoreProjects } from "./MoreProjects";
+import { OrderUpArt } from "./OrderUpArt";
 import { projectCards } from "./project-cards";
 import { QuadraArt } from "./QuadraArt";
 import { lastLowered } from "./step";
@@ -27,6 +28,7 @@ import "@raioviajante/design/project-art.css";
 const caseArt: Record<CaseId, ReactNode> = {
   stucco: <StuccoArt />,
   quadra: <QuadraArt />,
+  "order-up": <OrderUpArt />,
 };
 
 /** /projects: the projects, then the cases. */

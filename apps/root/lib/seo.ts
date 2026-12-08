@@ -20,7 +20,7 @@ const english: Record<RouteKey, { title: string; description: string }> = {
   projects: {
     title: "projects",
     description:
-      "What RaioViajante builds: Mochifile, Ordelis, Refrain, Orbit and four more projects, and the cases told about client and academic work.",
+      "What RaioViajante builds: Mochifile, Ordelis, Refrain, Orbit and four more projects, and the cases told about client work, academic projects and my own product.",
   },
   "projects-all": {
     title: "all projects",
@@ -36,6 +36,11 @@ const english: Record<RouteKey, { title: string; description: string }> = {
     title: "Quadra · academic project",
     description:
       "Case study of an events and space-booking system for a university, made by two people as an academic project and reimagined as a fictional product with a front-end demo.",
+  },
+  "projects-order-up": {
+    title: "Order Up! · own product",
+    description:
+      "Case study of a restaurant ordering product I designed and built, in operation since 2025, redesigned as the fictional Order Up!: online ordering, a kitchen display and a storefront under the restaurant's name, with a front-end demo.",
   },
   contact: {
     title: "contact",

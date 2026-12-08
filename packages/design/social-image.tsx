@@ -37,6 +37,8 @@ async function loadAssets() {
     quadraBlue: token("quadra-blue", projectCss),
     quadraChalk: token("quadra-chalk", projectCss),
     stuccoInk: token("stucco-ink", projectCss),
+    orderUpRed: token("order-up-red", projectCss),
+    orderUpGray: token("order-up-gray", projectCss),
     fonts: [
       {
         name: "Noto Sans Mono",
@@ -311,7 +313,7 @@ export async function createSiteSocialImage(
 }
 
 /** The cases whose social card draws their card art. */
-export type SocialCase = "stucco" | "quadra";
+export type SocialCase = "stucco" | "quadra" | "order-up";
 
 async function caseArt(id: SocialCase) {
   const file = (name: string) =>
@@ -338,7 +340,16 @@ export async function createCaseSocialImage(
   const art = await caseArt(id);
   const width = 560;
   const height = 350;
-  const view = id === "quadra" ? data.quadraChalk : data.stuccoInk;
+  const view = {
+    stucco: data.stuccoInk,
+    quadra: data.quadraChalk,
+    "order-up": data.orderUpGray,
+  }[id];
+  const back = {
+    stucco: data.card,
+    quadra: data.quadraBlue,
+    "order-up": data.orderUpRed,
+  }[id];
   return new ImageResponse(
     <div
       style={{
@@ -425,7 +436,7 @@ export async function createCaseSocialImage(
           height,
           overflow: "hidden",
           borderRadius: 22,
-          backgroundColor: id === "quadra" ? data.quadraBlue : data.card,
+          backgroundColor: back,
         }}
       >
         {art.background ? (

@@ -110,11 +110,13 @@ No additional server runtime was introduced for Docs or Lab.
 
 Root's framing has two narrow exceptions, both same-origin and tested in
 `security/headers.test.mjs`: `frame-src 'self'` on exactly the case pages
-(`/projects/stucco`, `/projects/quadra` and their `/pt` counterparts), and
+(`/projects/stucco`, `/projects/quadra`, `/projects/order-up` and their `/pt`
+counterparts), and
 `frame-ancestors 'self'` on `/work/*`, which also answers
 `X-Robots-Tag: noindex, nofollow`. One more exception covers only the Quadra
-demo (`/work/quadra/*`): its templates write `style` attributes into the markup
-they render, so its policy has `style-src-attr 'unsafe-inline'`. Scripts there
+and Order Up! demos (`/work/quadra/*`, `/work/order-up/*`): their templates
+write `style` attributes into the markup they render, so their policy has
+`style-src-attr 'unsafe-inline'`. Scripts there
 stay `script-src 'self'` with `script-src-attr 'none'`, and no other path gets
 it (`demosWithStyleAttributes`). Everything else keeps `'none'`. The
 demo's static files use the static policy from `next.config.ts`; `proxy.ts`

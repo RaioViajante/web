@@ -8,16 +8,16 @@ the root `AGENTS.md`.
 This app serves raioviajante.com: the personal internet home and index of the
 RaioViajante ecosystem. It is not a portfolio, résumé, developer sales page, or
 SaaS landing page, but it does show the owner's work: personal projects and, as
-written-up cases, client work and academic projects.
+written-up cases, client work, academic projects and the owner's own product.
 
 Its routes are `/`, `/about`, `/projects`, `/projects/all`, `/projects/stucco`,
-`/projects/quadra`, `/contact`, `/gallery`, `/this-site`, `/setup`, `/search`,
+`/projects/quadra`, `/projects/order-up`, `/contact`, `/gallery`, `/this-site`, `/setup`, `/search`,
 `/privacy`, and `/terms`, plus a partial Portuguese tree (`/pt`, `/pt/about`,
 `/pt/projects`, `/pt/projects/all`, `/pt/projects/stucco`,
-`/pt/projects/quadra`, `/pt/contact`, `/pt/gallery`, `/pt/this-site`,
+`/pt/projects/quadra`, `/pt/projects/order-up`, `/pt/contact`, `/pt/gallery`, `/pt/this-site`,
 `/pt/setup`, `/pt/terms`, `/pt/privacy`, `/pt/search`, `/pt/search-index.json`)
-declared in `lib/routes.ts`, and the static demos `/work/stucco/` and
-`/work/quadra/` served from `public/` (noindex, outside the sitemap and search);
+declared in `lib/routes.ts`, and the static demos `/work/stucco/`,
+`/work/quadra/` and `/work/order-up/` served from `public/` (noindex, outside the sitemap and search);
 see `docs/architecture.md`. dump, docs, and lab are separate
 apps with their own domains; link to their full URLs and never implement them as
 routes here.

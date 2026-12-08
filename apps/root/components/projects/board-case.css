@@ -1,0 +1,69 @@
+/* The parts of a case told with brand boards (BoardCase.tsx: Quadra, Order
+   Up!) that Stucco.'s page has no use for; the rest is stucco-case.css. Each
+   case's own file colors its boards with its tokens. */
+
+.bd-grid.cs-boards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cs-board {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+}
+
+.cs-board img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--table-rule);
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.sc-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+  margin: 0 0 0 66px;
+}
+
+.sc-two > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.sc-two h3 {
+  margin: 0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--table-rule);
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sc-two .sc-ul {
+  margin: 6px 0 0;
+}
+
+.sc-two .sc-ul li {
+  color: var(--fg-2);
+  font-size: 13.5px;
+}
+
+@media (max-width: 760px) {
+  .bd-grid.cs-boards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .sc-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-left: 0;
+  }
+}

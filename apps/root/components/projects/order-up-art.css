@@ -1,0 +1,12 @@
+/* The Order Up! card: Stucco.'s browser and phone (stucco-art.css) on the
+   brand's order red, showing the demo's own screens. */
+.st-art.ou {
+  background: var(--order-up-red);
+}
+.ou .st-view,
+.ou .st-pv {
+  background: var(--order-up-gray);
+}
+.ou .st-win .st-sl {
+  object-position: 0 0;
+}
