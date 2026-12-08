@@ -66,10 +66,10 @@ export const aboutNow: readonly ProjectId[] = [
 
 /** Tool names are not translated; only the group names are. */
 export const toolGroups: readonly (readonly string[])[] = [
-  ["TypeScript", "Java", "Python", "JavaScript", "SQL"],
+  ["TypeScript", "Java", "Python", "JavaScript", "SQL", "PL/SQL"],
   ["React", "Next.js", "Angular", "Astro", "Tailwind CSS"],
   ["Spring Boot", "Node.js", "NestJS", "JPA", "Hibernate"],
-  ["PostgreSQL", "MySQL", "SQLite", "Flyway"],
+  ["PostgreSQL", "Oracle Database", "MySQL", "SQLite", "Flyway"],
   ["Vitest", "JUnit", "pytest", "Playwright", "Testcontainers"],
   ["Git", "GitHub", "GitHub Actions"],
   ["Docker", "Docker Compose", "Vercel", "Cloudflare Workers", "AWS", "Nginx"],
@@ -106,6 +106,7 @@ export const aboutCopy: AboutCopy = {
     paragraphs: [
       "I'm Bryan. Online, I'm also RaioViajante, my alter ego and a way of bringing to life the things that go through my head.",
       "I like making things. I code, draw, write and start projects without always knowing where they will end up. I'm too curious to stick to just one thing, and a lot of what I do starts simply because I felt like trying.",
+      "During the week I work full time, on site, at a company that makes ERP software for public administration. Everything else here happens around that: I try to fit the projects, the drawing and the writing into what is left of the day, and some weeks that works better than others.",
       "Not everything I do needs a purpose. Some things exist because I found them beautiful, others because I wanted to learn, and some because I needed to put a feeling somewhere.",
       "This site is a bit of all of that. A place to keep my ideas, projects, drawings, thoughts and everything else I find along the way. I'm still figuring out a lot, and I probably always will be.",
     ],
