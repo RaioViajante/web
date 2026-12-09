@@ -507,11 +507,11 @@ body[data-g=store]{background:#F5F5F7}
      page's cards no longer shrink (and hide rows) on short screens, page
      headers wrap their buttons, and under 1280px the guest list leaves
      out "usually gets", which the guest's panel shows.
-   - From 761 to 1100px the panel's sidebar keeps its labels and the detail
+   - From 761 to 1179px the panel's sidebar keeps its labels and the detail
      panel moves below the page; up to 1366px the menu's and settings' side
      lists hide, as on a phone, so their tables keep their columns.
    - The site's header fits, its two storefront phones show whole (stacked
-     under their text up to 1100px, smaller up to 1365px), and under 420px
+     under their text up to 1179px, smaller up to 1365px), and under 420px
      the narrow parts fit 360px.
    - Where the site's steps stack (up to 1100px) each step's art follows
      its words, whole; on phones the kitchen preview shows its first two tickets, whole and legible. */
@@ -523,7 +523,7 @@ body[data-g=store]{background:#F5F5F7}
 @media (min-width:761px) and (max-width:1279px){
  .ctab th:nth-child(5),.ctab td:nth-child(5){display:none}
 }
-@media (min-width:761px) and (max-width:1100px){
+@media (min-width:761px) and (max-width:1179px){
  .shell{height:auto;min-height:100vh}
  .shell .mbody,.shell .pg,.shell .dp{overflow:visible}
  .mbody{flex-direction:column}
@@ -537,7 +537,7 @@ body[data-g=store]{background:#F5F5F7}
  .s-nav nav{gap:20px;white-space:nowrap}
  .s-nav .r{white-space:nowrap}
 }
-@media (min-width:1101px) and (max-width:1279px){
+@media (min-width:1180px) and (max-width:1279px){
  .sfph>div{zoom:.72}
 }
 @media (min-width:1280px) and (max-width:1365px){
