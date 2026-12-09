@@ -45,8 +45,20 @@ describe("We Probably Shouldn't Have Been Able to Do That", () => {
     expect(publishedPostPaths["pt-BR"]).toContain(`/pt/posts/${PT_SLUG}`);
   });
 
-  it("has no sections: the essay is a single run of short paragraphs", () => {
-    expect(getPostDetails(version("en")).headings).toEqual([]);
-    expect(getPostDetails(version("pt-BR")).headings).toEqual([]);
+  it("keeps its four sections, in the same order in both languages", () => {
+    expect(getPostDetails(version("en")).headings.map((h) => h.title)).toEqual([
+      "A charge of one real",
+      "Other people's documents",
+      "The right way to handle it",
+      "What a system shouldn't allow",
+    ]);
+    expect(
+      getPostDetails(version("pt-BR")).headings.map((h) => h.title),
+    ).toEqual([
+      "Uma cobrança de um real",
+      "Documentos de outras pessoas",
+      "A maneira certa de lidar com isso",
+      "O que um sistema não deveria permitir",
+    ]);
   });
 });

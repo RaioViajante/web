@@ -58,9 +58,21 @@ describe("I Was Looking for a Job", () => {
     expect(publishedPostPaths["pt-BR"]).toContain(`/pt/posts/${PT_SLUG}`);
   });
 
-  it("has no sections: the essay is a single run of paragraphs", () => {
-    expect(getPostDetails(version("en")).headings).toEqual([]);
-    expect(getPostDetails(version("pt-BR")).headings).toEqual([]);
+  it("keeps its four sections, in the same order in both languages", () => {
+    expect(getPostDetails(version("en")).headings.map((h) => h.title)).toEqual([
+      "Getting used to good things",
+      "A beginner again",
+      "Life decided to happen all at once",
+      "Before it feels normal",
+    ]);
+    expect(
+      getPostDetails(version("pt-BR")).headings.map((h) => h.title),
+    ).toEqual([
+      "Me acostumar com as coisas boas",
+      "Iniciante de novo",
+      "A vida resolveu acontecer toda de uma vez",
+      "Antes de parecer normal",
+    ]);
   });
 
   it("marks the two quoted song lines as English in the Portuguese original only", () => {

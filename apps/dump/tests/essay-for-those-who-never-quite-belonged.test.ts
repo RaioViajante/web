@@ -31,8 +31,22 @@ describe("For Those Who Never Quite Belonged", () => {
     expect(en.tags).toEqual(pt.tags);
   });
 
-  it("has no sections: the essay is a single run of short paragraphs", () => {
-    expect(getPostDetails(version("en")).headings).toEqual([]);
-    expect(getPostDetails(version("pt-BR")).headings).toEqual([]);
+  it("keeps its five sections, in the same order in both languages", () => {
+    expect(getPostDetails(version("en")).headings.map((h) => h.title)).toEqual([
+      "The first song I learned",
+      "Songs that don't pretend",
+      "Everybody is welcome",
+      "People rather than places",
+      "A little more free lately",
+    ]);
+    expect(
+      getPostDetails(version("pt-BR")).headings.map((h) => h.title),
+    ).toEqual([
+      "A primeira música que aprendi",
+      "Músicas que não fingem",
+      "Todo mundo é bem-vindo",
+      "Pessoas, e não lugares",
+      "Um pouco mais livre ultimamente",
+    ]);
   });
 });

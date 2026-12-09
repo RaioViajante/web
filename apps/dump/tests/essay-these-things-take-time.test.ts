@@ -64,9 +64,21 @@ describe("These Things Take Time", () => {
     expect(publishedPostPaths["pt-BR"]).toContain(`/pt/posts/${PT_SLUG}`);
   });
 
-  it("has no sections: the essay is a single run of paragraphs", () => {
-    expect(getPostDetails(version("en")).headings).toEqual([]);
-    expect(getPostDetails(version("pt-BR")).headings).toEqual([]);
+  it("keeps its four sections, in the same order in both languages", () => {
+    expect(getPostDetails(version("en")).headings.map((h) => h.title)).toEqual([
+      "A system that existed before me",
+      "Knowing how to program, understanding the problem",
+      "Between understanding and predicting",
+      "The other side of the screen",
+    ]);
+    expect(
+      getPostDetails(version("pt-BR")).headings.map((h) => h.title),
+    ).toEqual([
+      "Um sistema que existia antes de mim",
+      "Saber programar, entender o problema",
+      "Entre entender e prever",
+      "Do outro lado da tela",
+    ]);
   });
 
   it("marks the two song titles as English in the Portuguese original only", () => {

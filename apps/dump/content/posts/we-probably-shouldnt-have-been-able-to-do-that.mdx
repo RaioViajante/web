@@ -15,6 +15,8 @@ Recently, a friend and I found two vulnerabilities in a real-world system. And, 
 
 It all started when we were looking into how some features of an ERP behaved. Neither of us works in information security. I study Software Engineering, I like programming, and I have this habit of wanting to understand how things work. Sometimes more than I should.
 
+## A charge of one real
+
 At some point, we managed to change the amount of a charge from R$ 1,037.78 to R$ 1.00.
 
 Yes, a single real.
@@ -25,9 +27,13 @@ This kind of vulnerability is usually called price tampering. Basically, it happ
 
 That doesn't mean a R$ 1.00 payment actually went through. What we could confirm was that the system accepted the change, without rejecting it, during the stages we observed. Which was already worrying enough.
 
+## Other people's documents
+
 The second vulnerability was an IDOR (Insecure Direct Object Reference). Because of a flaw in how authorization was checked, it was possible to access other users' financial documents.
 
 It's one thing to find unexpected behavior in a feature. It's another to realize that other people's information might be accessible when it shouldn't be.
+
+## The right way to handle it
 
 During the tests, we used an actual payment card and recorded videos as evidence of what was happening.
 
@@ -38,6 +44,8 @@ We put everything together in a technical report and contacted the team responsi
 Within two days, both vulnerabilities had been fixed. That was a lot faster than we expected.
 
 After the fix, we tested both again and couldn't reproduce either of them anymore.
+
+## What a system shouldn't allow
 
 Since then, I've been thinking a bit more about security while I code.
 
