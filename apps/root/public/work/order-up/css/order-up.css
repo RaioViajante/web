@@ -510,7 +510,9 @@ body[data-g=store]{background:#F5F5F7}
    - From 761 to 1100px the panel's sidebar keeps its labels and the detail
      panel moves below the page; up to 1366px the menu's and settings' side
      lists hide, as on a phone, so their tables keep their columns.
-   - The site's header fits, and under 420px the narrow parts fit 360px.
+   - The site's header fits, its two storefront phones show whole (stacked
+     under their text up to 1100px, smaller up to 1365px), and under 420px
+     the narrow parts fit 360px.
    - Where the site's steps stack (up to 1100px) each step's art follows
      its words, whole; on phones the kitchen preview shows its first two tickets, whole and legible. */
 .mrow{overflow-x:auto;scrollbar-width:none}
@@ -527,12 +529,19 @@ body[data-g=store]{background:#F5F5F7}
  .mbody{flex-direction:column}
  .dp{width:auto!important;flex:none!important;border-left:0;border-top:1px solid var(--ln)}
  .g-sf,.g-today{grid-template-columns:minmax(0,1fr)!important}
+ .s-two{grid-template-columns:minmax(0,1fr);gap:40px}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tb .srch{width:auto;flex:1;min-width:0}
  .tb .pill{display:none}
  .s-nav{gap:24px;padding:0 32px}
  .s-nav nav{gap:20px;white-space:nowrap}
  .s-nav .r{white-space:nowrap}
+}
+@media (min-width:1101px) and (max-width:1279px){
+ .sfph>div{zoom:.72}
+}
+@media (min-width:1280px) and (max-width:1365px){
+ .sfph>div{zoom:.9}
 }
 @media (min-width:761px) and (max-width:1366px){
  .g-menu>.card:first-child{display:none}
