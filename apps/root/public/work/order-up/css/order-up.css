@@ -498,3 +498,65 @@ body[data-g=store]{background:#F5F5F7}
  .kseg span{padding:6px 10px;font-size:12.5px}
 }
 @media (max-width:760px){.sb .nv.on{font-size:0;gap:0}.sb{gap:2px;justify-content:space-between}.sb .nv{padding:0 9px}}
+
+/* Added for raioviajante.com: content that was cut off at some screen
+   sizes. Nothing here changes the kit's desktop (1101px and up, besides the
+   scrolling below) or its phone layout; it only keeps every section whole.
+   - Today's "on the line" row scrolls instead of hiding the last tickets.
+   - Tables scroll inside their card instead of running past it, the
+     page's cards no longer shrink (and hide rows) on short screens, page
+     headers wrap their buttons, and under 1280px the guest list leaves
+     out "usually gets", which the guest's panel shows.
+   - From 761 to 1100px the panel's sidebar keeps its labels and the detail
+     panel moves below the page; up to 1366px the menu's and settings' side
+     lists hide, as on a phone, so their tables keep their columns.
+   - The site's header fits, and under 420px the narrow parts fit 360px. */
+.mrow{overflow-x:auto;scrollbar-width:none}
+.mrow::-webkit-scrollbar{display:none}
+.card:has(>table.mt){overflow-x:auto!important}
+.pg>*{flex-shrink:0}
+.ph{flex-wrap:wrap}
+@media (min-width:761px) and (max-width:1279px){
+ .ctab th:nth-child(5),.ctab td:nth-child(5){display:none}
+}
+@media (min-width:761px) and (max-width:1100px){
+ .shell{height:auto;min-height:100vh}
+ .shell .mbody,.shell .pg,.shell .dp{overflow:visible}
+ .mbody{flex-direction:column}
+ .dp{width:auto!important;flex:none!important;border-left:0;border-top:1px solid var(--ln)}
+ .g-sf,.g-today{grid-template-columns:minmax(0,1fr)!important}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tb .srch{width:auto;flex:1;min-width:0}
+ .tb .pill{display:none}
+ .s-nav{gap:24px;padding:0 32px}
+ .s-nav nav{gap:20px;white-space:nowrap}
+ .s-nav .r{white-space:nowrap}
+}
+@media (min-width:761px) and (max-width:1366px){
+ .g-menu>.card:first-child{display:none}
+ .g-menu{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (min-width:761px) and (max-width:960px){
+ .s-nav nav{display:none}
+ .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1100px){
+ .steps{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+ .tabs{overflow-x:auto;scrollbar-width:none}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{flex:none;white-space:nowrap}
+}
+@media (max-width:420px){
+ .s-nav{padding:0 16px;gap:10px}
+ .s-nav .wm{font-size:26px!important}
+ .s-nav .sbtn.sm{padding:0 12px;font-size:12.5px;height:36px}
+ .bars{gap:6px}
+ .bc{min-width:0}
+ .bv{font-size:10.5px}
+ .bl{font-size:12px}
+ .cmp{font-size:12.5px}
+ .cmp th,.cmp td{padding:9px 5px}
+ .mt th,.mt td{padding-left:8px;padding-right:8px}
+}

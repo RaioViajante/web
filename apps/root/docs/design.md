@@ -224,6 +224,11 @@ picture.
   only the views it defines and its names escape every ampersand, not the
   first. The food is Microsoft Fluent Emoji
   (MIT, `img/LICENSE`). It keeps its state in page memory and stores nothing.
+  A short block at the end of its stylesheet keeps every section whole at
+  every size, without changing the kit's look: rows and tables scroll
+  instead of hiding what does not fit, page cards no longer shrink on short
+  screens, the restaurant panel's detail panel moves below the page from
+  761 to 1100px, and the site's header and a few narrow parts fit 360px.
   Its templates write `style` attributes, so like Quadra's it has
   `style-src-attr 'unsafe-inline'` and strict scripts
   (`docs/security-headers.md`). It does not use Esc itself, so Esc always
