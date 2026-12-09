@@ -17,6 +17,8 @@ In that post I wrote that I was about to become a beginner again, and that it ex
 
 I took part in my first daily stand-ups, which confirms the prediction that I'd now be talking to people before I talk to the terminal. I added input masks to a few form fields. I fixed a few bugs in Oracle queries. None of these would have made a post on its own. What did was the place where they happened.
 
+## A system that existed before me
+
 All of my projects started with me. [yanawa](https://dump.raioviajante.com/posts/started-designing-a-language-before-i-could-compile-one), [jobs-mcp](https://dump.raioviajante.com/posts/started-writing-down-the-failures-before-the-features), [Refrain](https://dump.raioviajante.com/posts/i-wanted-somewhere-to-put-all-these-songs), this site. I was there when each of them was just an empty directory and an optimistic idea, and I watched the complexity show up a little at a time. So I knew where every complicated part came from: most of the time, from me.
 
 I've only just realized that was an advantage. When you build a project from scratch, complexity arrives at roughly the speed you can absorb it.
@@ -27,6 +29,8 @@ And a system that has been working for a while carries something my projects nev
 
 And there's a contradiction I find really interesting. I need to understand the system to change it, but a good part of that understanding only comes from changing it. There's no phase where I read everything, understand everything, and only then start contributing. The system isn't going to stop and wait for me to finish studying it. It keeps running, people keep using it, and my learning happens inside it, in real tasks.
 
+## Knowing how to program, understanding the problem
+
 The hardest part so far has been understanding what the system does for the people who use it.
 
 I can read a query and understand every join, every filter, every grouping. I can tell you, technically, what it returns, and still not know whether what it returns is right. The query does exactly what's written. The question is whether what's written is what needed to be done, and Oracle has no way of telling me that.
@@ -34,6 +38,8 @@ I can read a query and understand every join, every filter, every grouping. I ca
 I knew that knowing how to program and understanding the problem the software solves were different kinds of knowledge, but I knew it the way you know you should go to bed earlier. In my projects, the rules were mine. If jobs-mcp had to handle time a certain way, it was because I'd decided so, and when I found out I'd decided wrong, I wrote [a whole post](https://dump.raioviajante.com/posts/gave-one-operation-more-than-one-deadline) about it and nobody complained.
 
 Here, the rules exist regardless of what I think of them. They represent real needs, and many of them make sense for reasons that aren't in the code. The code shows what happens, but it doesn't always show why. To understand the why, I need to know a piece of the world that doesn't fit in the repository.
+
+## Between understanding and predicting
 
 That's where my uncertainty comes from, and it's a very specific one. Right now, my ability to understand a change is greater than my ability to predict everything it might affect. I can read the code and write the change. What I can't do yet is know, with confidence, what else it touches.
 
@@ -44,6 +50,8 @@ That gap between understanding and predicting is made of context, and context do
 When someone moves through the system with ease, knowing where everything lives and what each change might affect, what I see is the result. What I don't see is how they got there. But those people had a first week too. And I suspect their familiarity arrived over ordinary days: small tasks, the same part of the code opened for the third time, the moment they realized they already knew where they were.
 
 In the last post I was afraid of getting used to the good things. Now I realize that, at least with the system, getting used to it is exactly what I want. I'm not quite sure how to reconcile the two, and maybe I don't have to.
+
+## The other side of the screen
 
 An input mask on a form field isn't the most technically complex thing I've ever written. But someone is going to type data into that field, and now it'll be a little easier. How much a change matters to the person using it doesn't always track how complex it is. A change that takes hours of investigation can go unnoticed, and one that looks simple can change something in someone's routine.
 

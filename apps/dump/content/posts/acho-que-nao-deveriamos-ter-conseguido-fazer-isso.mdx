@@ -15,6 +15,8 @@ Recentemente, um amigo e eu encontramos duas vulnerabilidades em um sistema de v
 
 Tudo começou quando estávamos investigando como algumas funcionalidades de um ERP se comportavam. Nenhum de nós trabalha com segurança da informação. Eu estudo Engenharia de Software, gosto de programar e tenho essa mania de querer entender como as coisas funcionam. Às vezes até mais do que deveria.
 
+## Uma cobrança de um real
+
 Em algum momento, conseguimos alterar o valor de uma cobrança de R$ 1.037,78 para R$ 1,00.
 
 Sim, um real.
@@ -25,9 +27,13 @@ Esse tipo de vulnerabilidade costuma ser chamado de <span lang="en">price tamper
 
 Isso não quer dizer que um pagamento de R$ 1,00 tenha sido concluído. O que conseguimos confirmar foi que o sistema aceitava a alteração, sem rejeitá-la, durante as etapas que observamos. O que já era preocupante o suficiente.
 
+## Documentos de outras pessoas
+
 A segunda vulnerabilidade era um IDOR (<span lang="en">Insecure Direct Object Reference</span>). Por causa de uma falha na validação de autorização, era possível acessar documentos financeiros de outros usuários.
 
 Uma coisa é encontrar um comportamento inesperado em uma funcionalidade. Outra é perceber que informações de outras pessoas podem estar acessíveis quando não deveriam.
+
+## A maneira certa de lidar com isso
 
 Durante os testes, usamos um cartão real e gravamos vídeos como evidência do que estava acontecendo.
 
@@ -38,6 +44,8 @@ Organizamos tudo em um relatório técnico e entramos em contato diretamente com
 Em dois dias, as duas vulnerabilidades estavam corrigidas. Foi bem mais rápido do que a gente imaginava.
 
 Depois da correção, testamos as duas de novo e não conseguimos mais reproduzir nenhuma delas.
+
+## O que um sistema não deveria permitir
 
 Desde então, tenho pensado um pouco mais em segurança enquanto programo.
 

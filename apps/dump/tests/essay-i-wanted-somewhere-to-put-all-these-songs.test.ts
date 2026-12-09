@@ -57,9 +57,21 @@ describe("I Wanted Somewhere to Put All These Songs", () => {
     expect(publishedPostPaths["pt-BR"]).toContain(`/pt/posts/${PT_SLUG}`);
   });
 
-  it("has no sections: the essay is a single run of paragraphs", () => {
-    expect(getPostDetails(version("en")).headings).toEqual([]);
-    expect(getPostDetails(version("pt-BR")).headings).toEqual([]);
+  it("keeps its four sections, in the same order in both languages", () => {
+    expect(getPostDetails(version("en")).headings.map((h) => h.title)).toEqual([
+      "A journal, not a social network",
+      "Then came a university assignment",
+      "A database to store feelings",
+      "What's still missing",
+    ]);
+    expect(
+      getPostDetails(version("pt-BR")).headings.map((h) => h.title),
+    ).toEqual([
+      "Um diário, não uma rede social",
+      "Aí apareceu um trabalho da faculdade",
+      "Um banco de dados para guardar sentimentos",
+      "O que ainda falta",
+    ]);
   });
 
   it("marks the album title Grace as English in the Portuguese original only", () => {
