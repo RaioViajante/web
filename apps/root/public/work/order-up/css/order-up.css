@@ -500,36 +500,39 @@ body[data-g=store]{background:#F5F5F7}
 @media (max-width:760px){.sb .nv.on{font-size:0;gap:0}.sb{gap:2px;justify-content:space-between}.sb .nv{padding:0 9px}}
 
 /* Added for raioviajante.com: content that was cut off at some screen
-   sizes. Nothing here changes the kit's desktop (1101px and up, besides the
-   scrolling below) or its phone layout; it only keeps every section whole.
-   - Today's "on the line" row scrolls instead of hiding the last tickets.
-   - Tables scroll inside their card instead of running past it, the
-     page's cards no longer shrink (and hide rows) on short screens, page
-     headers wrap their buttons, Today's chart keeps room for its top label,
-     and under 1280px the guest list leaves out "usually gets", which the
-     guest's panel shows.
-   - From 761 to 1179px the panel's sidebar keeps its labels and the detail
-     panel moves below the page; up to 1366px the menu's and settings' side
-     lists hide, as on a phone, so their tables keep their columns.
-   - From 1180 to 1365px, with the detail panel beside it, the order board
-     takes two columns; up to 1365px the demo's view switcher sits at the
-     bottom of the guest screens, as the kit does under 1000px, instead of
-     over the storefront.
-   - The site's header fits, its two storefront phones show whole (stacked
-     under their text up to 1179px, smaller up to 1365px), and under 420px
-     the narrow parts fit 360px.
-   - Where the site's steps stack (up to 1100px) each step's art follows
-     its words, whole; on phones the kitchen preview shows its first two tickets, whole and legible. */
+   sizes. The kit's look is kept; these rules only keep each section whole.
+   At every width: Today's "on the line" row and any table that does not
+   fit scroll instead of hiding what is left, page cards no longer shrink
+   (and hide rows) on short screens, and Today's chart keeps room for its
+   top label.
+   Restaurant panel: from 761 to 1179px the detail panel moves below the
+   page; the order board takes two columns under 960px and, beside the
+   detail panel, from 1180 to 1365px; page headers wrap their buttons up to
+   1365px; the guest table's cells are tighter under 1280px. Hidden, as the
+   kit does on phones: the menu's category list up to 1366px and its
+   category column under 960px, the settings' section list under 960px,
+   the "printer online" pill and the search box's width from 761 to 1179px.
+   Guest screens: from 1001 to 1340px the view switcher sits at the bottom,
+   as the kit does under 1000px, instead of over the storefront.
+   Site: the header hides its links under 960px, as on a phone; the two
+   storefront phones show whole (under their text up to 1179px, smaller up
+   to 1365px); plan prices fit their cards on tablets; where the steps stack
+   (up to 1100px) each step's art follows its words, whole, and from 1101
+   to 1279px the menu card shows three whole rows; on phones the kitchen
+   preview shows its first two tickets, whole and legible; under 420px the
+   header, tabs, reports chart and plan table fit a 360px screen. */
 .mrow{overflow-x:auto;scrollbar-width:none}
 .mrow::-webkit-scrollbar{display:none}
 .card:has(>table.mt){overflow-x:auto!important}
 .pg>*{flex-shrink:0}
-.ph{flex-wrap:wrap}
 .chip{white-space:nowrap}
 .fbar>div{flex-wrap:wrap}
 .g-today svg[role=img]{padding-top:14px;overflow:visible}
 @media (min-width:761px) and (max-width:1279px){
- .ctab th:nth-child(5),.ctab td:nth-child(5){display:none}
+ .ctab th,.ctab td{padding-left:9px;padding-right:9px}
+}
+@media (max-width:1365px){
+ .ph{flex-wrap:wrap}
 }
 @media (min-width:761px) and (max-width:1179px){
  .shell{height:auto;min-height:100vh}
@@ -563,22 +566,24 @@ body[data-g=store]{background:#F5F5F7}
  .steps li:nth-child(3) .sp>div>div:first-child{width:132px!important}
  .steps li:nth-child(3) .sp>div>div:last-child{padding:8px 12px!important;font-size:13px!important}
 }
-@media (min-width:1001px) and (max-width:1365px){
+@media (min-width:1001px) and (max-width:1340px){
  body[data-g=store] .dsw{top:auto;bottom:88px;left:50%;right:auto;transform:translateX(-50%)}
 }
 @media (min-width:761px) and (max-width:1366px){
- .g-menu>.card:first-child{display:none}
- .g-menu{grid-template-columns:minmax(0,1fr)!important}
+ .g-menu:has(table.mt)>.card:first-child{display:none}
+ .g-menu:has(table.mt){grid-template-columns:minmax(0,1fr)!important}
 }
 @media (min-width:761px) and (max-width:960px){
  .s-nav nav{display:none}
  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
- .mt th:nth-child(3),.mt td:nth-child(3){display:none}
+ .mt:not(.ctab) th:nth-child(3),.mt:not(.ctab) td:nth-child(3){display:none}
+ .g-menu>.card:first-child{display:none}
+ .g-menu{grid-template-columns:minmax(0,1fr)!important}
 }
 @media (max-width:1100px){
  .steps{grid-template-columns:minmax(0,1fr);gap:44px}
  .steps li .sp{order:4;margin:10px 0 0}
- .steps li .sp>div{height:auto!important;padding:22px!important;flex-direction:column;gap:14px}
+ .steps li .sp>div{height:auto!important;padding:22px!important;flex-direction:column;gap:14px!important}
 }
 @media (max-width:760px){
  .kbig>div{zoom:.82!important;height:auto!important}

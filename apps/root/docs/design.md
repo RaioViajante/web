@@ -225,22 +225,19 @@ picture.
   first. The food is Microsoft Fluent Emoji
   (MIT, `img/LICENSE`). It keeps its state in page memory and stores nothing.
   A short block at the end of its stylesheet keeps every section whole at
-  every size, without changing the kit's look: rows and tables scroll
-  instead of hiding what does not fit, page cards no longer shrink on short
-  screens, the restaurant panel's detail panel moves below the page from
-  761 to 1179px, the site's two storefront phones show whole (under their
-  text up to 1179px, smaller up to 1365px), the order board takes two
-  columns from 1180 to 1365px, the view switcher sits at the bottom of the
-  guest screens up to 1365px instead of over the storefront, plan prices
-  and the steps' cards fit their boxes, and the site's header and a few
-  narrow parts fit 360px.
-  Where the site's steps stack (up to 1100px) each step's art follows its
-  words, whole; on phones its kitchen preview shows its first two
-  tickets, whole and legible.
-  Its templates write `style` attributes, so like Quadra's it has
-  `style-src-attr 'unsafe-inline'` and strict scripts
-  (`docs/security-headers.md`). It does not use Esc itself, so Esc always
-  closes the demo layer.
+  every size while keeping the kit's look (the full list is in its
+  comment). Rows and tables scroll when they do not fit, page cards no
+  longer shrink on short screens, the restaurant panel's detail panel moves
+  below the page from 761 to 1179px, the order board takes two columns
+  where its columns would be too narrow, and the guest screens' view
+  switcher sits at the bottom up to 1340px instead of over the storefront.
+  As the kit does on phones, some side parts hide on mid-size screens: the
+  menu's category list (up to 1366px) and category column (under 960px),
+  the settings' section list and the site's header links (under 960px),
+  and the "printer online" pill (761 to 1179px). On the site the two
+  storefront phones show whole, the steps' art follows each step's words
+  where the steps stack, and on phones the kitchen preview shows its first
+  two tickets, legible.
 
 ### Gallery
 
