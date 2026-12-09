@@ -224,10 +224,20 @@ picture.
   only the views it defines and its names escape every ampersand, not the
   first. The food is Microsoft Fluent Emoji
   (MIT, `img/LICENSE`). It keeps its state in page memory and stores nothing.
-  Its templates write `style` attributes, so like Quadra's it has
-  `style-src-attr 'unsafe-inline'` and strict scripts
-  (`docs/security-headers.md`). It does not use Esc itself, so Esc always
-  closes the demo layer.
+  A short block at the end of its stylesheet keeps every section whole at
+  every size while keeping the kit's look (the full list is in its
+  comment). Rows and tables scroll when they do not fit, page cards no
+  longer shrink on short screens, the restaurant panel's detail panel moves
+  below the page from 761 to 1179px, the order board takes two columns
+  where its columns would be too narrow, and the guest screens' view
+  switcher sits at the bottom up to 1340px instead of over the storefront.
+  As the kit does on phones, some side parts hide on mid-size screens: the
+  menu's category list (up to 1366px) and category column (under 960px),
+  the settings' section list and the site's header links (under 960px),
+  and the "printer online" pill (761 to 1179px). On the site the two
+  storefront phones show whole, the steps' art follows each step's words
+  where the steps stack, and on phones the kitchen preview shows its first
+  two tickets, legible.
 
 ### Gallery
 

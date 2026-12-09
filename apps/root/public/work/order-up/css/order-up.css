@@ -498,3 +498,109 @@ body[data-g=store]{background:#F5F5F7}
  .kseg span{padding:6px 10px;font-size:12.5px}
 }
 @media (max-width:760px){.sb .nv.on{font-size:0;gap:0}.sb{gap:2px;justify-content:space-between}.sb .nv{padding:0 9px}}
+
+/* Added for raioviajante.com: content that was cut off at some screen
+   sizes. The kit's look is kept; these rules only keep each section whole.
+   At every width: Today's "on the line" row and any table that does not
+   fit scroll instead of hiding what is left, page cards no longer shrink
+   (and hide rows) on short screens, and Today's chart keeps room for its
+   top label.
+   Restaurant panel: from 761 to 1179px the detail panel moves below the
+   page; the order board takes two columns under 960px and, beside the
+   detail panel, from 1180 to 1365px; page headers wrap their buttons up to
+   1365px; the guest table's cells are tighter under 1280px. Hidden, as the
+   kit does on phones: the menu's category list up to 1366px and its
+   category column under 960px, the settings' section list under 960px,
+   the "printer online" pill and the search box's width from 761 to 1179px.
+   Guest screens: from 1001 to 1340px the view switcher sits at the bottom,
+   as the kit does under 1000px, instead of over the storefront.
+   Site: the header hides its links under 960px, as on a phone; the two
+   storefront phones show whole (under their text up to 1179px, smaller up
+   to 1365px); plan prices fit their cards on tablets; where the steps stack
+   (up to 1100px) each step's art follows its words, whole, and from 1101
+   to 1279px the menu card shows three whole rows; on phones the kitchen
+   preview shows its first two tickets, whole and legible; under 420px the
+   header, tabs, reports chart and plan table fit a 360px screen. */
+.mrow{overflow-x:auto;scrollbar-width:none}
+.mrow::-webkit-scrollbar{display:none}
+.card:has(>table.mt){overflow-x:auto!important}
+.pg>*{flex-shrink:0}
+.chip{white-space:nowrap}
+.fbar>div{flex-wrap:wrap}
+.g-today svg[role=img]{padding-top:14px;overflow:visible}
+@media (min-width:761px) and (max-width:1279px){
+ .ctab th,.ctab td{padding-left:9px;padding-right:9px}
+}
+@media (max-width:1365px){
+ .ph{flex-wrap:wrap}
+}
+@media (min-width:761px) and (max-width:1179px){
+ .shell{height:auto;min-height:100vh}
+ .shell .mbody,.shell .pg,.shell .dp{overflow:visible}
+ .mbody{flex-direction:column}
+ .dp{width:auto!important;flex:none!important;border-left:0;border-top:1px solid var(--ln)}
+ .g-sf,.g-today{grid-template-columns:minmax(0,1fr)!important}
+ .s-two{grid-template-columns:minmax(0,1fr);gap:40px}
+ .pl{padding:28px 22px}
+ .pl .pr{font-size:56px}
+ .pl .pr small{display:block;margin-top:10px}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tb .srch{width:auto;flex:1;min-width:0}
+ .tb .pill{display:none}
+ .s-nav{gap:24px;padding:0 32px}
+ .s-nav nav{gap:20px;white-space:nowrap}
+ .s-nav .r{white-space:nowrap}
+}
+@media (min-width:1180px) and (max-width:1279px){
+ .sfph>div{zoom:.72}
+}
+@media (min-width:1280px) and (max-width:1365px){
+ .sfph>div{zoom:.9}
+}
+@media (min-width:1180px) and (max-width:1365px){
+ .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1101px) and (max-width:1279px){
+ .steps li:nth-child(2) .sp>div>div>div:nth-child(n+4){display:none!important}
+ .steps li:nth-child(3) .sp>div{gap:10px!important}
+ .steps li:nth-child(3) .sp>div>div:first-child{width:132px!important}
+ .steps li:nth-child(3) .sp>div>div:last-child{padding:8px 12px!important;font-size:13px!important}
+}
+@media (min-width:1001px) and (max-width:1340px){
+ body[data-g=store] .dsw{top:auto;bottom:88px;left:50%;right:auto;transform:translateX(-50%)}
+}
+@media (min-width:761px) and (max-width:1366px){
+ .g-menu:has(table.mt)>.card:first-child{display:none}
+ .g-menu:has(table.mt){grid-template-columns:minmax(0,1fr)!important}
+}
+@media (min-width:761px) and (max-width:960px){
+ .s-nav nav{display:none}
+ .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mt:not(.ctab) th:nth-child(3),.mt:not(.ctab) td:nth-child(3){display:none}
+ .g-menu>.card:first-child{display:none}
+ .g-menu{grid-template-columns:minmax(0,1fr)!important}
+}
+@media (max-width:1100px){
+ .steps{grid-template-columns:minmax(0,1fr);gap:44px}
+ .steps li .sp{order:4;margin:10px 0 0}
+ .steps li .sp>div{height:auto!important;padding:22px!important;flex-direction:column;gap:14px!important}
+}
+@media (max-width:760px){
+ .kbig>div{zoom:.82!important;height:auto!important}
+ .kemb .krow>.kt2:nth-child(n+3){display:none}
+ .tabs{overflow-x:auto;scrollbar-width:none}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{flex:none;white-space:nowrap}
+}
+@media (max-width:420px){
+ .s-nav{padding:0 16px;gap:10px}
+ .s-nav .wm{font-size:26px!important}
+ .s-nav .sbtn.sm{padding:0 12px;font-size:12.5px;height:36px}
+ .bars{gap:6px}
+ .bc{min-width:0}
+ .bv{font-size:10.5px}
+ .bl{font-size:12px}
+ .cmp{font-size:12.5px}
+ .cmp th,.cmp td{padding:9px 5px}
+ .mt th,.mt td{padding-left:8px;padding-right:8px}
+}
