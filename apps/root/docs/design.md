@@ -229,8 +229,9 @@ picture.
   instead of hiding what does not fit, page cards no longer shrink on short
   screens, the restaurant panel's detail panel moves below the page from
   761 to 1100px, and the site's header and a few narrow parts fit 360px.
-  On phones the site's steps put each step's art, whole, below its words,
-  and its kitchen preview shows its first two tickets, whole and legible.
+  Where the site's steps stack (up to 1100px) each step's art follows its
+  words, whole; on phones its kitchen preview shows its first two
+  tickets, whole and legible.
   Its templates write `style` attributes, so like Quadra's it has
   `style-src-attr 'unsafe-inline'` and strict scripts
   (`docs/security-headers.md`). It does not use Esc itself, so Esc always

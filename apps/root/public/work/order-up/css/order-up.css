@@ -511,8 +511,8 @@ body[data-g=store]{background:#F5F5F7}
      panel moves below the page; up to 1366px the menu's and settings' side
      lists hide, as on a phone, so their tables keep their columns.
    - The site's header fits, and under 420px the narrow parts fit 360px.
-   - On phones the site's steps put each step's art below its words, whole,
-     and the kitchen preview shows its first two tickets, whole and legible. */
+   - Where the site's steps stack (up to 1100px) each step's art follows
+     its words, whole; on phones the kitchen preview shows its first two tickets, whole and legible. */
 .mrow{overflow-x:auto;scrollbar-width:none}
 .mrow::-webkit-scrollbar{display:none}
 .card:has(>table.mt){overflow-x:auto!important}
@@ -543,12 +543,11 @@ body[data-g=store]{background:#F5F5F7}
  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:1100px){
- .steps{grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:760px){
- .steps{gap:44px}
+ .steps{grid-template-columns:minmax(0,1fr);gap:44px}
  .steps li .sp{order:4;margin:10px 0 0}
  .steps li .sp>div{height:auto!important;padding:22px!important;flex-direction:column;gap:14px}
+}
+@media (max-width:760px){
  .kbig>div{zoom:.82!important;height:auto!important}
  .kemb .krow>.kt2:nth-child(n+3){display:none}
  .tabs{overflow-x:auto;scrollbar-width:none}
