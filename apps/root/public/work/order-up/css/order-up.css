@@ -505,11 +505,16 @@ body[data-g=store]{background:#F5F5F7}
    - Today's "on the line" row scrolls instead of hiding the last tickets.
    - Tables scroll inside their card instead of running past it, the
      page's cards no longer shrink (and hide rows) on short screens, page
-     headers wrap their buttons, and under 1280px the guest list leaves
-     out "usually gets", which the guest's panel shows.
+     headers wrap their buttons, Today's chart keeps room for its top label,
+     and under 1280px the guest list leaves out "usually gets", which the
+     guest's panel shows.
    - From 761 to 1179px the panel's sidebar keeps its labels and the detail
      panel moves below the page; up to 1366px the menu's and settings' side
      lists hide, as on a phone, so their tables keep their columns.
+   - From 1180 to 1365px, with the detail panel beside it, the order board
+     takes two columns; up to 1365px the demo's view switcher sits at the
+     bottom of the guest screens, as the kit does under 1000px, instead of
+     over the storefront.
    - The site's header fits, its two storefront phones show whole (stacked
      under their text up to 1179px, smaller up to 1365px), and under 420px
      the narrow parts fit 360px.
@@ -520,6 +525,9 @@ body[data-g=store]{background:#F5F5F7}
 .card:has(>table.mt){overflow-x:auto!important}
 .pg>*{flex-shrink:0}
 .ph{flex-wrap:wrap}
+.chip{white-space:nowrap}
+.fbar>div{flex-wrap:wrap}
+.g-today svg[role=img]{padding-top:14px;overflow:visible}
 @media (min-width:761px) and (max-width:1279px){
  .ctab th:nth-child(5),.ctab td:nth-child(5){display:none}
 }
@@ -530,6 +538,9 @@ body[data-g=store]{background:#F5F5F7}
  .dp{width:auto!important;flex:none!important;border-left:0;border-top:1px solid var(--ln)}
  .g-sf,.g-today{grid-template-columns:minmax(0,1fr)!important}
  .s-two{grid-template-columns:minmax(0,1fr);gap:40px}
+ .pl{padding:28px 22px}
+ .pl .pr{font-size:56px}
+ .pl .pr small{display:block;margin-top:10px}
  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
  .tb .srch{width:auto;flex:1;min-width:0}
  .tb .pill{display:none}
@@ -543,6 +554,18 @@ body[data-g=store]{background:#F5F5F7}
 @media (min-width:1280px) and (max-width:1365px){
  .sfph>div{zoom:.9}
 }
+@media (min-width:1180px) and (max-width:1365px){
+ .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:1101px) and (max-width:1279px){
+ .steps li:nth-child(2) .sp>div>div>div:nth-child(n+4){display:none!important}
+ .steps li:nth-child(3) .sp>div{gap:10px!important}
+ .steps li:nth-child(3) .sp>div>div:first-child{width:132px!important}
+ .steps li:nth-child(3) .sp>div>div:last-child{padding:8px 12px!important;font-size:13px!important}
+}
+@media (min-width:1001px) and (max-width:1365px){
+ body[data-g=store] .dsw{top:auto;bottom:88px;left:50%;right:auto;transform:translateX(-50%)}
+}
 @media (min-width:761px) and (max-width:1366px){
  .g-menu>.card:first-child{display:none}
  .g-menu{grid-template-columns:minmax(0,1fr)!important}
@@ -550,6 +573,7 @@ body[data-g=store]{background:#F5F5F7}
 @media (min-width:761px) and (max-width:960px){
  .s-nav nav{display:none}
  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mt th:nth-child(3),.mt td:nth-child(3){display:none}
 }
 @media (max-width:1100px){
  .steps{grid-template-columns:minmax(0,1fr);gap:44px}

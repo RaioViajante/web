@@ -229,7 +229,10 @@ picture.
   instead of hiding what does not fit, page cards no longer shrink on short
   screens, the restaurant panel's detail panel moves below the page from
   761 to 1179px, the site's two storefront phones show whole (under their
-  text up to 1179px, smaller up to 1365px), and the site's header and a few
+  text up to 1179px, smaller up to 1365px), the order board takes two
+  columns from 1180 to 1365px, the view switcher sits at the bottom of the
+  guest screens up to 1365px instead of over the storefront, plan prices
+  and the steps' cards fit their boxes, and the site's header and a few
   narrow parts fit 360px.
   Where the site's steps stack (up to 1100px) each step's art follows its
   words, whole; on phones its kitchen preview shows its first two
