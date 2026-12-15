@@ -142,6 +142,17 @@ that is rare and was judged not worth the bytes. Other artwork is unchanged.
   leaves them out of its one-interface-font and preload rules by name
   (`artFonts`) and still counts their bytes. The catalog's sketches and the
   cases' art never load on the home page. Every other page is as before.
+- **`root/home` and Refrain's garden card (December 2026).** Refrain's card
+  now draws the digital garden it became: a tree and a band of vines (44 KB of
+  WebP) in Verdana, a system face. The four cut-down typefaces, the textures
+  and the sleeve photo are gone, and with them `budgets.artFonts` and its
+  exception in `perf:check`: every measured page again loads exactly one,
+  preloaded, font file. Measured on a cold mobile load, total went from 442,100 to
+  432,319 bytes, font from 64,154 to 33,839 and requests from 36 to 29, while
+  image went from 179,755 to 200,268. The limits follow the savings:
+  `max.total` 488,448, `max.font` 43,008 (what every other Root page has) and
+  `max.requests` 32. `max.image` stays 204,800, which leaves 4.5 KB: the next
+  image on this page has to be paid for. Every other page is as before.
 - **Typed titles on Lab's experiment pages (November 2026).** Every page
   title now types itself (`styles/typed.css`, design-system "Motion"), which
   adds 276 bytes of gzipped CSS to the shared stylesheet. Lab's experiment
@@ -204,9 +215,8 @@ page that really has no LCP. So:
 
 - **Fonts:** one 32 KB variable WOFF2 per app, self-hosted, preloaded exactly
   once (`next/font` in Root and Dump, an explicit link in Docs and Lab), no
-  third-party font request, `font-display: optional`. The only other faces are
-  Refrain's card art's, on the Root pages that show it (see
-  `root/home` above).
+  third-party font request, `font-display: optional`. Refrain's card art uses
+  Verdana where the system has it and loads no file.
 - **Images:** all responses are real images; none is empty. The largest are the
   root gallery's character sheet (125 KB WebP) and the search character, the LCP
   of every search page, now the 320 px derivative described in

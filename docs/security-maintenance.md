@@ -237,6 +237,24 @@ path. 4.3.1 remains the latest release, so there is no patched dependency update
 to make. The gate still fails on any new advisory, including a future one for
 this package.
 
+### css-what (December 2026)
+
+On 2026-12-10 three moderate advisories were published against css-what below
+8.1.0 (GHSA-4x64-245j-54h4, unescaped CSS delimiters; GHSA-2xp8-p559-r942 and
+GHSA-9j36-46c5-8qff, stack overflows on deeply nested selectors), and
+`dependency-audit` failed on every branch. css-what 7.0.0 reached docs and lab
+through `astro > svgo 4.1.0`, directly and through css-select 6.0.0. It is in
+the production class, but it runs only when svgo does, and neither app
+configures svgo. svgo 4.1.0 is the latest release and still asks for `^7.0.0`,
+so an override moves it to 8.1.0. No exception was added.
+
+css-what 8 drops the CommonJS build, which Node 24's `require` of ES modules
+covers. svgo's output was the same before and after for one test SVG with
+class, `:not()`, `:nth-child()` and attribute selectors, through both its
+ES module and CommonJS entry points, and the docs and lab builds were identical
+file by file. As above, the `packages/design` importer kept its locked shiki,
+unist-util-visit and vite. Remove the override when svgo asks for css-what 8.
+
 ### Next.js (November 2026)
 
 Between 2026-11-16 and 2026-11-19 GitHub published seven moderate Next.js

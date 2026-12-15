@@ -24,7 +24,6 @@ import { orderUpCopy } from "../lib/order-up.ts";
 import { quadraCopy, quadraPartner } from "../lib/quadra.ts";
 import { routes, routeKeys } from "../lib/routes.ts";
 import { stuccoCopy } from "../lib/stucco.ts";
-import { refrainFontText } from "../../../packages/design/scripts/refrain-art.mjs";
 
 // The projects pages publish facts about real projects. These checks keep the
 // data honest: the approved set and order, no private repository, no
@@ -59,10 +58,11 @@ test("every category has projects and every project has a category filter", () =
   );
   assert.deepEqual(counts, {
     tools: 3,
-    music: 2,
+    music: 1,
     systems: 1,
     languages: 1,
     games: 1,
+    gardens: 1,
   });
 });
 
@@ -70,7 +70,7 @@ test("private repositories are never linked, and links are public HTTPS", () => 
   for (const project of projects)
     for (const href of Object.values(project.link?.href ?? {})) {
       assert.match(href, /^https:\/\//, project.id);
-      assert.doesNotMatch(href, /refrain|morrowferry/i, project.id);
+      assert.doesNotMatch(href, /morrowferry/i, project.id);
     }
   assert.equal(
     projects.find(({ id }) => id === "morrowferry")?.link,
@@ -89,7 +89,7 @@ test("Portuguese links use localized pages on participating hosts, else say Engl
     hrefLang: "pt-BR",
   });
   assert.deepEqual(link("refrain", "pt-BR"), {
-    href: "https://dump.raioviajante.com/pt/posts/eu-queria-um-lugar-para-guardar-todas-essas-musicas",
+    href: "https://refrain.raioviajante.com/pt/",
     hrefLang: "pt-BR",
   });
   assert.deepEqual(link("orbit", "pt-BR"), {
@@ -143,18 +143,6 @@ test("the sketch copy is fully translated, including the words inside the art", 
     .map(([key]) => key)
     .sort();
   assert.deepEqual(same, ["hum.volume", "yanawa.tokens"]);
-});
-
-test("Refrain's art draws only characters its cut-down typefaces have", () => {
-  const faces = {
-    kicker: refrainFontText.silkscreen,
-    tagline: refrainFontText.instrumentSerifItalic,
-    note: refrainFontText.laBelleAurore,
-  };
-  for (const copy of [projectsCopy, ptProjectsCopy])
-    for (const [key, set] of Object.entries(faces))
-      for (const char of copy.art.refrain[key])
-        assert.ok(set.includes(char), `${key}: "${char}"`);
 });
 
 test("the published cases are Stucco., Quadra and Order Up!, and their pages exist", () => {

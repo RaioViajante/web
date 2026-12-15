@@ -70,7 +70,7 @@ word drawn inside the sketches. Components are in `components/projects/`.
 - **Cards.** Home (00.1) and `/projects` share one compact card: the
   project's small sketch in a 16:10 frame with its status over the art, top
   right, on the page's gray; then icon, name, kind, the short description
-  and where to see it (the docs, the lab experiment, the essay, the site or
+  and where to see it (the docs, the lab experiment, the site or
   the repository; "no public link yet" for Morrowferry). The cards stand in
   two columns, the second a step lower; one column on phones.
 - **Home (00.1).** The four featured projects (Mochifile, Ordelis, Refrain,
@@ -86,18 +86,18 @@ word drawn inside the sketches. Components are in `components/projects/`.
   showing its demo.
 - **`/projects/all`.** All eight projects as smaller tiles in the same two
   stepped columns, filtered by kind (all, tools, music, systems, languages,
-  games) with pressed-state buttons and a polite count; the step follows the
+  games, gardens) with pressed-state buttons and a polite count; the step follows the
   tiles that are shown. Without JavaScript every tile stays visible. The sidebar
   keeps "projects" current (`navigationParent` in `lib/routes.ts`).
 - **Honesty.** Status is a word with a solid (usable) or dashed (still being
   built) mark. Example numbers are labelled; Orbit is described as not
   scheduling or running anything yet; Ordelis and Hum sketches say they show a
-  planned workflow or interface. Refrain and Morrowferry have private
-  repositories and are never linked; Morrowferry says "no public link yet".
+  planned workflow or interface. Refrain links to its own site.
+  Morrowferry has a private repository, which is never linked; it says "no public link yet".
 - **Artwork.** The project icons are 128-pixel derivatives in
   `packages/design/assets/projects/`
   (`pnpm --filter @raioviajante/design project-icons`); Refrain's is the
-  app's own touch icon. Sweep and Hum have no
+  garden's own icon. Sweep and Hum have no
   logo yet, so their icon slot shows their initial on a square in their sketch
   colors (`.pj-letter`, CSS only); replace it when a logo is approved. The sketches are drawn
   in code: HTML/CSS, SVG and a token-colored pixel scene for Morrowferry.
@@ -105,19 +105,18 @@ word drawn inside the sketches. Components are in `components/projects/`.
   `packages/design/styles/project-art.css`, loaded only by these pages; the
   page chrome stays gray, and there are no gradients, glows or shadows,
   except in Refrain's.
-- **Refrain's art.** By the approved design (v3), Refrain's card dresses as
-  the app: paper, a wine "refrain" wordmark in Archivo, a line in
-  Instrument Serif italic, a note in La Belle Aurore, a Silkscreen kicker, a
-  sleeve titled "Grace." with its photo and a record half out of it, a navy
-  band under a torn edge (`components/projects/RefrainArt.tsx`). The catalog
-  shows a compact version. Like a case's brand typeface, the four typefaces
-  appear nowhere else: `pnpm --filter @raioviajante/design refrain-art` cuts
-  them down to the characters the art draws (a test keeps the copy inside
-  those sets) and they load only with the art
-  (`@raioviajante/design/refrain-art.css`, OFL in the fonts folder). The
-  record and sleeve keep their grooves, shine and shadows; while the card is
-  hovered or focused the record slides out and turns, and under reduced
-  motion it moves without a transition.
+- **Refrain's art.** Refrain is a digital garden, tended slowly, not a music
+  journal (it began as one), and its card dresses as the site: dotted
+  paper, the name and "a digital garden, tended slowly" in Verdana, dry vines
+  along the top and a bare tree on its ground
+  (`components/projects/RefrainArt.tsx`). Verdana is the site's own typeface
+  and a system one, so the art loads no font file and falls back to DejaVu
+  Sans or Geneva. Frames wider than 460px also show the garden's marks for
+  how grown a page is; the catalog shows a lower version. The tree and the
+  vines are derived by `pnpm --filter @raioviajante/design refrain-art`; the
+  rest is CSS and SVG. While the card is hovered or focused the wind moves
+  them and blows a few leaves across; at rest there are no leaves in the air,
+  and under reduced motion nothing moves.
 - **Delivery.** No server-rendered `style` attributes (the CSP blocks them):
   timings and positions are classes in `cards.css`, `pages.css`, `minis.css`,
   `catalog-minis.css` and `refrain-art.css`. The home page loads the cards

@@ -1,366 +1,357 @@
 /*
- * Refrain's card art (RefrainArt.tsx). Its typefaces and textures are in
- * @raioviajante/design/refrain-art.css, its colors in project-art.css. By the
- * approved design, and like the client cases' art, the record and the sleeve
- * carry their own shadows and the record its grooves and shine: the one
- * place on these pages with gradients or shadows (apps/root/docs/design.md).
+ * Refrain's card art (RefrainArt.tsx). Its colors are tokens in
+ * @raioviajante/design/project-art.css. By the approved design it is dressed
+ * as the garden itself, with the site's own typeface (Verdana, a system face:
+ * nothing is downloaded), a dotted paper and a ground that fades in: the one
+ * project sketch with gradients or a second typeface
+ * (apps/root/docs/design.md). Sizes follow the art's frame (cqw).
  */
 
-.rf3,
-.rfm {
+.rf4 {
   position: absolute;
   inset: 0;
   display: block;
   overflow: hidden;
+  background: var(--refrain-paper)
+    radial-gradient(circle, var(--refrain-dot) 0.7px, transparent 1.15px) 0 0 /
+    2.4cqw 2.4cqw;
   color: var(--refrain-ink);
-  font-family: "Refrain Archivo", Arial, Helvetica, sans-serif;
+  font-family: Verdana, "DejaVu Sans", Geneva, sans-serif;
 }
 
-.rf3 span,
-.rfm span {
+.rf4 span {
   display: block;
 }
 
-.rf3 {
-  background-size: 900px auto;
-}
-
-.rfm {
-  background-size: 700px auto;
-}
-
-.rf3-k {
-  position: absolute;
-  top: 8%;
-  left: 6%;
-  color: var(--refrain-muted);
-  font-family: "Refrain Pixel", monospace;
-  font-size: 2.1cqw;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
-.rf3-w,
-.rfm-w {
-  position: absolute;
-  color: var(--refrain-wine);
-  font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.065em;
-}
-
-.rf3-w {
-  top: 13%;
-  left: 5%;
-  font-size: 17cqw;
-}
-
-.rf3-t,
-.rfm-t {
-  position: absolute;
-  width: 46%;
-  font-family: "Refrain Serif", Georgia, serif;
-  font-style: italic;
-  line-height: 1.05;
-}
-
-.rf3-t {
-  top: 44%;
-  left: 6%;
-  font-size: 5.6cqw;
-}
-
-.rf3-n {
-  position: absolute;
-  bottom: 15%;
-  left: 7%;
-  color: var(--refrain-pen);
-  font-family: "Refrain Hand", cursive;
-  font-size: 4.2cqw;
-  white-space: nowrap;
-  rotate: -4deg;
-}
-
-/* the record and its sleeve */
-
-.rf3-sl {
-  position: absolute;
-  top: 16%;
-  right: 13%;
-  width: 31cqw;
-  height: 31cqw;
-  rotate: 6deg;
-}
-
-.rf3-v,
-.rfm-v {
-  position: absolute;
-  border-radius: 50%;
-  background: repeating-radial-gradient(
-    circle at 50% 50%,
-    var(--refrain-vinyl) 0 0.9px,
-    var(--refrain-groove) 1.2px,
-    var(--refrain-groove-2) 1.8px
-  );
-  transition:
-    translate 0.8s cubic-bezier(0.3, 0.7, 0.2, 1),
-    rotate 1.4s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-.rf3-v {
-  top: 3%;
-  left: 46%;
-  width: 94%;
-  height: 94%;
-  box-shadow: 0 14px 22px -12px var(--refrain-shadow);
-}
-
-.rf3-sh {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 20deg,
-    var(--refrain-clear) 0deg,
-    var(--refrain-shine) 22deg,
-    var(--refrain-clear) 50deg,
-    var(--refrain-clear) 180deg,
-    var(--refrain-shine-2) 204deg,
-    var(--refrain-clear) 232deg
-  );
-}
-
-.rf3-lb,
-.rfm-lb {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--refrain-wine);
-}
-
-.rf3-lb {
-  inset: 32%;
-}
-
-.rf3-lb::after,
-.rfm-lb::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 50%;
-  background: var(--refrain-paper);
-  content: "";
-}
-
-.rf3-lb::after {
-  width: 6%;
-  height: 6%;
-  margin: -3% 0 0 -3%;
-}
-
-.rf3-lb span {
-  position: absolute;
-  right: 0;
-  left: 0;
-  color: var(--refrain-label);
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.rf3-l1 {
-  bottom: 56%;
-  font-family: "Refrain Hand", cursive;
-  font-size: 2.6cqw;
-}
-
-.rf3-l2 {
-  top: 60%;
-  font-family: "Refrain Pixel", monospace;
-  font-size: 1.1cqw;
-}
-
-.rf3-c,
-.rfm-c {
-  position: absolute;
-  z-index: 1;
-  background: var(--refrain-sleeve);
-}
-
-.rf3-c {
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 7% 7% 6%;
-  box-shadow:
-    0 12px 20px -12px var(--refrain-shadow-2),
-    0 1px 0 var(--refrain-crease);
-}
-
-.rf3-c b,
-.rfm-c b {
-  font-family: "Refrain Serif", Georgia, serif;
-  font-weight: 400;
-  line-height: 1;
-}
-
-.rf3-c b {
-  font-size: 5.6cqw;
-}
-
-.rf3-img,
-.rfm-img {
-  display: block;
-  width: 100%;
-  object-fit: cover;
-  filter: sepia(0.18) saturate(0.85);
-}
-
-.rf3-img {
-  height: auto;
-  aspect-ratio: 1.45;
-  margin-top: 6%;
-}
-
-.rf3-ft {
-  display: flex !important;
-  align-items: flex-end;
-  justify-content: space-between;
-  margin-top: auto;
-  line-height: 1;
-}
-
-.rf3-ft i {
-  font-family: "Refrain Serif", Georgia, serif;
-  font-size: 3cqw;
-}
-
-.rf3-ft em {
-  color: var(--refrain-wine);
-  font-family: "Refrain Hand", cursive;
-  font-size: 2.8cqw;
-  font-style: normal;
-  line-height: 1;
-  text-align: right;
-}
-
-/* the navy band under its torn edge */
-
-.rf3-nv,
-.rfm-nv {
+.rf4 .rf4-g {
   position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
+  height: 16%;
+  background: linear-gradient(transparent, var(--refrain-ground));
 }
 
-.rf3-nv {
-  height: 9%;
-  background-size: 600px auto;
-}
-
-.rf3-e,
-.rfm-e {
+.rf4-vines,
+.rf4-tree {
   position: absolute;
-  left: 0;
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
+.rf4-vines {
+  top: -1px;
+  left: -6%;
+  width: 112%;
+  transform-origin: 50% 0;
+  animation: rf4-sway 5s ease-in-out infinite;
+}
+
+.rf4-tree {
+  right: -4%;
+  bottom: -3%;
+  width: 56%;
+  transform-origin: 52% 92%;
+  animation: rf4-gust 5s ease-in-out infinite;
+}
+
+/* the garden's name */
+
+.rf4-tx {
+  position: absolute;
+  z-index: 2;
+  top: 31%;
+  left: 7%;
+  width: 50%;
+}
+
+.rf4-w {
+  font-size: 11cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+
+.rf4-t {
+  margin-top: 1.4cqw;
+  color: var(--refrain-ink-2);
+  font-size: max(2.6cqw, 10.5px);
+  font-style: italic;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.rf4-r {
+  width: 80%;
+  height: 1px;
+  margin-top: 2.4cqw;
+  background: var(--refrain-rule);
+}
+
+.rf4-k {
+  margin-top: 2cqw;
+  color: var(--refrain-muted);
+  font-size: max(1.9cqw, 9px);
+  white-space: nowrap;
+}
+
+@container (max-width: 460px) {
+  .rf4 .rf4-k {
+    display: none;
+  }
+}
+
+/* the leaves the wind carries: only while the card is pointed at or focused */
+
+.rf4-ls {
+  opacity: 0;
+}
+
+.rf4-l {
+  position: absolute;
+  top: var(--top);
+  left: 100%;
+  width: var(--size);
+  animation: rf4-blow var(--pace) linear var(--from) infinite;
+}
+
+.rf4-l i {
+  display: block;
+  animation: rf4-flutter 1.7s ease-in-out infinite;
+}
+
+.rf4-l:nth-child(2n) i {
+  animation-duration: 1.3s;
+  animation-direction: reverse;
+}
+
+.rf4-l svg {
   display: block;
   width: 100%;
   height: auto;
+  fill: var(--leaf);
+  stroke: var(--refrain-vein);
+  stroke-width: 0.8;
 }
 
-.rf3-e {
-  bottom: 8%;
+.rf4-l path + path {
+  stroke-width: 0.6;
 }
 
-/* the compact art on the catalog's tiles */
-
-.rfm-w {
-  top: 12px;
-  left: 14px;
-  font-size: min(15cqw, 58px);
-  line-height: 1;
+.rf4-l:nth-child(1) {
+  --top: 30%;
+  --size: 3.2cqw;
+  --pace: 5.6s;
+  --from: 0s;
+  --drop: 14cqw;
+  --leaf: var(--refrain-leaf-1);
 }
 
-.rfm-t {
-  top: calc(18px + min(15cqw, 58px));
-  left: 16px;
-  font-size: 15px;
+.rf4-l:nth-child(2) {
+  --top: 46%;
+  --size: 2.4cqw;
+  --pace: 6.4s;
+  --from: -1.2s;
+  --drop: 6cqw;
+  --leaf: var(--refrain-leaf-2);
 }
 
-.rfm-sl {
-  position: absolute;
-  top: 14px;
-  right: 15%;
-  width: 88px;
-  height: 96px;
-  rotate: 6deg;
+.rf4-l:nth-child(3) {
+  --top: 22%;
+  --size: 2.8cqw;
+  --pace: 7.2s;
+  --from: -2.6s;
+  --drop: 20cqw;
+  --leaf: var(--refrain-leaf-3);
 }
 
-.rfm-v {
-  top: 4px;
-  left: 42%;
-  width: 88px;
-  height: 88px;
-  box-shadow: 0 10px 16px -10px var(--refrain-shadow);
+.rf4-l:nth-child(4) {
+  --top: 58%;
+  --size: 2.2cqw;
+  --pace: 5.2s;
+  --from: -3.4s;
+  --drop: -4cqw;
+  --leaf: var(--refrain-leaf-4);
 }
 
-.rfm-lb {
-  inset: 33%;
+.rf4-l:nth-child(5) {
+  --top: 38%;
+  --size: 3cqw;
+  --pace: 6.8s;
+  --from: -4.6s;
+  --drop: 10cqw;
+  --leaf: var(--refrain-leaf-5);
 }
 
-.rfm-lb::after {
-  width: 4px;
-  height: 4px;
-  margin: -2px 0 0 -2px;
+.rf4-l:nth-child(6) {
+  --top: 66%;
+  --size: 2cqw;
+  --pace: 7.6s;
+  --from: -0.6s;
+  --drop: -8cqw;
+  --leaf: var(--refrain-leaf-2);
 }
 
-.rfm-c {
-  top: 0;
-  left: 0;
-  box-sizing: border-box;
-  width: 88px;
-  height: 96px;
-  padding: 7px 7px 0;
-  box-shadow:
-    0 10px 16px -10px var(--refrain-shadow-2),
-    0 1px 0 var(--refrain-crease);
+.rf4-l:nth-child(7) {
+  --top: 26%;
+  --size: 2cqw;
+  --pace: 6s;
+  --from: -5.4s;
+  --drop: 16cqw;
+  --leaf: var(--refrain-leaf-1);
 }
 
-.rfm-c b {
-  font-size: 14px;
+.rf4-l:nth-child(8) {
+  --top: 52%;
+  --size: 2.6cqw;
+  --pace: 5.8s;
+  --from: -2s;
+  --drop: 4cqw;
+  --leaf: var(--refrain-leaf-6);
 }
 
-.rfm-img {
-  height: auto;
-  aspect-ratio: 1.1;
+.rf4-l:nth-child(9) {
+  --top: 42%;
+  --size: 1.8cqw;
+  --pace: 8s;
+  --from: -6.6s;
+  --drop: 12cqw;
+  --leaf: var(--refrain-leaf-4);
+}
+
+@keyframes rf4-blow {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  6%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    translate: -118cqw var(--drop);
+    opacity: 0;
+  }
+}
+
+@keyframes rf4-flutter {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  25% {
+    translate: 0 -2cqw;
+    rotate: 110deg;
+  }
+  50% {
+    translate: 0 1.2cqw;
+    rotate: 200deg;
+  }
+  75% {
+    translate: 0 -0.8cqw;
+    rotate: 290deg;
+  }
+}
+
+@keyframes rf4-gust {
+  0%,
+  100% {
+    transform: rotate(0deg) skewX(0deg);
+  }
+  22% {
+    transform: rotate(-2.4deg) skewX(2deg);
+  }
+  34% {
+    transform: rotate(-1.1deg) skewX(1deg);
+  }
+  52% {
+    transform: rotate(-3deg) skewX(2.6deg);
+  }
+  70% {
+    transform: rotate(-0.8deg) skewX(0.6deg);
+  }
+  84% {
+    transform: rotate(-1.8deg) skewX(1.4deg);
+  }
+}
+
+@keyframes rf4-sway {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  30% {
+    translate: -1.4cqw 0;
+    rotate: -0.5deg;
+  }
+  55% {
+    translate: -0.4cqw 0;
+    rotate: 0.2deg;
+  }
+  80% {
+    translate: -1cqw 0;
+    rotate: -0.3deg;
+  }
+}
+
+/* the catalog's tiles: a lower frame, so the tree is sized by its height, and
+   by the width where a narrow tile would push it under the name */
+
+.rf4.is-tile .rf4-tree {
+  right: 1%;
+  width: auto;
+  height: min(106%, 46cqw);
+}
+
+.rf4.is-tile .rf4-tx {
+  top: 32%;
+  left: 6%;
+  width: 54%;
+}
+
+.rf4.is-tile .rf4-w {
+  font-size: min(11cqw, 44px);
+}
+
+.rf4.is-tile .rf4-t {
   margin-top: 5px;
+  font-size: min(max(2.6cqw, 10.5px), 14px);
 }
 
-.rfm-nv {
-  z-index: 2;
-  height: 13px;
-  background-size: 500px auto;
+.rf4.is-tile .rf4-r {
+  width: 60%;
+  margin-top: 9px;
 }
 
-.rfm-e {
-  bottom: 11px;
-  z-index: 2;
+.rf4.is-tile .rf4-k {
+  display: none;
 }
 
-/* the record slides out of its sleeve while the card is pointed at or focused */
-
-:is(.pj-pk, .pj-tile):is(:hover, :focus-within) .rf3-v {
-  translate: 9cqw 0;
-  rotate: 200deg;
+/*
+ * Like the other sketches, the art rests on a complete frame and moves only
+ * while the visitor points at or focuses the card (WCAG 2.2.2).
+ */
+.pj-art .rf4 * {
+  animation-play-state: paused;
 }
 
-:is(.pj-pk, .pj-tile):is(:hover, :focus-within) .rfm-v {
-  translate: 34px 0;
-  rotate: 200deg;
+:is(.pj-pk, .pj-tile):is(:hover, :focus-within) .pj-art .rf4 * {
+  animation-play-state: running;
+}
+
+:is(.pj-pk, .pj-tile):is(:hover, :focus-within) .rf4-ls {
+  opacity: 1;
+  transition: opacity 0.4s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rf3-v,
-  .rfm-v {
-    transition: none;
+  .rf4 * {
+    animation: none !important;
+  }
+  .rf4 .rf4-ls {
+    display: none;
   }
 }

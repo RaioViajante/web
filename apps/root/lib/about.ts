@@ -189,11 +189,11 @@ export const aboutCopy: AboutCopy = {
     heading: "Away from the screen",
     paragraphs: [
       "Away from code, I like playing guitar, reading and watching films that stay in my head for days.",
-      "And I really like music. The kind you listen to alone, come back to years later and realize something has changed. There are albums that mean a lot to me, even when I can't explain exactly why. That is where Refrain came from: a place to keep those albums and what they remind me of.",
+      "And I really like music. The kind you listen to alone, come back to years later and realize something has changed. There are albums that mean a lot to me, even when I can't explain exactly why. That is where Refrain came from: it began as a place to keep those albums and what they remind me of, and became a digital garden, tended slowly.",
       "I also draw, usually for no reason but wanting to. Some of it ended up in the gallery.",
     ],
     rows: [
-      { name: "Refrain", note: "music journal", to: "refrain" },
+      { name: "Refrain", note: "digital garden", to: "refrain" },
       { name: "Gallery", note: "drawings and characters", to: "gallery" },
     ],
   },

@@ -5,7 +5,7 @@
  *
  * Root's projects pages show the icons at 26 to 42 CSS pixels, so 128-pixel
  * icons cover a 3x screen at a fraction of the bytes. Refrain's source is the
- * app's own touch icon, written by `refrain-art`. The files in
+ * garden's own icon, written by `refrain-art`. The files in
  * `assets/projects/source/` stay the canonical artwork; the derivatives are
  * never edited by hand and a test checks they are still derived.
  */
