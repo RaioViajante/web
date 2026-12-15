@@ -106,7 +106,6 @@
 
 .rf4-ls {
   opacity: 0;
-  transition: opacity 0.4s ease;
 }
 
 .rf4-l {
@@ -298,12 +297,13 @@
   }
 }
 
-/* the catalog's tiles: a lower frame, so the tree is sized by its height */
+/* the catalog's tiles: a lower frame, so the tree is sized by its height, and
+   by the width where a narrow tile would push it under the name */
 
 .rf4.is-tile .rf4-tree {
   right: 1%;
   width: auto;
-  height: 106%;
+  height: min(106%, 46cqw);
 }
 
 .rf4.is-tile .rf4-tx {
@@ -334,16 +334,17 @@
  * Like the other sketches, the art rests on a complete frame and moves only
  * while the visitor points at or focuses the card (WCAG 2.2.2).
  */
-.rf4 * {
+.pj-art .rf4 * {
   animation-play-state: paused;
 }
 
-:is(.pj-pk, .pj-tile):is(:hover, :focus-within) .rf4 * {
+:is(.pj-pk, .pj-tile):is(:hover, :focus-within) .pj-art .rf4 * {
   animation-play-state: running;
 }
 
 :is(.pj-pk, .pj-tile):is(:hover, :focus-within) .rf4-ls {
   opacity: 1;
+  transition: opacity 0.4s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -131,13 +131,18 @@ test("the catalog filters by kind, in both languages", async ({ page }) => {
             (animation) =>
               animation.playState === "running" &&
               (animation.effect as KeyframeEffect | null)?.target?.closest?.(
-                ".mn",
+                ".mn, .rf4",
               ),
           ).length,
     );
   expect(await running()).toBe(0);
-  await page.locator(".pj-tile", { hasText: "Hum" }).hover();
-  await expect.poll(running).toBeGreaterThan(0);
+  for (const name of ["Hum", "Refrain"]) {
+    await page
+      .locator(".pj-tile")
+      .filter({ has: page.getByRole("heading", { level: 3, name }) })
+      .hover();
+    await expect.poll(running, name).toBeGreaterThan(0);
+  }
   const music = page.getByRole("button", { name: /^music/ });
   await music.focus();
   await page.keyboard.press("Space");
