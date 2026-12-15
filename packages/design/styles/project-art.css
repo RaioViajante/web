@@ -37,24 +37,21 @@
   --ordelis-removed: #e99a8c;
   --ordelis-note: #e6c07b;
 
-  /* Refrain: the app's own paper, wine, pen blue and navy (refrain-art.css) */
-  --refrain-paper: #ece9e3;
-  --refrain-sleeve: #f6f4ef;
-  --refrain-ink: #141311;
-  --refrain-muted: #5f5b55;
-  --refrain-wine: #8c2a22;
-  --refrain-pen: #2b45c4;
-  --refrain-label: #f2e9df;
-  --refrain-navy: #1e2840;
-  --refrain-vinyl: #0e0e0e;
-  --refrain-groove: #1b1b1b;
-  --refrain-groove-2: #101010;
-  --refrain-shine: rgba(255, 255, 255, 0.16);
-  --refrain-shine-2: rgba(255, 255, 255, 0.11);
-  --refrain-clear: rgba(255, 255, 255, 0);
-  --refrain-shadow: rgba(0, 0, 0, 0.5);
-  --refrain-shadow-2: rgba(0, 0, 0, 0.45);
-  --refrain-crease: rgba(0, 0, 0, 0.05);
+  /* Refrain: the garden's own paper, ink, bark and dry leaves */
+  --refrain-paper: #ede8de;
+  --refrain-dot: rgba(140, 128, 114, 0.42);
+  --refrain-ground: rgba(214, 204, 186, 0.55);
+  --refrain-ink: #1e1e1e;
+  --refrain-ink-2: #3a3530;
+  --refrain-muted: #64564a;
+  --refrain-rule: #9e9483;
+  --refrain-vein: #5a3f28;
+  --refrain-leaf-1: #a27846;
+  --refrain-leaf-2: #c9a86e;
+  --refrain-leaf-3: #8c5a33;
+  --refrain-leaf-4: #b8925a;
+  --refrain-leaf-5: #7a5b3a;
+  --refrain-leaf-6: #9a6a3a;
 
   --orbit-bg: #120e0a;
   --orbit-fg: #f2dcb6;

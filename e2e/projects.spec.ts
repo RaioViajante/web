@@ -56,7 +56,7 @@ for (const width of [1440, 390, 360]) {
     await expect(page.locator("#mochifile .pj-pk__status")).toHaveText(
       "pre-launch",
     );
-    await expect(page.locator("#refrain .rf3")).toHaveAttribute(
+    await expect(page.locator("#refrain .rf4")).toHaveAttribute(
       "aria-hidden",
       "true",
     );
@@ -142,11 +142,12 @@ test("the catalog filters by kind, in both languages", async ({ page }) => {
   await music.focus();
   await page.keyboard.press("Space");
   await expect(music).toHaveAttribute("aria-pressed", "true");
-  await expect(tiles).toHaveCount(2);
-  await expect(shown).toHaveText("02 projects · music");
+  await expect(tiles).toHaveCount(1);
+  await expect(shown).toHaveText("01 project · music");
+  await expect(tiles.getByRole("heading", { level: 3 })).toHaveText(["Hum"]);
+  await page.getByRole("button", { name: /^gardens/ }).click();
   await expect(tiles.getByRole("heading", { level: 3 })).toHaveText([
     "Refrain",
-    "Hum",
   ]);
   await page.getByRole("button", { name: /^games/ }).click();
   await expect(tiles).toHaveCount(1);
@@ -164,8 +165,8 @@ test("the catalog filters by kind, in both languages", async ({ page }) => {
 
   await page.goto(base("root") + "/pt/projects/all");
   await page.getByRole("button", { name: /^música/ }).click();
-  await expect(tiles).toHaveCount(2);
-  await expect(shown).toHaveText("02 projetos · música");
+  await expect(tiles).toHaveCount(1);
+  await expect(shown).toHaveText("01 projeto · música");
   await expect(page.locator(".rv-lang a")).toHaveAttribute(
     "href",
     "/projects/all",
@@ -250,7 +251,7 @@ test("projects pages link only to real pages and public destinations", async ({
     for (const href of hrefs) {
       if (href.startsWith("mailto:")) continue;
       if (href.startsWith("https://")) {
-        expect(href, path).not.toMatch(/RaioViajante\/(refrain|morrowferry)/i);
+        expect(href, path).not.toMatch(/RaioViajante\/morrowferry/i);
         continue;
       }
       const response = await page.request.get(

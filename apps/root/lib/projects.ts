@@ -5,13 +5,15 @@
 //
 // Facts here were checked on 2026-11-04: Mochifile, Ordelis, Orbit, yanawa
 // and Sweep against their Docs pages (which record their verified commits),
-// Hum against its public README, Refrain against its Dump essay. Refrain and
-// Morrowferry have private repositories, which are never linked; their
-// descriptions were confirmed against the owner's own READMEs and the
-// approved design copy, and say nothing more specific than those. A sketch illustrates a
-// project; it never claims a capability the project does not have, and
-// example numbers say so where they appear. This file imports types only
-// (and the locale registry), so a plain Node test can load it.
+// Hum against its public README. Refrain was checked again on 2026-12-14,
+// against its README and its live site: it is a digital garden, not the music
+// journal of its Dump essay, which tells how it began. Morrowferry has a
+// private repository, which is never linked; its description was confirmed
+// against the owner's own README and the approved design copy, and says
+// nothing more specific than those. A sketch illustrates a project; it never
+// claims a capability the project does not have, and example numbers say so
+// where they appear. This file imports types only (and the locale registry),
+// so a plain Node test can load it.
 
 import { participates, type LocaleId } from "../../../site/locales.ts";
 import type { SiteId } from "../../../site/sites.ts";
@@ -28,7 +30,7 @@ export type ProjectId =
   | "morrowferry";
 
 export type ProjectCategory =
-  "tools" | "music" | "systems" | "languages" | "games";
+  "tools" | "music" | "systems" | "languages" | "games" | "gardens";
 
 /** How far along a project is, shown by the shape of its status mark. */
 export type ProjectStage = "usable" | "building";
@@ -52,7 +54,6 @@ export interface Project {
 }
 
 const docs = "https://docs.raioviajante.com";
-const dump = "https://dump.raioviajante.com";
 const lab = "https://lab.raioviajante.com";
 
 export const projects: readonly Project[] = [
@@ -88,15 +89,14 @@ export const projects: readonly Project[] = [
   {
     id: "refrain",
     name: "Refrain",
-    category: "music",
-    stage: "building",
+    category: "gardens",
+    stage: "usable",
     featured: true,
     icon: true,
     link: {
-      site: "dump",
       href: {
-        en: `${dump}/posts/i-wanted-somewhere-to-put-all-these-songs`,
-        "pt-BR": `${dump}/pt/posts/eu-queria-um-lugar-para-guardar-todas-essas-musicas`,
+        en: "https://refrain.raioviajante.com",
+        "pt-BR": "https://refrain.raioviajante.com/pt/",
       },
     },
   },
@@ -173,6 +173,7 @@ export const projectCategories: readonly ProjectCategory[] = [
   "systems",
   "languages",
   "games",
+  "gardens",
 ];
 
 /**
@@ -247,11 +248,8 @@ export interface ProjectArtCopy {
   simulated: string;
   mochifile: { file: string };
   ordelis: { note: string; task: string; you: string; approve: string };
-  /**
-   * The words of Refrain's own card art, in its own typefaces. Every
-   * character must be in `refrainFontText` (packages/design/scripts/refrain-art.mjs).
-   */
-  refrain: { kicker: string; tagline: string; note: string };
+  /** The garden's tagline, and the marks it uses for how grown a page is. */
+  refrain: { tagline: string; growth: string };
   orbit: { queued: string; running: string; succeeded: string };
   yanawa: {
     note: string;
@@ -333,14 +331,14 @@ export const projectsCopy: ProjectsCopy = {
       actionShort: "the docs",
     },
     refrain: {
-      meta: "music journal / personal",
+      meta: "digital garden / personal",
       description:
-        "My personal music journal: reviews, reflections and memories about albums, songs, artists and bands. It started as a Software Engineering assignment at university. Part of it runs on my computer; it is not online yet.",
+        "My digital garden, tended slowly: a place to keep, connect and share ideas, discoveries and collections, from music and cinema to words and open questions. Its pages are linked rather than ordered by date, and it is always under construction.",
       summary:
-        "My personal music journal of albums, songs, artists and the memories around them.",
-      status: "in development",
-      action: "Read how it started",
-      actionShort: "how it started",
+        "My digital garden, tended slowly: ideas, discoveries and collections worth returning to, always under construction.",
+      status: "online",
+      action: "Visit the garden",
+      actionShort: "the garden",
     },
     orbit: {
       meta: "backend / job executions",
@@ -397,6 +395,7 @@ export const projectsCopy: ProjectsCopy = {
     systems: "systems",
     languages: "languages",
     games: "games",
+    gardens: "gardens",
   },
   cases: {
     stucco: {
@@ -464,9 +463,8 @@ export const projectsCopy: ProjectsCopy = {
       approve: "Approve",
     },
     refrain: {
-      kicker: "A MUSIC JOURNAL · KEPT BY HAND",
-      tagline: "some songs take you back.",
-      note: "( side A: the ones that stay )",
+      tagline: "a digital garden, tended slowly",
+      growth: "○ seedling · ■ budding · ● evergreen",
     },
     orbit: {
       queued: "queued",

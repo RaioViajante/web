@@ -225,14 +225,14 @@ export const ptProjectsCopy: ProjectsCopy = {
       actionShort: "a documentação",
     },
     refrain: {
-      meta: "diário musical / pessoal",
+      meta: "jardim digital / pessoal",
       description:
-        "Meu diário musical pessoal: avaliações, reflexões e memórias sobre álbuns, músicas, artistas e bandas. Começou como um trabalho de Engenharia de Software na faculdade. Uma parte já funciona no meu computador; ainda não está online.",
+        "Meu jardim digital, cuidado devagar: um lugar para guardar, conectar e compartilhar ideias, descobertas e coleções, da música e do cinema a palavras e perguntas em aberto. As páginas são ligadas umas às outras, sem ordem cronológica, e ele está sempre em construção.",
       summary:
-        "Meu diário musical pessoal: álbuns, músicas, artistas e as memórias em volta deles.",
-      status: "em desenvolvimento",
-      action: "Ler como começou",
-      actionShort: "como começou",
+        "Meu jardim digital, cuidado devagar: ideias, descobertas e coleções às quais vale voltar, sempre em construção.",
+      status: "no ar",
+      action: "Visitar o jardim",
+      actionShort: "o jardim",
     },
     orbit: {
       meta: "back-end / execuções de jobs",
@@ -289,6 +289,7 @@ export const ptProjectsCopy: ProjectsCopy = {
     systems: "sistemas",
     languages: "linguagens",
     games: "jogos",
+    gardens: "jardins",
   },
   cases: {
     stucco: {
@@ -356,9 +357,8 @@ export const ptProjectsCopy: ProjectsCopy = {
       approve: "Aprovar",
     },
     refrain: {
-      kicker: "UM DIÁRIO MUSICAL · FEITO À MÃO",
-      tagline: "algumas músicas levam a gente de volta.",
-      note: "( lado A: as que ficam )",
+      tagline: "um jardim digital, cuidado devagar",
+      growth: "○ muda · ■ brotando · ● perene",
     },
     orbit: {
       queued: "na fila",
@@ -484,11 +484,11 @@ export const ptAbout: AboutCopy = {
     heading: "Longe da tela",
     paragraphs: [
       "Fora do código, gosto de tocar violão, ler e assistir a filmes que ficam na cabeça por dias.",
-      "E gosto muito de música. Daquelas que você escuta sozinho, volta anos depois e percebe que alguma coisa mudou. Tenho álbuns que significam muito para mim, mesmo quando não consigo explicar exatamente o motivo. Foi daí que nasceu o Refrain: um lugar para guardar esses álbuns e o que eles me lembram.",
+      "E gosto muito de música. Daquelas que você escuta sozinho, volta anos depois e percebe que alguma coisa mudou. Tenho álbuns que significam muito para mim, mesmo quando não consigo explicar exatamente o motivo. Foi daí que nasceu o Refrain: começou como um lugar para guardar esses álbuns e o que eles me lembram, e virou um jardim digital, cuidado devagar.",
       "Também desenho, quase sempre sem motivo nenhum além de querer. Parte disso foi parar na galeria.",
     ],
     rows: [
-      { name: "Refrain", note: "diário musical", to: "refrain" },
+      { name: "Refrain", note: "jardim digital", to: "refrain" },
       { name: "Galeria", note: "desenhos e personagens", to: "gallery" },
     ],
   },

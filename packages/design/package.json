@@ -6,7 +6,6 @@
   "exports": {
     "./styles.css": "./styles/index.css",
     "./project-art.css": "./styles/project-art.css",
-    "./refrain-art.css": "./styles/refrain-art.css",
     "./components": "./components/index.ts",
     "./art": "./components/art.tsx",
     "./shell": "./components/Shell.tsx",
@@ -47,7 +46,6 @@
     "@types/node": "^24.13.4",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "harfbuzzjs": "0.10.0",
     "jsdom": "^26.1.0",
     "mdast-util-directive": "^3.1.0",
     "prettier": "^3.9.6",

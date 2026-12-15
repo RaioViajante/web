@@ -58,9 +58,10 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
   card slideshow that runs once in view (paused on hover or focus, still under
   reduced motion). The page chrome stays gray and in Noto Sans Mono. A demo
   under `/work/` keeps its brand's own design. Refrain's card art is the one
-  project sketch with the same latitude: its app's own four typefaces (cut
-  down to the characters drawn), paper and navy textures, and a record and
-  sleeve with grooves, shine and shadows. See `apps/root/docs/design.md`.
+  project sketch with the same latitude: its site's own typeface (Verdana, a
+  system face, so no font file), dotted paper, a ground that fades in, and
+  dry vines and a bare tree that move while the card is hovered or focused.
+  See `apps/root/docs/design.md`.
 - Artwork lives once in `packages/design/assets`, with its all-rights-reserved
   license. Use `Art`/gallery static imports, meaningful alt text (empty for
   decorative images), explicit dimensions and lazy loading below the fold.
