@@ -1,15 +1,18 @@
 import type { ConsoleMessage, Page } from "@playwright/test";
-import { ports } from "../security/local-servers.mjs";
+import { ports, rollPort } from "../security/local-servers.mjs";
 import { DEFAULT_LOCALE, localeOfPath, type LocaleId } from "../site/locales";
 
 export type Site = "root" | "dump" | "docs" | "lab";
+/** The four sites plus roll, which has its own spec (roll.spec.ts). */
+export type Host = Site | "roll";
 export const sites = Object.keys(ports) as Site[];
 export const viewports = {
   desktop: { width: 1440, height: 900 },
   mobile: { width: 390, height: 844 },
 } as const;
 
-export const base = (site: Site) => `http://127.0.0.1:${ports[site]}`;
+export const base = (site: Host) =>
+  `http://127.0.0.1:${site === "roll" ? rollPort : ports[site]}`;
 
 // Where each app serves its search page (not in the sitemaps: it is noindex).
 export const searchPath: Record<Site, string> = {
@@ -23,7 +26,7 @@ export const missingPath = "/e2e-missing-page";
 export const isMissingPath = (path: string) => path.endsWith(missingPath);
 
 /** The language each host intentionally renders for a URL, including misses. */
-export function expectedDocumentLocale(site: Site, path: string): LocaleId {
+export function expectedDocumentLocale(site: Host, path: string): LocaleId {
   if (isMissingPath(path) && (site === "docs" || site === "lab"))
     return DEFAULT_LOCALE;
   return localeOfPath(path.split("?")[0]!);
@@ -46,7 +49,9 @@ export async function inventory(site: Site) {
   return { paths, search: searchPath[site], searches, missing };
 }
 
-const localHosts = new Set(sites.map((site) => new URL(base(site)).origin));
+const localHosts = new Set(
+  [...sites, "roll" as const].map((site) => new URL(base(site)).origin),
+);
 
 /**
  * Keeps the suite deterministic and offline. giscus's script is answered with
