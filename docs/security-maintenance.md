@@ -287,6 +287,33 @@ GHSA-vvgp-ww4w-46vf), all fixed in 16.4.5, and `dependency-audit` failed on
 every branch. Root and dump moved `next` and `eslint-config-next` to 16.4.6, the
 latest 16.4 release. No exception was added.
 
+### pnpm, domutils, es-toolkit and postcss-selector-parser (December 2026)
+
+On 2026-12-22 eight advisories were published against releases in the lockfile,
+and `dependency-audit` failed on every branch with no change to it. No exception
+was added.
+
+| Package                 | Was    | Advisories                                                                                                                                     | Through                | Now     |
+| ----------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ------- |
+| pnpm                    | 12.8.1 | GHSA-jg5c-8mvg-5wph (critical)                                                                                                                 | `packageManager`       | 12.30.1 |
+| domutils                | 3.2.2  | GHSA-42h4-gpjh-8xhf (high), GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp (moderate); fixed only in 4.1.0 | astro > svgo > css-select | 4.1.2   |
+| es-toolkit              | 1.52.0 | GHSA-mc5p-3gj7-h877 (high)                                                                                                                     | commitlint             | 1.54.0  |
+| postcss-selector-parser | 7.1.6  | GHSA-67xj-gfww-g738 (moderate)                                                                                                                 | eslint-plugin-astro    | 7.2.1   |
+
+- The pnpm advisory needs `enable-global-virtual-store=true`, which this
+  repository does not set. 12.30.1 is the latest 12 release.
+- es-toolkit and postcss-selector-parser moved inside the ranges their consumers
+  ask for.
+- css-select 6 asks for domutils 3, which has no fix, so a `pnpm-workspace.yaml`
+  override gives svgo css-select 7.0.0, which asks for domutils 4. svgo calls only
+  `is`, `selectAll` and `selectOne`, all still there. Remove the override when svgo
+  asks for css-select 7.
+- The newer pnpm also dropped `esbuild` from the lockfile (an optional peer of vite
+  that nothing provides any more) and gave every Astro app the
+  `@astrojs/markdown-remark` 7.3.9 that was already in it.
+- It now warns that two minimatch overrides match the same dependency. The result
+  is unchanged: the same consumers get the shim and the same ones 11.0.10.
+
 ## Dependabot
 
 `.github/dependabot.yml` updates **GitHub Actions** weekly, in the workflows and
@@ -295,7 +322,7 @@ Dependabot rewrites both; minor and patch updates share one pull request, majors
 stay separate, at most five open, no auto-merge, labels or reviewers.
 
 **Package (pnpm) version updates are intentionally not automated.** This
-repository uses pnpm 12.8.1, and GitHub currently documents Dependabot pnpm
+repository uses pnpm 12.30.1, and GitHub currently documents Dependabot pnpm
 support only through v10, so no unsupported npm configuration, downgrade or other
 updater is used. Dependency versions are reviewed by hand; this is not a security
 gap: `pnpm audit:check` (every pull request, push and week) is what watches for
