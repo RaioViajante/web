@@ -11,7 +11,8 @@ of `pnpm validate`.
 Every sitemap page of the four apps plus each app's `/search` page. Links on
 any of the four production hosts are mapped to the matching local server, so
 `https://docs.raioviajante.com/...` is checked against the local docs build. The
-404 pages are not crawl targets.
+404 pages are not crawl targets. Roll is not part of this check: `e2e/roll.spec.ts`
+resolves its internal links and files.
 
 ## One commit, no deployed content
 

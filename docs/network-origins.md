@@ -14,6 +14,9 @@ not the same, and the lists are not identical (CSP also names things such as
 `'self'` and frame origins that are not requests; the policy is about origins
 actually contacted).
 
+Roll is not in this policy. It contacts only its own origin, which its CSP and
+`e2e/roll.spec.ts` hold.
+
 ## Classes
 
 - **Own**: the app's own origin.

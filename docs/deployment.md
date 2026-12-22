@@ -102,11 +102,11 @@ generated with `node security/sync-vercel.mjs` and checked by
 
 `security/vercel-ignore.test.mjs` runs the real script in throwaway git
 repositories shaped like this one: a change in one app builds only that app;
-each shared path builds all four; unrelated paths and no change skip; and an
+each shared path builds every app; unrelated paths and no change skip; and an
 absent, empty, malformed, injected-looking or unknown previous SHA, a git
 failure or a wrong working directory all build. The old inline command was
 compared with the script over 13 previous commits (including a zero and a
-malformed SHA) for all four apps with identical results.
+malformed SHA) for the four apps of that time, with identical results.
 
 This proves the script, not how Vercel's dashboard evaluates the setting; that
 is confirmed on real deployments, recorded in [operations.md](operations.md).
@@ -120,7 +120,7 @@ Production environment to set its canonical origin (see
 back to `VERCEL_PROJECT_PRODUCTION_URL`. docs no longer needs
 `VERCEL_DEEP_CLONE`: its "last updated" dates come only from explicit
 `lastUpdated: "YYYY-MM-DD"` frontmatter, never from git history, and are
-omitted without it. Root and lab do not use custom environment variables.
+omitted without it. Root, lab and roll do not use custom environment variables.
 Dashboard values cannot be read from the repository; whether they have been
 checked is recorded in [operations.md](operations.md).
 

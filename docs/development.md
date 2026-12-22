@@ -24,9 +24,10 @@ pnpm --filter @raioviajante/root dev
 pnpm --filter @raioviajante/dump dev
 pnpm --filter @raioviajante/docs dev
 pnpm --filter @raioviajante/lab dev
+pnpm --filter @raioviajante/roll dev
 ```
 
-The Next.js apps (root, dump) and the Astro apps (docs, lab) use the same default
+The Next.js apps (root, dump) and the Astro apps (docs, lab, roll) use the same default
 ports within each framework, so running several at once needs explicit ports.
 There is no root command that starts every app.
 
@@ -44,7 +45,7 @@ NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm validate
 `format:check`, `lint`, `typecheck`, `test` and `build` across the workspace,
 each only in the packages that define it, then `pnpm site:check`,
 `pnpm security:check`, `pnpm seo:check` and `pnpm commits:test`. Which package defines which script is
-the table in [`AGENTS.md`](../AGENTS.md#validation-and-git). docs and lab run
+the table in [`AGENTS.md`](../AGENTS.md#validation-and-git). docs, lab and roll run
 `typecheck` through `astro check`. CI runs the same install and `pnpm validate`,
 then the browser, HTTP, performance and link checks, on pull requests and pushes
 to `main` ([ci.md](ci.md)).
@@ -80,5 +81,5 @@ Not committed, and not edited by hand:
 
 - `node_modules/`
 - `.next/` and `next-env.d.ts` (root, dump)
-- `dist/` and `.astro/` (docs, lab)
+- `dist/` and `.astro/` (docs, lab, roll)
 - `*.tsbuildinfo`

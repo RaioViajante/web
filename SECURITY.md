@@ -8,8 +8,8 @@ discussion for a vulnerability that has not been fixed.
 
 Include enough to investigate:
 
-- which site or part of the repository is affected (root, dump, docs, lab, or a
-  shared package or tool);
+- which site or part of the repository is affected (root, dump, docs, lab, roll,
+  or a shared package or tool);
 - what you observed, and what you expected;
 - the steps, URL or request that reproduce it;
 - your assessment of the impact, if you have one.
@@ -20,8 +20,9 @@ or exploit details you would not want in plain email.
 
 ## Scope
 
-This repository is the source of the four sites at `raioviajante.com`,
-`dump.raioviajante.com`, `docs.raioviajante.com` and `lab.raioviajante.com`.
+This repository is the source of the five sites at `raioviajante.com`,
+`dump.raioviajante.com`, `docs.raioviajante.com`, `lab.raioviajante.com` and
+`roll.raioviajante.com`.
 There are no release branches: the current `main` is the only supported
 version.
 

@@ -1,6 +1,6 @@
 # Browser storage and third parties
 
-A technical inventory of what the four apps do in the browser, checked against
+A technical inventory of what the five apps do in the browser, checked against
 source, built output and a production build run locally in headless Firefox
 (WebDriver BiDi network log). It states facts only. It is not a legal
 assessment and says nothing about whether any consent mechanism is required;
@@ -27,8 +27,9 @@ legacy or giscus keys, or if this page stops naming them.
 ### `rv-sound` cookie
 
 - First party, set from JavaScript (`document.cookie`), so not `HttpOnly`; the
-  page code must read it. All four apps include the shared sound toggle, so all
-  four read and write it.
+  page code must read it. Root, dump, docs and lab include the shared sound
+  toggle, so all four read and write it. Roll has no sound and does neither, but
+  the browser sends it the cookie like any other subdomain.
 - Purpose: remember whether sound is on. Value is `on` or `off`. No identifier.
 - Created only by `setEnabled` when the visitor switches sound on or off.
   Loading a page, reading the preference and navigating write nothing; a
@@ -38,7 +39,7 @@ legacy or giscus keys, or if this page stops naming them.
   lifetime for a preference that the visitor can change at any time);
   `SameSite=Lax; Domain=.raioviajante.com; Secure`. It is therefore sent to
   and shared by every `*.raioviajante.com` host, which is the intent: one
-  setting across the sites.
+  setting across the sites with sound.
 - Hosts that are not `raioviajante.com` or a subdomain (local development,
   `*.localhost`, look-alike domains) get no `Domain`, so the cookie stays host
   only; `Secure` is added only on `https:` because browsers reject it over
@@ -71,7 +72,7 @@ The key does not exist for visitors who never sign in.
 
 ### Theme and other preferences
 
-The palette is fixed: one dark theme, no `prefers-color-scheme` rule, no
+The palette is fixed: one dark theme (roll: one white page), no `prefers-color-scheme` rule, no
 setting, no bootstrap script and no stored choice in any app. Until commit
 `160c802` (2026-10-05) docs and lab had a theme switcher that stored the choice
 under `starlight-theme` (docs) and `lab-theme` (lab). Nothing reads or writes
@@ -84,7 +85,7 @@ memory, lost on reload.
 
 No analytics, telemetry, advertising, profiling or tracking-pixel code or
 dependency is present in any app, and no Vercel client-side analytics script
-appears in built output. All four apps contain ordinary links to GitHub and
+appears in built output. All five apps contain ordinary links to GitHub and
 other sites; links load nothing until followed.
 
 | App  | Third-party origin contacted by the page                            | When                         |
@@ -92,6 +93,7 @@ other sites; links load nothing until followed.
 | root | none                                                                | —                            |
 | docs | none                                                                | —                            |
 | lab  | none                                                                | —                            |
+| roll | none                                                                | —                            |
 | dump | `giscus.app`, and `github.githubassets.com` inside the giscus frame | only after the comments load |
 
 Search's "everywhere" scope fetches the public search indexes of the other
@@ -131,5 +133,6 @@ recorded in [operations.md](operations.md).
 When behavior changes, update this page and the privacy pages in each app
 (`apps/root/app/privacy`, `apps/dump/app/privacy`,
 `apps/docs/src/components/PrivacyPage.tsx`,
-`apps/lab/src/components/LegalPages.tsx`), then adjust the allowlists in
+`apps/lab/src/components/LegalPages.tsx`,
+`apps/roll/src/pages/privacy.astro`), then adjust the allowlists in
 `security/storage-inventory.test.mjs`.

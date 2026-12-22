@@ -1,6 +1,6 @@
 # Browser and accessibility checks
 
-`pnpm browser:check` drives the four built apps in Chromium with Playwright and
+`pnpm browser:check` drives the five built apps in Chromium with Playwright and
 axe. It is separate from `pnpm validate` on purpose: it needs browser binaries
 and local sockets. It runs nothing against public hosts.
 
@@ -43,6 +43,11 @@ and local sockets. It runs nothing against public hosts.
 - **`e2e/harness.spec.ts`** injects a missing alt, an unnamed button, an
   overflowing element, a broken image, a console error and a page error into a
   real page and requires the audit to name each, so a green run means something.
+
+- **roll** has its own spec, `e2e/roll.spec.ts`, because it does not use the shared
+  shell: the same page audit at both viewports on every page type (one photo page
+  stands for all of them), its headers, internal links and files, and the home,
+  photo and table interactions.
 
 ## Why Giscus is outside it
 

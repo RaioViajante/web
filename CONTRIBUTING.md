@@ -12,9 +12,9 @@ Security vulnerabilities do not belong in issues: see [SECURITY.md](SECURITY.md)
   [`package.json`](package.json).
 - Install from the repository root: `pnpm install --frozen-lockfile`. Change the
   lockfile only through pnpm.
-- Run one site: `pnpm --filter @raioviajante/<root|dump|docs|lab> dev`.
+- Run one site: `pnpm --filter @raioviajante/<root|dump|docs|lab|roll> dev`.
 
-The layout is four apps in `apps/`, shared code in `packages/design`, and the
+The layout is five apps in `apps/`, shared code in `packages/design`, and the
 neutral `site/`, `seo/` and `security/` folders. What belongs where is in
 [docs/architecture.md](docs/architecture.md); day-to-day commands are in
 [docs/development.md](docs/development.md); the rules for working in the code

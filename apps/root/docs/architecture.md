@@ -4,7 +4,7 @@ Root is a Next.js application deployed independently at `raioviajante.com`.
 It owns `/`, `/about`, `/projects`, `/projects/all`, the cases
 `/projects/stucco`, `/projects/quadra` and `/projects/order-up`, `/contact`, `/gallery`,
 `/this-site`, `/setup`, `/search`, `/privacy`, and `/terms`, and serves the
-cases' static demos under `/work/`. Dump, docs, and lab are separate apps at
+cases' static demos under `/work/`. Dump, docs, lab and roll are separate apps at
 their respective subdomains; root links to them by URL and does not import
 their source code.
 

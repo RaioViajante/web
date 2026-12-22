@@ -1,13 +1,14 @@
 <img align="right" src="packages/design/assets/stickers/sitting.png" alt="RaioViajante" width="190">
 
 my corner of the internet.<br>
-four small sites, one design system.
+four small sites, one design system, and a photo roll with its own.
 
 <pre>
 00. <a href="https://raioviajante.com">index</a> ···················· who, what, where
 01. <a href="https://dump.raioviajante.com">dump</a> ····················· writing
 02. <a href="https://docs.raioviajante.com">docs</a> ····················· documentation
 03. <a href="https://lab.raioviajante.com">lab</a> ······················ experiments, things may break
+04. <a href="https://roll.raioviajante.com">roll</a> ····················· photos, learning as I go
 </pre>
 
 <br clear="right">

@@ -10,6 +10,7 @@ RaioViajante's internet presence is split across a few properties, each with a d
 - `dump.raioviajante.com` — writing
 - `docs.raioviajante.com` — public technical documentation (this app)
 - `lab.raioviajante.com` — experiments
+- `roll.raioviajante.com` — photos
 
 This site is the public technical documentation layer. It is not a portfolio, not a blog, not a marketing site, and not a mirror of every repository's internal `docs/` directory.
 

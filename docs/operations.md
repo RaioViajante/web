@@ -1,8 +1,8 @@
 # Operations
 
-The runbook for shipping and maintaining the four sites. It lists procedures and
+The runbook for shipping and maintaining the five sites. It lists procedures and
 the order to follow them in, and links to the document that explains each check.
-The repository, GitHub checks and the four Vercel projects have been run and
+The repository, GitHub checks and the five Vercel projects have been run and
 verified in production. "First push" and "First deploy" below record what was
 inspected then and remain the checklist for repeating that on a new setup.
 
@@ -88,7 +88,8 @@ A push to `main` starts a deployment for each project.
 
 ## First deploy: live checks
 
-On each host (`raioviajante.com`, `dump.`, `docs.`, `lab.`):
+On each host (`raioviajante.com`, `dump.`, `docs.`, `lab.`, `roll.`). Roll has no
+search, sound, Portuguese or `llms.txt`, so those items do not apply to it:
 
 - **Headers:** CSP, `Strict-Transport-Security`, `X-Content-Type-Options`,
   `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy` as in

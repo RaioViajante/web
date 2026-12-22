@@ -2,7 +2,8 @@
 
 Checked against local production builds of all four apps (every sitemap
 document, plus the four search pages that are deliberately not in them). Nothing was submitted to a search engine, and hosting redirects
-were not touched.
+were not touched. Roll is not part of these checks: `e2e/roll.spec.ts`
+checks its canonical URLs and social image.
 
 ## What every page has
 
