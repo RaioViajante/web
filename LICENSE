@@ -25,5 +25,7 @@ listed below, which are excluded and carry their own licenses:
 
 - `apps/docs/src/content/docs/`
 - `apps/dump/content/posts/`
+- `apps/roll/src/photos/`, with `apps/roll/public/og-image.jpg` and the photo
+  texts in `apps/roll/src/data/photos.json`
 - `apps/root/public/work/`
 - `packages/design/assets/`

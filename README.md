@@ -52,8 +52,9 @@ code ························· <a href="LICENSE">MIT</a
 docs ························· <a href="apps/docs/src/content/docs/LICENSE">CC BY 4.0</a>
 posts ························ <a href="apps/dump/content/posts/LICENSE">all rights reserved</a>
 artwork + character ·········· <a href="packages/design/assets/LICENSE">all rights reserved</a>
-photos (roll) ················ <a href="apps/roll/src/photos/LICENSE">all rights reserved</a>
+photos + notes (roll) ········ <a href="apps/roll/src/photos/LICENSE">all rights reserved</a>
 client demos ················· <a href="apps/root/public/work/LICENSE">all rights reserved</a>
+fonts ························ <a href="packages/design/fonts/OFL-NotoSansMono.txt">SIL OFL 1.1</a>
 </pre>
 
 <p align="center"><sub>best viewed with the sound on · <a href="mailto:mail@raioviajante.com">mail@raioviajante.com</a></sub></p>
