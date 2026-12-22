@@ -4,7 +4,10 @@ import { photos } from "../src/lib/photos.ts";
 import {
   MAX_SCALE,
   MIN_SCALE,
+  CENTER,
+  REACH,
   eyeFor,
+  keepNear,
   layTable,
   parallax,
   zoomAt,
@@ -44,6 +47,19 @@ test("zoom keeps the point under the cursor and stays in range", () => {
   assert.ok(Math.abs(world(next) - world(view)) < 1e-9);
   assert.equal(zoomAt(view, 0, 0, 100).scale, MAX_SCALE);
   assert.equal(zoomAt(view, 0, 0, 0.001).scale, MIN_SCALE);
+});
+
+test("the pile cannot be lost, and every photo can be centered", () => {
+  const middle = { x: 720, y: 441 };
+  const view = { x: 1e5, y: -1e5, scale: 1 };
+  const kept = keepNear(view, middle);
+  assert.equal(middle.x - kept.x - CENTER.x, -REACH.x);
+  assert.equal(middle.y - kept.y - CENTER.y, REACH.y);
+  assert.deepEqual(keepNear(kept, middle), kept);
+  for (const { x, y, width, height, depth } of pile) {
+    assert.ok(Math.abs(eyeFor(x + width / 2, CENTER.x, depth)) <= REACH.x);
+    assert.ok(Math.abs(eyeFor(y + height / 2, CENTER.y, depth)) <= REACH.y);
+  }
 });
 
 test("eyeFor brings a photo to the middle, its own drift included", () => {

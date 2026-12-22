@@ -3,6 +3,7 @@ import {
   CENTER,
   MIN_SCALE,
   eyeFor,
+  keepNear,
   parallax,
   zoomAt,
   type View,
@@ -54,6 +55,7 @@ function frame() {
     velocity.x *= 0.93;
     velocity.y *= 0.93;
   } else if (!pointers.size) velocity = { x: 0, y: 0 };
+  target = keepNear(target, middle());
   const ease = prefersReducedMotion() ? 1 : 0.18;
   let moving = velocity.x !== 0 || velocity.y !== 0;
   for (const key of ["x", "y", "scale"] as const) {
@@ -115,7 +117,8 @@ function grip() {
 }
 
 surface.addEventListener("pointerdown", (event) => {
-  if (event.button || pointers.size === 2) return;
+  // ctrl+click is the context menu on a Mac.
+  if (event.button || event.ctrlKey || pointers.size === 2) return;
   if (!pointers.size) travelled = 0;
   pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   velocity = { x: 0, y: 0 };
@@ -127,6 +130,8 @@ surface.addEventListener("pointerdown", (event) => {
 // On the window, so a drag goes on when the pointer leaves the table.
 addEventListener("pointermove", (event) => {
   if (!pointers.has(event.pointerId)) return;
+  // The button came up somewhere that did not tell us.
+  if (event.pointerType === "mouse" && !event.buttons) return release(event);
   const before = grip();
   pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
   const after = grip();
@@ -135,7 +140,14 @@ addEventListener("pointermove", (event) => {
   travelled +=
     Math.abs(dx) + Math.abs(dy) + Math.abs(after.spread - before.spread);
   target.x += dx;
-  target.y += dy;
+  // Zoomed all the way out, a finger scrolls the page, as the wheel does.
+  if (
+    event.pointerType === "touch" &&
+    pointers.size === 1 &&
+    target.scale <= MIN_SCALE + 0.001
+  )
+    scrollBy(0, -dy);
+  else target.y += dy;
   if (before.spread && after.spread) {
     const box = surface.getBoundingClientRect();
     target = zoomAt(
@@ -145,6 +157,7 @@ addEventListener("pointermove", (event) => {
       after.spread / before.spread,
     );
   }
+  target = keepNear(target, middle());
   drawn = { ...target };
   const now = performance.now();
   const elapsed = Math.max(1, now - movedAt);
@@ -198,7 +211,8 @@ surface.addEventListener(
       target,
       event.clientX - box.left,
       event.clientY - box.top,
-      Math.exp(-pixels * 0.0015),
+      // A trackpad pinch arrives as ctrl+wheel with much smaller steps.
+      Math.exp(-pixels * (event.ctrlKey ? 0.01 : 0.0015)),
     );
     wake();
   },
@@ -243,6 +257,8 @@ for (const { link, depth, x, y, width, height } of items) {
     name();
     // Bring a photo reached with the keyboard to the middle.
     if (!link.matches(":focus-visible")) return;
+    // The browser scrolls to where the photo was; the table comes to it instead.
+    requestAnimationFrame(() => scrollTo(0, 0));
     const eye = {
       x: eyeFor(x + width / 2, CENTER.x, depth),
       y: eyeFor(y + height / 2, CENTER.y, depth),

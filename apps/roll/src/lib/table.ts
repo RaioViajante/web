@@ -7,6 +7,8 @@ import type { Photo } from "./photos.ts";
 export const CENTER = { x: 1511, y: 1032 };
 export const MIN_SCALE = 0.35;
 export const MAX_SCALE = 2.6;
+/** How far from CENTER the middle of the screen may go. */
+export const REACH = { x: 1300, y: 900 };
 
 export interface Placement {
   x: number;
@@ -68,6 +70,23 @@ export function zoomAt(
     x: px - ((px - view.x) / view.scale) * scale,
     y: py - ((py - view.y) / view.scale) * scale,
     scale,
+  };
+}
+
+/**
+ * Keeps the middle of the screen near the pile, so it cannot be lost. The
+ * limits leave room for every photo to be centered, drift included.
+ */
+export function keepNear(view: View, middle: { x: number; y: number }): View {
+  const axis = (at: number, half: number, center: number, reach: number) => {
+    const eye = (half - at) / view.scale - center;
+    const kept = Math.max(-reach, Math.min(reach, eye));
+    return kept === eye ? at : half - (kept + center) * view.scale;
+  };
+  return {
+    x: axis(view.x, middle.x, CENTER.x, REACH.x),
+    y: axis(view.y, middle.y, CENTER.y, REACH.y),
+    scale: view.scale,
   };
 }
 

@@ -10,8 +10,12 @@ interface Next {
 const cache = new Map<string, Promise<Next>>();
 const announcer = document.querySelector<HTMLElement>("[data-status]")!;
 const view = () => document.querySelector<HTMLElement>("[data-view]")!;
-const arrow = (rel: string) =>
-  view().querySelector<HTMLAnchorElement>(`a[rel="${rel}"]`)!;
+const order = document
+  .querySelector<HTMLElement>("[data-order]")!
+  .dataset.order!.split(" ");
+/** The photo some steps away from another, around the ends. */
+const beside = (path: string, by: number) =>
+  order[(order.indexOf(path) + by + order.length) % order.length]!;
 
 function load(path: string) {
   let next = cache.get(path);
@@ -41,13 +45,16 @@ function load(path: string) {
   return next;
 }
 
-let wanted = location.pathname;
+/** The photo on the page, and the one asked for last. */
+let shown = location.pathname;
+let wanted = shown;
 function preload() {
-  for (const rel of ["prev", "next"]) load(arrow(rel).pathname).catch(() => {});
+  for (const by of [-1, 1]) load(beside(shown, by)).catch(() => {});
 }
 
 async function show(path: string, push: boolean) {
   wanted = path;
+  if (path === shown) return;
   let next: Next;
   try {
     next = await load(path);
@@ -57,10 +64,12 @@ async function show(path: string, push: boolean) {
     return;
   }
   if (wanted !== path) return;
+  shown = path;
   const old = view();
-  const focused = old.contains(document.activeElement)
-    ? document.activeElement!.getAttribute("rel")
-    : null;
+  const links = 'a[rel="prev"], a[rel="next"], a.way';
+  const focused = [...old.querySelectorAll(links)].indexOf(
+    document.activeElement!,
+  );
   // A copy, so the cached view can be shown again later.
   const fresh = next.view.cloneNode(true) as HTMLElement;
   // The decoded picture itself moves over: a clone would have to load again.
@@ -68,30 +77,18 @@ async function show(path: string, push: boolean) {
   fresh.querySelector("img")!.replaceWith(picture);
   next.view.querySelector("figure")!.prepend(picture.cloneNode());
   old.replaceWith(fresh);
-  if (push) history.pushState(null, "", path);
+  if (push && path !== location.pathname) history.pushState(null, "", path);
   document.title = next.title;
   document.querySelector<HTMLLinkElement>("link[rel=canonical]")!.href =
     next.canonical;
-  if (focused) arrow(focused).focus();
+  if (focused >= 0)
+    fresh.querySelectorAll<HTMLElement>(links)[focused]!.focus();
   announcer.textContent = fresh.querySelector("h1")!.textContent;
   preload();
 }
 
 /** Steps from the photo asked for last, so quick presses add up. */
-async function step(rel: "prev" | "next") {
-  const from = wanted;
-  if (from === location.pathname) return show(arrow(rel).pathname, true);
-  try {
-    const { view } = await load(from);
-    if (wanted === from)
-      await show(
-        view.querySelector<HTMLAnchorElement>(`a[rel="${rel}"]`)!.pathname,
-        true,
-      );
-  } catch {
-    // The pending photo failed; show() already falls back to a page load.
-  }
-}
+const step = (by: number) => void show(beside(wanted, by), true);
 
 document.addEventListener("click", (event) => {
   if (event.button || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -99,12 +96,12 @@ document.addEventListener("click", (event) => {
   const link = event.target.closest('a[rel="prev"], a[rel="next"]');
   if (!link) return;
   event.preventDefault();
-  void step(link.getAttribute("rel") as "prev" | "next");
+  step(link.getAttribute("rel") === "prev" ? -1 : 1);
 });
 addEventListener("keydown", (event) => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if (event.key === "ArrowLeft") void step("prev");
-  else if (event.key === "ArrowRight") void step("next");
+  if (event.key === "ArrowLeft") step(-1);
+  else if (event.key === "ArrowRight") step(1);
   else return;
   event.preventDefault();
 });

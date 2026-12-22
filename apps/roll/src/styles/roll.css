@@ -233,7 +233,7 @@ img {
   min-height: 300px;
 }
 .frame {
-  --fit: calc((100svh - 220px) * var(--ratio));
+  --fit: calc(max(100svh - 220px, 260px) * var(--ratio));
   grid-area: 1 / 1;
   z-index: 1;
   width: min(var(--home), var(--fit), 100%);
@@ -253,7 +253,11 @@ img {
 
 /* ---------- one photo ---------- */
 .photo figure {
-  --width: min(var(--page), calc((100svh - 260px) * var(--ratio)), 100%);
+  --width: min(
+    var(--page),
+    calc(max(100svh - 260px, 280px) * var(--ratio)),
+    100%
+  );
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -262,7 +266,11 @@ img {
   padding: 32px 0;
 }
 .photo figure img {
-  width: min(var(--page), calc((100svh - 260px) * var(--ratio)), 100%);
+  width: min(
+    var(--page),
+    calc(max(100svh - 260px, 280px) * var(--ratio)),
+    100%
+  );
   height: auto;
   aspect-ratio: var(--ratio);
   object-fit: cover;
@@ -290,7 +298,7 @@ img {
   position: relative;
   height: 100vh;
   height: 100svh;
-  min-height: 480px;
+  min-height: 320px;
 }
 .surface {
   position: absolute;
@@ -353,6 +361,21 @@ img {
 .over a,
 .over button {
   pointer-events: auto;
+}
+/* Fingers that start on this strip scroll the page, to reach the footer. */
+.table .bar {
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+/* Little height puts the words over the photos, so paper goes behind them. */
+@media (max-height: 500px) {
+  .over .header > *,
+  .table .bar > * {
+    width: fit-content;
+    padding-inline: 8px;
+    margin-inline: -8px;
+    background: var(--paper);
+  }
 }
 .filters {
   display: flex;
@@ -493,6 +516,17 @@ img {
   .text,
   .text.wide {
     padding-top: 80px;
+  }
+}
+/* A phone on its side: one row, so the table keeps some height. */
+@media (min-width: 600px) and (max-width: 900px) and (max-height: 500px) {
+  .table .bar {
+    display: grid;
+    gap: 24px;
+  }
+  .table .bar > :nth-child(3) {
+    display: block;
+    justify-self: end;
   }
 }
 @media (max-width: 480px) {

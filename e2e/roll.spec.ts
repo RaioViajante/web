@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { staticHeaders } from "../security/headers";
+import { ROLL } from "../site/sites";
 import { audit } from "./audit";
 import { base, missingPath, viewports, watchHealth } from "./support";
 
@@ -39,6 +40,10 @@ test("roll: headers, and every internal link and file resolves", async () => {
     for (const { key, value } of staticHeaders("roll"))
       expect(response.headers.get(key), `${path} ${key}`).toBe(value);
     const html = await response.text();
+    expect(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1]).toBe(
+      ROLL.href + path,
+    );
+    expect(html).toContain(`content="${ROLL.href}/og-image.jpg"`);
     for (const [, url] of html.matchAll(/\s(?:href|src)="(\/[^"#]*)"/g))
       seen.add(url!);
     for (const [, set] of html.matchAll(/\ssrcset="([^"]+)"/g))
@@ -55,7 +60,9 @@ test("roll home: the favorites change alone, and by hand they stop", async ({
   await page.goto(origin);
   const caption = page.locator("[data-caption]");
   const link = page.locator("[data-open]");
-  await expect(caption).toHaveText(/^\s*before the storm · favorite 1 of 9\s*$/);
+  await expect(caption).toHaveText(
+    /^\s*before the storm · favorite 1 of 9\s*$/,
+  );
   await expect(caption).toHaveText(/favorite 2 of 9\s*$/);
   await expect(link).toHaveAttribute("href", "/photo/after-the-rain/");
   await page.keyboard.press("ArrowLeft");
@@ -76,7 +83,9 @@ test("roll home: reduced motion never starts the slideshow", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(origin);
   await page.waitForTimeout(3200);
-  await expect(page.locator("[data-caption]")).toHaveText(/favorite 1 of 9\s*$/);
+  await expect(page.locator("[data-caption]")).toHaveText(
+    /favorite 1 of 9\s*$/,
+  );
 });
 
 test("roll photo: arrows swap in place, wrap, and keep history and focus", async ({
@@ -93,12 +102,12 @@ test("roll photo: arrows swap in place, wrap, and keep history and focus", async
   await expect(page.locator("h1")).toHaveText("at the edge of land");
   await expect(page).toHaveTitle("at the edge of land — roll");
   await expect(next).toBeFocused();
+  expect(await same()).toBe(true);
   // Two quick presses move two photos.
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   await expect(page).toHaveURL(`${origin}/photo/coastline-in-silence/`);
-  await page.goBack();
-  await expect(page.locator("h1")).toHaveText(/^\s*(before|at the edge)/);
+  await page.waitForTimeout(300);
   await page.goto(`${origin}/photo/old-water/`);
   await page.evaluate(() => Object.assign(window, { same: true }));
   await page.keyboard.press("ArrowLeft");
@@ -110,6 +119,52 @@ test("roll photo: arrows swap in place, wrap, and keep history and focus", async
       .evaluate((img: HTMLImageElement) => img.naturalWidth),
   ).toBeGreaterThan(0);
   expect(health).toEqual([]);
+});
+
+test("roll photo: quick presses, Back and focus on a slow connection", async ({
+  page,
+}) => {
+  await page.route("**/photo/*/", async (route) => {
+    if (route.request().resourceType() === "fetch")
+      await new Promise((done) => setTimeout(done, 700));
+    await route.continue();
+  });
+  await page.goto(`${origin}/photo/at-the-edge-of-land/`);
+  await page.locator("main .way").focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(`${origin}/photo/the-last-light/`);
+  await expect(page.locator("main .way")).toBeFocused();
+  // There and back before anything loads: no new history entry.
+  const entries = await page.evaluate(() => history.length);
+  await page.reload();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForTimeout(1200);
+  await expect(page).toHaveURL(`${origin}/photo/the-last-light/`);
+  expect(await page.evaluate(() => history.length)).toBe(entries);
+  // An arrow right after Back counts from the photo Back asked for.
+  await page.goBack({ waitUntil: "commit" });
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("h1")).toHaveText(/^\s*before the storm/);
+  await expect(page).toHaveURL(`${origin}/photo/before-the-storm/`);
+});
+
+test("roll: photos keep a useful size on short screens", async ({ page }) => {
+  for (const [width, height] of [
+    [844, 390],
+    [568, 232],
+    [320, 256],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const path of ["/", "/photo/before-the-storm/", "/photo/old-water/"]) {
+      await page.goto(origin + path);
+      const box = (await page.locator("main img").first().boundingBox())!;
+      expect(box.width, `${path} at ${width}x${height}`).toBeGreaterThan(180);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+  }
 });
 
 const scale = (page: Page) =>
@@ -139,8 +194,11 @@ test("roll table: drag, zoom, keys, filter and footer", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(x + 150, y + 40, { steps: 6 });
   await page.mouse.up();
+  const released = await left(page);
   await page.waitForTimeout(900);
-  expect(await left(page)).toBeGreaterThanOrEqual(start + 149);
+  expect(released).toBeGreaterThanOrEqual(start + 149);
+  // Inertia carries it on.
+  expect(await left(page)).toBeGreaterThan(start + 151);
   expect(page.url()).toBe(`${origin}/table/`);
 
   await page.keyboard.press("Escape");
@@ -167,6 +225,11 @@ test("roll table: drag, zoom, keys, filter and footer", async ({ page }) => {
       return Math.round(box!.x + box!.width / 2);
     })
     .toBe(720);
+  for (let i = 0; i < 21; i++) {
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(60);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  }
 
   await page.getByRole("button", { name: "favorites" }).click();
   expect(await page.locator("[data-pile] a[inert]").count()).toBe(13);
@@ -197,6 +260,27 @@ test("roll table: two fingers pinch, one tap opens", async ({ browser }) => {
   await touch("touchEnd");
   await expect.poll(() => scale(page)).toBeGreaterThan(1);
   expect(page.url()).toBe(`${origin}/table/`);
+  // All the way out, one finger scrolls to the footer.
+  await touch("touchStart", [40, 420], [350, 420]);
+  for (let d = 15; d <= 150; d += 15)
+    await touch("touchMove", [40 + d, 420], [350 - d, 420]);
+  await touch("touchEnd");
+  await expect.poll(() => scale(page)).toBeCloseTo(0.35, 2);
+  await touch("touchStart", [200, 500]);
+  for (let d = 30; d <= 240; d += 30) await touch("touchMove", [200, 500 - d]);
+  await touch("touchEnd");
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(150);
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.reload();
+  const filters = (await page.locator(".filters").boundingBox())!;
+  expect(filters.y + filters.height).toBeLessThanOrEqual(390);
+  const total = (await page
+    .locator("[data-table] .bar > *")
+    .last()
+    .boundingBox())!;
+  expect(total.x).toBeGreaterThanOrEqual(filters.x + filters.width);
+  await page.setViewportSize(viewports.mobile);
   await page.reload();
   await page.locator('[data-photo="emerald"]').tap();
   await expect(page).toHaveURL(`${origin}/photo/emerald/`);

@@ -11,7 +11,7 @@ import {
 
 const sites = ["root", "dump", "docs", "lab", "roll"];
 
-test("every host are covered", () => {
+test("every host is covered", () => {
   assert.deepEqual(Object.keys(hostOrigins).sort(), [...sites].sort());
 });
 

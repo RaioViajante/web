@@ -4,6 +4,7 @@ const EVERY = 2600;
 const home = document.querySelector<HTMLElement>("[data-home]")!;
 const link = home.querySelector<HTMLAnchorElement>("[data-open]")!;
 const caption = home.querySelector<HTMLElement>("[data-caption]")!;
+const announcer = home.querySelector<HTMLElement>("[data-status]")!;
 const slots = [...link.children];
 const count = slots.length;
 const wrap = (i: number) => (i + count) % count;
@@ -61,7 +62,10 @@ function schedule() {
 function step(by: number) {
   playing = false;
   clearTimeout(timer);
-  void show(wrap(wanted + by));
+  // Said aloud only when changed by hand, never by the slideshow.
+  void show(wrap(wanted + by)).then(() => {
+    announcer.textContent = caption.textContent;
+  });
 }
 
 for (const button of home.querySelectorAll<HTMLElement>("[data-step]"))
