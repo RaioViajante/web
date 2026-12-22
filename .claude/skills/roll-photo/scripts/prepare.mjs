@@ -9,8 +9,9 @@ import {
   existsSync,
   mkdtempSync,
   realpathSync,
+  renameSync,
   rmSync,
-  statSync,
+  writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -23,8 +24,9 @@ const fail = (message) => {
 };
 const args = process.argv.slice(2);
 const replace = args.includes("--replace");
-const [input, slug] = args.filter((arg) => arg !== "--replace");
-if (!input || !slug) fail("usage: prepare.mjs <original> <slug> [--replace]");
+const [input, slug, ...rest] = args.filter((arg) => arg !== "--replace");
+if (!input || !slug || rest.length)
+  fail("usage: prepare.mjs <original> <slug> [--replace]");
 if (!existsSync(input)) fail(`no such file: ${input}`);
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) fail(`not a slug: ${slug}`);
 
@@ -33,11 +35,14 @@ const output = join(app, "src/photos", `${slug}.webp`);
 if (existsSync(output) && !replace)
   fail(`${output} exists; pass --replace only to swap that photo`);
 
+if (!existsSync(output) && replace) fail(`no photo to replace: ${output}`);
+
 const astro = join(app, "node_modules/astro/package.json");
 if (!existsSync(astro)) fail("run pnpm install first");
 const sharp = createRequire(realpathSync(astro))("sharp");
 
 const temporary = mkdtempSync(join(tmpdir(), "roll-photo-"));
+let photo;
 try {
   let source = input;
   if (/\.hei[cf]$/i.test(input)) {
@@ -47,22 +52,25 @@ try {
     });
   }
   // sharp writes sRGB and drops EXIF, XMP and the color profile by default.
-  await sharp(source)
+  photo = await sharp(source)
     .rotate()
     .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
     .webp({ quality: 90 })
-    .toFile(output);
+    .toBuffer();
 } finally {
   rmSync(temporary, { recursive: true, force: true });
 }
 
-const { width, height, exif, xmp, icc, iptc } = await sharp(output).metadata();
-if (exif || xmp || icc || iptc) {
-  rmSync(output);
-  fail("metadata survived; the file was removed");
-}
-const kilobytes = Math.round(statSync(output).size / 1024);
+// Checked before anything is written, so a failure never costs the old file.
+const { width, height, exif, xmp, icc, iptc } = await sharp(photo).metadata();
+if (exif || xmp || icc || iptc) fail("metadata survived; nothing was written");
+const partial = `${output}.partial`;
+writeFileSync(partial, photo);
+renameSync(partial, output);
+
 console.log(output);
-console.log(`"width": ${width}, "height": ${height}  (${kilobytes} KB)`);
+console.log(
+  `"width": ${width}, "height": ${height}  (${Math.round(photo.length / 1024)} KB)`,
+);
 if (Math.max(width, height) < 1600)
   console.log("smaller than 1600px: ask whether a larger original exists");

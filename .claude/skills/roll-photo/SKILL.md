@@ -17,7 +17,8 @@ does not touch what is visible in the picture:
 
 - **People.** If anyone is recognizable, ask the owner whether that person is
   fine with being published. Do not identify a stranger, and do not write that
-  permission exists unless the owner said so. For a child, ask explicitly.
+  permission exists unless the owner said so. Without an explicit yes, do not
+  publish the photo. For a child, ask about the parents' or guardians' permission.
 - **Places and data.** House numbers, license plates, documents, screens, school
   or work badges, a view that gives away where someone lives. Point it out and
   let the owner decide: crop, another photo, or publish as it is.
@@ -67,13 +68,17 @@ it wrote: orientation, color, and a small source that will look soft.
   that follow it. The order is also the order of the arrows and the notes.
 - The photo page, notes, table, counts and sitemap follow by themselves.
 - Update what counts photos by hand, only as far as the new photo explains:
-  - `e2e/roll.spec.ts`: the number of sitemap pages; "favorite 1 of N", when it is
-    a favorite; and the arrow test, which wraps from the last photo to the first,
-    so it must start on the new last photo.
+  - `e2e/roll.spec.ts`, for every photo: the number of sitemap pages; the arrow
+    test, which wraps from the last photo to the first, so it must start on the
+    new last one; and the number of Tab presses on the table (photos minus one),
+    which does not fail but stops reaching every photo.
+  - The same file, for a favorite: "favorite 1 of N", and the last favorite's URL
+    in the home test. For any other photo: the number of `inert` links when the
+    table shows only favorites.
   - the number of photos in `docs/architecture.md`, and in comments (search the
     repository for the old number).
-- The table holds about 43 photos before one leaves it or cannot be centered, and
-  `tests/table.test.mjs` fails then. That is a layout decision for the owner, not
+- The table holds about 38 to 43 photos, depending on which are favorites, before
+  one leaves it or cannot be centered; `tests/table.test.mjs` fails then. That is a layout decision for the owner, not
   a limit to raise quietly.
 
 ## 5. Replace, edit or remove
@@ -81,7 +86,8 @@ it wrote: orientation, color, and a small source that will look soft.
 - **Replace:** `prepare.mjs <original> <slug> --replace`, then update `width`,
   `height` and `edit`.
 - **Text or favorite only:** change the entry. `favorite` also changes the
-  photo's size and height in the pile, so look at the table again.
+  photo's size and height in the pile, so look at the table again, and it changes the favorite
+  and `inert` counts above.
 - **Remove:** delete the file and the entry, then fix the counts as above. The
   photos after it move, and the old URL answers 404. Several e2e tests open photos
   by slug; point them to another one.
