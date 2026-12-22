@@ -37,7 +37,7 @@
     "hast-util-to-jsx-runtime": "^2.3.6",
     "hast-util-to-string": "^3.0.1",
     "hastscript": "^9.0.1",
-    "shiki": "^4.4.3",
+    "shiki": "4.4.3",
     "unist-util-visit": "^5.1.0"
   },
   "devDependencies": {

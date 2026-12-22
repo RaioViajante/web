@@ -255,6 +255,28 @@ ES module and CommonJS entry points, and the docs and lab builds were identical
 file by file. As above, the `packages/design` importer kept its locked shiki,
 unist-util-visit and vite. Remove the override when svgo asks for css-what 8.
 
+### vite, parse5 and semver (December 2026)
+
+On 2026-12-22 `dependency-audit` failed on every branch with three advisories.
+No exception was added.
+
+- GHSA-p4f5-76q4-ffq7, vite, critical, affected `>= 8.3.0, < 8.3.7`: a dev
+  server exposed to the network permits remote code execution. Astro already
+  used 8.3.8; `packages/design` and `@astrojs/react` were locked to 8.3.4 and now
+  use 8.3.8 too. The deployed sites run no Vite server.
+- GHSA-wp8c-jm64-5g84, parse5, high, affected `>= 7.0.0, < 8.1.1`: denial of
+  service. Its consumers (jsdom 26, `@types/jsdom`, hast-util-raw and
+  hast-util-from-html) ask for `^7.0.0`, which has no patched release, so an
+  override moves it to 8.1.1. parse5 8 is ESM only, which Node 24's `require` of
+  ES modules covers. Remove the override when those packages ask for parse5 8.
+- GHSA-rfgr-cjwv-66j6, semver, moderate: 7.8.5 and 6.3.1 moved to the patched
+  7.8.6 and 6.3.2 inside the ranges their consumers already ask for.
+
+Re-resolving moves the direct dependencies of `packages/design` too. shiki is
+now pinned there to 4.4.3, because 4.6.0 fails to load its inlined Oniguruma
+WebAssembly under the design tests' jsdom; lift the pin when that works.
+unist-util-visit moved to 5.2.0, which other packages here already used.
+
 ### Next.js (November 2026)
 
 Between 2026-11-16 and 2026-11-19 GitHub published seven moderate Next.js
