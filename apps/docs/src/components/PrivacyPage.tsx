@@ -26,7 +26,7 @@ const text = {
 				body: (
 					<>
 						<p>
-							Your sound preference is saved in a small cookie on .raioviajante.com, so every raioviajante site remembers it. The cookie is created only when you switch sound on or off, holds just that choice, and lasts one year. It is
+							Your sound preference is saved in a small cookie on .raioviajante.com, so the raioviajante sites with sound share it. The cookie is created only when you switch sound on or off, holds just that choice, and lasts one year. It is
 							not used for tracking.
 						</p>
 						<p>
@@ -69,7 +69,7 @@ const text = {
 				body: (
 					<>
 						<p>
-							Sua preferência de som é salva em um pequeno cookie em .raioviajante.com, para que todos os sites raioviajante a lembrem. O cookie só é criado quando você liga ou desliga o som, guarda apenas essa escolha e dura um ano. Ele não é
+							Sua preferência de som é salva em um pequeno cookie em .raioviajante.com, para que os sites raioviajante com som a compartilhem. O cookie só é criado quando você liga ou desliga o som, guarda apenas essa escolha e dura um ano. Ele não é
 							usado para rastreamento.
 						</p>
 						<p>

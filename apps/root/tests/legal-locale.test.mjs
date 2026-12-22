@@ -79,7 +79,7 @@ for (const key of ["terms", "privacy"]) {
   });
 }
 
-test("legal contact facts match site/ and the last-updated dates are unchanged", () => {
+test("legal contact facts match site/ and the last-updated dates agree", () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
   const terms = read("../app/pt/terms/page.tsx");
   const privacy = read("../app/pt/privacy/page.tsx");
@@ -88,8 +88,8 @@ test("legal contact facts match site/ and the last-updated dates are unchanged",
   assert.ok(privacy.includes(`CNPJ ${CONTACT.cnpj}`));
   assert.match(read("../app/terms/page.tsx"), /October 24, 2026/);
   assert.match(terms, /"24 de outubro de 2026"/);
-  assert.match(read("../app/privacy/page.tsx"), /October 24, 2026/);
-  assert.match(privacy, /"24 de outubro de 2026"/);
+  assert.match(read("../app/privacy/page.tsx"), /December 22, 2026/);
+  assert.match(privacy, /"22 de dezembro de 2026"/);
 });
 
 test("both languages disclose affiliate links, the legacy sound value and cross-host search", () => {

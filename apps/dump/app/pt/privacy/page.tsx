@@ -32,10 +32,10 @@ export default function PrivacyPt() {
               <>
                 <p>
                   Sua preferência de som é salva em um pequeno cookie em
-                  .raioviajante.com, para que todos os sites raioviajante a
-                  lembrem. O cookie só é criado quando você liga ou desliga o
-                  som, guarda apenas essa escolha e dura um ano. Ele não é usado
-                  para rastreamento.
+                  .raioviajante.com, para que os sites raioviajante com som a
+                  compartilhem. O cookie só é criado quando você liga ou desliga
+                  o som, guarda apenas essa escolha e dura um ano. Ele não é
+                  usado para rastreamento.
                 </p>
                 <p>
                   Versões anteriores do site guardavam essa mesma escolha de som

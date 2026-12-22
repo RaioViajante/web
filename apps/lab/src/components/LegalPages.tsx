@@ -132,11 +132,11 @@ const privacy = {
           <>
             <p>
               Your sound preference is saved in a small cookie on
-              .raioviajante.com so the sites share it. The cookie is created
-              only when you switch sound on or off, holds just that choice, and
-              lasts one year. Experiment inputs and results live in page memory
-              and disappear when you reload. No experiment sends your input to a
-              server.
+              .raioviajante.com so the sites with sound share it. The cookie is
+              created only when you switch sound on or off, holds just that
+              choice, and lasts one year. Experiment inputs and results live in
+              page memory and disappear when you reload. No experiment sends
+              your input to a server.
             </p>
             <p>
               Older versions of lab had a theme switcher that stored a choice in
@@ -185,9 +185,9 @@ const privacy = {
           <>
             <p>
               Sua preferência de som é salva em um pequeno cookie em
-              .raioviajante.com, para que os sites a compartilhem. O cookie só é
-              criado quando você liga ou desliga o som, guarda apenas essa
-              escolha e dura um ano. As entradas e os resultados dos
+              .raioviajante.com, para que os sites com som a compartilhem. O
+              cookie só é criado quando você liga ou desliga o som, guarda
+              apenas essa escolha e dura um ano. As entradas e os resultados dos
               experimentos ficam na memória da página e desaparecem quando você
               recarrega. Nenhum experimento envia a sua entrada para um
               servidor.

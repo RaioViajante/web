@@ -431,8 +431,8 @@ for (const [key, heading, summary, updated, englishUpdated, internal] of [
     "privacy",
     "Política de Privacidade",
     "salva em um cookie",
-    "24 de outubro de 2026",
-    "October 24, 2026",
+    "22 de dezembro de 2026",
+    "December 22, 2026",
     undefined,
   ],
 ] as const)
