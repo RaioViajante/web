@@ -82,7 +82,7 @@ A push to `main` starts a deployment for each project.
   shows "Canceled by Ignored Build Step"; that is the intended result, not a
   failure ([deployment.md](deployment.md#ignored-build-step)).
 - Confirm the rule on the first real pushes: a change under `packages/design`,
-  `security/`, `seo/` or `site/` rebuilds all four; a change under one `apps/`
+  `security/`, `seo/` or `site/` rebuilds all five; a change under one `apps/`
   directory rebuilds only that app; docs-only changes rebuild none. Shallow clones
   that lack the previous commit always build, which is intended.
 

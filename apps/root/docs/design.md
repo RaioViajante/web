@@ -28,7 +28,7 @@ search, privacy, and terms of use, and a 404 page (`app/not-found.tsx`) built on
 the shared template. The primary navigation contains the local content
 routes except Setup,
 which is linked from the home page. The footer links to the four independently
-deployed sites. The home page shows recent dump posts from its public RSS feed;
+deployed sites and to roll. The home page shows recent dump posts from its public RSS feed;
 the feed is eligible for revalidation after 60 seconds. A known-post fallback
 keeps the section populated if the feed is unavailable. The footer contains the
 supplied public email. Its CNPJ

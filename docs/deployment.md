@@ -34,10 +34,10 @@ the whole workspace; the build then runs in the project's Root Directory.
 Each app has an `apps/<app>/vercel.json`. Vercel reads it from the project's
 Root Directory, and it takes precedence over the same setting in the dashboard.
 
-| Key             | Value                                      | Why                                                             |
-| --------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| Key             | Value                                            | Why                                                             |
+| --------------- | ------------------------------------------------ | --------------------------------------------------------------- |
 | `framework`     | `nextjs` (root, dump), `astro` (docs, lab, roll) | Pins the framework preset the table above lists                 |
-| `ignoreCommand` | `node ../../security/vercel-ignore.mjs`    | Skips builds that cannot change the app (identical in all five) |
+| `ignoreCommand` | `node ../../security/vercel-ignore.mjs`          | Skips builds that cannot change the app (identical in all five) |
 
 Everything else the apps need is already in the repository: the Node version
 (`engines.node` in `package.json`, `.nvmrc` locally), pnpm (`packageManager`),
@@ -71,7 +71,7 @@ in:
 - `apps/<app>`: the app itself, and no other app;
 - `package.json`: workspace scripts and package-manager metadata;
 - `pnpm-*`: the lockfile (dependencies) and the workspace file (membership and install-script policy);
-- `packages/design`: the shared package all four apps consume;
+- `packages/design`: the shared package all five apps consume;
 - `security`: header builders, security.txt, and the ignore script itself, so changing the rule rebuilds everything;
 - `seo`: shared metadata, sitemap, robots and manifest helpers, `SeoHead`, and JSON-LD builders;
 - `site`: the canonical origins and contact constants.
@@ -163,15 +163,15 @@ After changing any of these settings, or setting up a new project:
 
 8. **Verify.** Check each site's sitemap, robots, social images, host 404,
    cross-origin search index, the icons and manifest, and that a commit
-   touching only `packages/design` rebuilds all four projects while a commit
+   touching only `packages/design` rebuilds all five projects while a commit
    touching only `apps/docs` rebuilds only docs (Project → Deployments shows
    "Canceled by Ignored Build Step" for the others).
 
 ## Shared packages
 
-`packages/design` (`@raioviajante/design`) is consumed by all four apps.
-A commit that changes only `packages/design` rebuilds all four apps, because
-the Ignored Build Step watches it.
+`packages/design` (`@raioviajante/design`) is consumed by all five apps
+(roll takes only its reduced-motion helper). A commit that changes only
+`packages/design` rebuilds all five apps, because the Ignored Build Step watches it.
 
 ## Metadata build assets
 
