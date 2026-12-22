@@ -300,8 +300,9 @@ was added.
 | es-toolkit              | 1.52.0 | GHSA-mc5p-3gj7-h877 (high)                                                                                                                     | commitlint             | 1.54.0  |
 | postcss-selector-parser | 7.1.6  | GHSA-67xj-gfww-g738 (moderate)                                                                                                                 | eslint-plugin-astro    | 7.2.1   |
 
-- The pnpm advisory needs `enable-global-virtual-store=true`, which this
-  repository does not set. 12.30.1 is the latest 12 release.
+- The pnpm advisory needs `enable-global-virtual-store=true`. This repository does
+  not set it for its installs, but the advisory says pnpm turns it on itself for
+  its own package-manager installs. 12.30.1 was the latest 12 release.
 - es-toolkit and postcss-selector-parser moved inside the ranges their consumers
   ask for.
 - css-select 6 asks for domutils 3, which has no fix, so a `pnpm-workspace.yaml`
@@ -309,8 +310,9 @@ was added.
   `is`, `selectAll` and `selectOne`, all still there. Remove the override when svgo
   asks for css-select 7.
 - The newer pnpm also dropped `esbuild` from the lockfile (an optional peer of vite
-  that nothing provides any more) and gave every Astro app the
-  `@astrojs/markdown-remark` 7.3.9 that was already in it.
+  that nothing provides any more), so its `allowBuilds` entry was removed, and
+  moved lab from `@astrojs/markdown-remark` 7.3.1 to the 7.3.9 docs and roll
+  already had, with that release's own dependencies.
 - It now warns that two minimatch overrides match the same dependency. The result
   is unchanged: the same consumers get the shim and the same ones 11.0.10.
 
