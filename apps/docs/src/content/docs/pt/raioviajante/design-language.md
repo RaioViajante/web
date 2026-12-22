@@ -91,7 +91,7 @@ Toda página é montada com as mesmas peças.
 | Linha pontilhada | `nome ····· valor`: listas, metadados, status, links relacionados, tags. |
 | Bloco suave | Código, terminais, notas, tabelas, bancadas: uma só superfície, cantos de 10px, sem borda, rótulo acima. Avisos são o único bloco com contorno. Citações mantêm uma linha à esquerda. |
 | Palavra de status | ativo, explorando, concluído, estável, obsoleto: texto simples no fim de uma linha pontilhada. |
-| Rodapé | Idêntico em todo lugar: os quatro sites, e-mail, CNPJ e os Termos de Uso e a Política de Privacidade daquele site. Nenhum site é marcado como atual. |
+| Rodapé | Idêntico em todo lugar: os quatro sites, o roll (um site de fotos com design próprio, em inglês), e-mail, CNPJ e os Termos de Uso e a Política de Privacidade daquele site. Nenhum site é marcado como atual. |
 | Som | SOM LIGADO no topo, centralizado na coluna de conteúdo, não na página. Os mesmos sons e a mesma preferência em todos os sites. |
 
 ## Sobriedade

@@ -110,6 +110,11 @@ test("Root offers no invented translations and links only active Portuguese host
     "https://lab.raioviajante.com/pt/",
   );
   await expect(footer.nth(3)).toHaveAttribute("hreflang", "pt-BR");
+  await expect(footer.nth(4)).toHaveAttribute(
+    "href",
+    "https://roll.raioviajante.com",
+  );
+  await expect(footer.nth(4)).toHaveText("roll (em inglês)");
   await page.goto(`${base("root")}/pt/does-not-exist`);
   await expectLang(page, "pt-BR");
   await expect(

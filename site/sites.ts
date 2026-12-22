@@ -28,7 +28,8 @@ export const siteOrigins = Object.fromEntries(
 /**
  * roll, the photo site. It is deployed from this repository but is not one of
  * the four sites above: it has its own design, English only, and no search
- * index, so it stays out of `SITES` (the shared footer, search and link rules).
+ * index, so it stays out of `SITES` (search, locales and link rules). The
+ * shared footer lists it last.
  */
 export const ROLL = {
   id: "roll",

@@ -152,12 +152,14 @@ describe("Shell", () => {
       "pt-BR",
       "pt-BR",
       "pt-BR",
+      "en",
     ]);
     expect(sites.map((a) => a.textContent)).toEqual([
       "raioviajante.com",
       "dump",
       "docs",
       "lab",
+      "roll (em inglês)",
     ]);
   });
 
@@ -441,6 +443,7 @@ describe("footer cross-site destinations", () => {
       ["https://dump.raioviajante.com", null, "dump"],
       ["https://docs.raioviajante.com", null, "docs"],
       ["https://lab.raioviajante.com", null, "lab"],
+      ["https://roll.raioviajante.com", null, "roll"],
     ]);
   });
 
@@ -451,6 +454,7 @@ describe("footer cross-site destinations", () => {
       ["https://dump.raioviajante.com", "en", "dump (em inglês)"],
       ["https://docs.raioviajante.com", "en", "docs (em inglês)"],
       ["https://lab.raioviajante.com", "en", "lab (em inglês)"],
+      ["https://roll.raioviajante.com", "en", "roll (em inglês)"],
     ]);
     // A target participating is not enough while the current app is not.
     const onlyTargets = (site: string, locale: string) =>
@@ -466,6 +470,7 @@ describe("footer cross-site destinations", () => {
       ["https://dump.raioviajante.com/pt", "pt-BR", "dump"],
       ["https://docs.raioviajante.com/pt/", "pt-BR", "docs"],
       ["https://lab.raioviajante.com/pt/", "pt-BR", "lab"],
+      ["https://roll.raioviajante.com", "en", "roll (em inglês)"],
     ]);
   });
 
@@ -475,6 +480,7 @@ describe("footer cross-site destinations", () => {
       ["https://dump.raioviajante.com", "en", "dump (em inglês)"],
       ["https://docs.raioviajante.com/pt/", "pt-BR", "docs"],
       ["https://lab.raioviajante.com", "en", "lab (em inglês)"],
+      ["https://roll.raioviajante.com", "en", "roll (em inglês)"],
     ]);
   });
 
@@ -536,7 +542,7 @@ describe("footer cross-site destinations", () => {
     ]);
   });
 
-  it("uses the registry: every Portuguese footer links all four localized homes", () => {
+  it("uses the registry: every Portuguese footer links all four localized homes, then roll", () => {
     for (const site of ["root", "dump", "docs", "lab"] as const) {
       const active = html(<Footer site={site} locale="pt-BR" />);
       const links = [...active.querySelectorAll("footer nav:first-of-type a")];
@@ -545,12 +551,14 @@ describe("footer cross-site destinations", () => {
         "https://dump.raioviajante.com/pt",
         "https://docs.raioviajante.com/pt/",
         "https://lab.raioviajante.com/pt/",
+        "https://roll.raioviajante.com",
       ]);
       expect(links.map((link) => link.getAttribute("hreflang"))).toEqual([
         "pt-BR",
         "pt-BR",
         "pt-BR",
         "pt-BR",
+        "en",
       ]);
     }
   });

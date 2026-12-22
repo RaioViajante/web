@@ -15,17 +15,31 @@ const page_ = "/projects/sweep/";
 async function expectAnchorSettled(page: Page, selector: string) {
   const heading = page.locator(selector);
   await expect(heading).toBeInViewport();
-  await expect
-    .poll(() =>
-      heading.evaluate((element) => {
-        const top = element.getBoundingClientRect().top;
-        const margin = Number.parseFloat(
-          getComputedStyle(element).scrollMarginTop,
-        );
-        return Math.abs(top - margin);
+  const offset = () =>
+    heading.evaluate((element) => {
+      const top = element.getBoundingClientRect().top;
+      const margin = Number.parseFloat(
+        getComputedStyle(element).scrollMarginTop,
+      );
+      return Math.abs(top - margin);
+    });
+  await expect.poll(offset).toBeLessThanOrEqual(1);
+  // Within a pixel is not at rest yet: the animation may still be running.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = scrollY;
+        let still = 0;
+        const frame = () => {
+          still = scrollY === last ? still + 1 : 0;
+          last = scrollY;
+          if (still >= 10) resolve();
+          else requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
       }),
-    )
-    .toBeLessThanOrEqual(1);
+  );
+  expect(await offset()).toBeLessThanOrEqual(1);
 }
 
 test.describe("docs anchors and search titles", () => {

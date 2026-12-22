@@ -12,6 +12,7 @@ import {
 import {
   ABOUT_SITES_PATH,
   CONTACT,
+  ROLL,
   SITES,
   siteById,
   type SiteId,
@@ -258,6 +259,22 @@ export function Footer({
             </span>
           );
         })}
+        {/* roll has its own design and is only in English. */}
+        <span>
+          <span aria-hidden="true"> · </span>
+          <a
+            href={ROLL.href}
+            data-sound="nav"
+            {...(locale !== DEFAULT_LOCALE
+              ? { hrefLang: LOCALES[DEFAULT_LOCALE].hreflang }
+              : {})}
+          >
+            {ROLL.label}
+            {locale !== DEFAULT_LOCALE
+              ? ` (${footer.inLanguage(lang.names[DEFAULT_LOCALE])})`
+              : ""}
+          </a>
+        </span>
       </nav>
       {about ? (
         <div>

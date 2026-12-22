@@ -26,7 +26,7 @@ app has its own purpose, framework, and production deployment.
 - **`apps/roll`** — a photo hobby at `roll.raioviajante.com`: 22 photos on a
   table, one page each, and notes. It has its own design, is English only and
   has no search, so it is not in `SITES`; `site/sites.ts` describes it as `ROLL`
-  and the four sites do not link it until its domain is live.
+  and the shared footer of the four sites lists it last.
 
 The sites link to one another by their full URLs. None of them implements
 another site as a local route.
@@ -145,8 +145,7 @@ package.
 
 ## Deployment topology
 
-One Git repository feeds four Vercel projects; roll will be the fifth once its
-project exists. Each project builds only its own
+One Git repository feeds five Vercel projects. Each project builds only its own
 app directory:
 
 ```text
