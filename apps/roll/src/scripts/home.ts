@@ -63,8 +63,9 @@ function step(by: number) {
   playing = false;
   clearTimeout(timer);
   // Said aloud only when changed by hand, never by the slideshow.
-  void show(wrap(wanted + by)).then(() => {
-    announcer.textContent = caption.textContent;
+  const asked = wrap(wanted + by);
+  void show(asked).then(() => {
+    if (current === asked) announcer.textContent = caption.textContent;
   });
 }
 

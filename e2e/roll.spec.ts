@@ -147,6 +147,27 @@ test("roll photo: quick presses, Back and focus on a slow connection", async ({
   await page.keyboard.press("ArrowRight");
   await expect(page.locator("h1")).toHaveText(/^\s*before the storm/);
   await expect(page).toHaveURL(`${origin}/photo/before-the-storm/`);
+  // The same, when that arrow leads to the photo still on the page.
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("h1")).toHaveText(/^\s*coastline in silence/);
+  await page.reload();
+  await page.goBack({ waitUntil: "commit" });
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(`${origin}/photo/coastline-in-silence/`);
+  await page.waitForTimeout(1000);
+  await expect(page.locator("h1")).toHaveText(/^\s*coastline in silence/);
+  // An address without the final slash.
+  await page.route("**/photo/emerald", async (route) => {
+    const response = await route.fetch({ url: `${origin}/photo/emerald/` });
+    await route.fulfill({ response });
+  });
+  await page.goto(`${origin}/photo/emerald`);
+  const next = await page
+    .locator('main a[rel="next"]')
+    .first()
+    .getAttribute("href");
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(origin + next!);
 });
 
 test("roll: photos keep a useful size on short screens", async ({ page }) => {
@@ -194,9 +215,8 @@ test("roll table: drag, zoom, keys, filter and footer", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(x + 150, y + 40, { steps: 6 });
   await page.mouse.up();
-  const released = await left(page);
+  await expect.poll(() => left(page)).toBeGreaterThanOrEqual(start + 149);
   await page.waitForTimeout(900);
-  expect(released).toBeGreaterThanOrEqual(start + 149);
   // Inertia carries it on.
   expect(await left(page)).toBeGreaterThan(start + 151);
   expect(page.url()).toBe(`${origin}/table/`);
@@ -270,6 +290,14 @@ test("roll table: two fingers pinch, one tap opens", async ({ browser }) => {
   for (let d = 30; d <= 240; d += 30) await touch("touchMove", [200, 500 - d]);
   await touch("touchEnd");
   expect(await page.evaluate(() => scrollY)).toBeGreaterThan(150);
+  // The page moved, not the table: no throw is left over for the pile.
+  const top = () =>
+    page
+      .locator("[data-pile]")
+      .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f);
+  const rest = await top();
+  await page.waitForTimeout(500);
+  expect(Math.abs((await top()) - rest)).toBeLessThan(2);
 
   await page.setViewportSize({ width: 844, height: 390 });
   await page.reload();

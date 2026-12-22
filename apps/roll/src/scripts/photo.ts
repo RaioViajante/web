@@ -45,8 +45,12 @@ function load(path: string) {
   return next;
 }
 
+/** The address, with the final slash a visitor may have left out. */
+function here() {
+  return location.pathname.replace(/\/?$/, "/");
+}
 /** The photo on the page, and the one asked for last. */
-let shown = location.pathname;
+let shown = here();
 let wanted = shown;
 function preload() {
   for (const by of [-1, 1]) load(beside(shown, by)).catch(() => {});
@@ -54,7 +58,11 @@ function preload() {
 
 async function show(path: string, push: boolean) {
   wanted = path;
-  if (path === shown) return;
+  // Back may have moved the address while this photo stayed on the page.
+  const record = () => {
+    if (push && path !== here()) history.pushState(null, "", path);
+  };
+  if (path === shown) return record();
   let next: Next;
   try {
     next = await load(path);
@@ -63,7 +71,8 @@ async function show(path: string, push: boolean) {
     if (wanted === path) location.assign(path);
     return;
   }
-  if (wanted !== path) return;
+  // Another press came in, or an earlier one already brought this photo.
+  if (wanted !== path || shown === path) return;
   shown = path;
   const old = view();
   const links = 'a[rel="prev"], a[rel="next"], a.way';
@@ -77,7 +86,7 @@ async function show(path: string, push: boolean) {
   fresh.querySelector("img")!.replaceWith(picture);
   next.view.querySelector("figure")!.prepend(picture.cloneNode());
   old.replaceWith(fresh);
-  if (push && path !== location.pathname) history.pushState(null, "", path);
+  record();
   document.title = next.title;
   document.querySelector<HTMLLinkElement>("link[rel=canonical]")!.href =
     next.canonical;
@@ -105,5 +114,5 @@ addEventListener("keydown", (event) => {
   else return;
   event.preventDefault();
 });
-addEventListener("popstate", () => void show(location.pathname, false));
+addEventListener("popstate", () => void show(here(), false));
 preload();

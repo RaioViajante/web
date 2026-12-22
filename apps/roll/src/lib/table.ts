@@ -74,7 +74,7 @@ export function zoomAt(
 }
 
 /**
- * Keeps the middle of the screen near the pile, so it cannot be lost. The
+ * Keeps the middle of the screen near the pile, so it is always a short drag away. The
  * limits leave room for every photo to be centered, drift included.
  */
 export function keepNear(view: View, middle: { x: number; y: number }): View {

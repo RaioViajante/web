@@ -140,14 +140,16 @@ addEventListener("pointermove", (event) => {
   travelled +=
     Math.abs(dx) + Math.abs(dy) + Math.abs(after.spread - before.spread);
   target.x += dx;
+  let glide = dy;
   // Zoomed all the way out, a finger scrolls the page, as the wheel does.
   if (
     event.pointerType === "touch" &&
     pointers.size === 1 &&
     target.scale <= MIN_SCALE + 0.001
-  )
+  ) {
     scrollBy(0, -dy);
-  else target.y += dy;
+    glide = 0;
+  } else target.y += dy;
   if (before.spread && after.spread) {
     const box = surface.getBoundingClientRect();
     target = zoomAt(
@@ -163,7 +165,7 @@ addEventListener("pointermove", (event) => {
   const elapsed = Math.max(1, now - movedAt);
   velocity =
     pointers.size === 1
-      ? { x: (dx * 16) / elapsed, y: (dy * 16) / elapsed }
+      ? { x: (dx * 16) / elapsed, y: (glide * 16) / elapsed }
       : { x: 0, y: 0 };
   movedAt = now;
   wake();
@@ -211,8 +213,13 @@ surface.addEventListener(
       target,
       event.clientX - box.left,
       event.clientY - box.top,
-      // A trackpad pinch arrives as ctrl+wheel with much smaller steps.
-      Math.exp(-pixels * (event.ctrlKey ? 0.01 : 0.0015)),
+      // A trackpad pinch arrives as ctrl+wheel with much smaller steps than a
+      // mouse wheel turned with ctrl held.
+      Math.exp(
+        event.ctrlKey
+          ? -Math.max(-15, Math.min(15, pixels)) * 0.01
+          : -pixels * 0.0015,
+      ),
     );
     wake();
   },
