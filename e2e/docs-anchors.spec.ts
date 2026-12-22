@@ -26,6 +26,21 @@ async function expectAnchorSettled(page: Page, selector: string) {
       }),
     )
     .toBeLessThanOrEqual(1);
+  // Within a pixel is not at rest yet: the animation may still be running.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = scrollY;
+        let still = 0;
+        const frame = () => {
+          still = scrollY === last ? still + 1 : 0;
+          last = scrollY;
+          if (still >= 10) resolve();
+          else requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }),
+  );
 }
 
 test.describe("docs anchors and search titles", () => {
