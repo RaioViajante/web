@@ -15,7 +15,7 @@ export default function PrivacyPt() {
         site="root"
         locale="pt-BR"
         title="Política de Privacidade"
-        lastUpdated="24 de outubro de 2026"
+        lastUpdated="22 de dezembro de 2026"
         inShort={[
           { label: "cadastro", value: "nenhum" },
           { label: "e-mail", value: "só o que você enviar" },
@@ -45,10 +45,10 @@ export default function PrivacyPt() {
                 </p>
                 <p>
                   Sua preferência de som é salva em um pequeno cookie em
-                  .raioviajante.com, para que todos os sites raioviajante a
-                  lembrem. O cookie só é criado quando você liga ou desliga o
-                  som, guarda apenas essa escolha e dura um ano. Ele não é usado
-                  para rastreamento. A página inicial solicita o feed RSS
+                  .raioviajante.com, para que os sites raioviajante com som a
+                  compartilhem. O cookie só é criado quando você liga ou desliga
+                  o som, guarda apenas essa escolha e dura um ano. Ele não é
+                  usado para rastreamento. A página inicial solicita o feed RSS
                   público de dump.raioviajante.com no servidor para exibir os
                   textos recentes.
                 </p>
@@ -71,9 +71,9 @@ export default function PrivacyPt() {
             title: "Outros sites",
             body: (
               <p>
-                Links para Dump, Docs, Lab, GitHub e outros destinos abrem sites
-                separados. Suas práticas de dados podem ser diferentes das deste
-                site raiz.
+                Links para Dump, Docs, Lab, roll, GitHub e outros destinos abrem
+                sites separados. Suas práticas de dados podem ser diferentes das
+                deste site raiz.
               </p>
             ),
           },
@@ -103,7 +103,7 @@ export default function PrivacyPt() {
                   Esta página será atualizada quando as práticas de dados do
                   site mudarem.
                 </p>
-                <p>Última atualização: 24 de outubro de 2026.</p>
+                <p>Última atualização: 22 de dezembro de 2026.</p>
               </>
             ),
           },

@@ -8,6 +8,7 @@ The experimental part of the RaioViajante internet identity: experiments, protot
 - [dump.raioviajante.com](https://dump.raioviajante.com) — writing and thoughts
 - [docs.raioviajante.com](https://docs.raioviajante.com) — stable public technical documentation
 - **lab.raioviajante.com** — experiments (this app)
+- [roll.raioviajante.com](https://roll.raioviajante.com) — photos
 
 Core rule: **the shell is consistent, the experiments are allowed to misbehave.**
 

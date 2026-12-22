@@ -12,9 +12,9 @@ Security vulnerabilities do not belong in issues: see [SECURITY.md](SECURITY.md)
   [`package.json`](package.json).
 - Install from the repository root: `pnpm install --frozen-lockfile`. Change the
   lockfile only through pnpm.
-- Run one site: `pnpm --filter @raioviajante/<root|dump|docs|lab> dev`.
+- Run one site: `pnpm --filter @raioviajante/<root|dump|docs|lab|roll> dev`.
 
-The layout is four apps in `apps/`, shared code in `packages/design`, and the
+The layout is five apps in `apps/`, shared code in `packages/design`, and the
 neutral `site/`, `seo/` and `security/` folders. What belongs where is in
 [docs/architecture.md](docs/architecture.md); day-to-day commands are in
 [docs/development.md](docs/development.md); the rules for working in the code
@@ -54,6 +54,7 @@ signals, so you do not need to run them locally.
 ## Licenses
 
 The repository is not under a single license. Code is MIT ([LICENSE](LICENSE));
-the documentation content is CC BY 4.0; posts and the artwork and character
-assets are all rights reserved. Each of those folders has its own `LICENSE`
+the documentation content is CC BY 4.0; posts, roll's photos and their texts, the
+client demos, and the artwork and character assets are all rights reserved; the
+fonts keep their own open licenses. Each of those folders has its own license
 file, and the [README](README.md) lists them.

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Browser and accessibility suite for the four built apps (docs/browser-checks.md).
+// Browser and accessibility suite for the five built apps (docs/browser-checks.md).
 // Run `pnpm -r build` first, then `pnpm browser:check`. Chromium is the one
 // deterministic gate; the Firefox runtime checks in security/ and seo/ are
 // separate. To add a browser later, add a project here: the specs read only

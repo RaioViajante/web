@@ -23,10 +23,10 @@ export default function Privacy() {
               <>
                 <p>
                   Your sound preference is saved in a small cookie on
-                  .raioviajante.com, so every raioviajante site remembers it.
-                  The cookie is created only when you switch sound on or off,
-                  holds just that choice, and lasts one year. It is not used for
-                  tracking.
+                  .raioviajante.com, so the raioviajante sites with sound share
+                  it. The cookie is created only when you switch sound on or
+                  off, holds just that choice, and lasts one year. It is not
+                  used for tracking.
                 </p>
                 <p>
                   Older versions of the site kept the same sound choice in your

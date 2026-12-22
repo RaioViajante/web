@@ -125,7 +125,7 @@ Never push without explicit authorization or rewrite imported history/tags
 
 ## Production and generated files
 
-- See `docs/deployment.md`: four Vercel projects, Root Directory `apps/<app>`.
+- See `docs/deployment.md`: five Vercel projects, Root Directory `apps/<app>`.
   Each app's `vercel.json` holds its framework and Ignored Build Step
   (`security/vercel-ignore.mjs`), which must keep watching the shared paths
   listed there. Dashboard settings, domains and environment (dump
@@ -133,5 +133,5 @@ Never push without explicit authorization or rewrite imported history/tags
   requested. Do not claim an unverified rollout. See `docs/operations.md`.
 - Never edit generated `node_modules/`, `.next/`, `dist/`, `.astro/`, coverage,
   `*.tsbuildinfo` or framework-generated `next-env.d.ts` by hand.
-- Root/docs/lab have app rules. Dump's framework-generated `AGENTS.md` and
+- Root/docs/lab/roll have app rules. Dump's framework-generated `AGENTS.md` and
   `CLAUDE.md` remain intentionally gitignored.

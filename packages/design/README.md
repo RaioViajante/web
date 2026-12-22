@@ -66,6 +66,6 @@ pnpm --filter @raioviajante/design test
 ## Deployment
 
 Every app's Ignored Build Step (`security/vercel-ignore.mjs`) watches
-`packages/design`, so a change here rebuilds all four apps. A new app gets the
+`packages/design`, so a change here rebuilds all five apps. A new app gets the
 same `ignoreCommand` in its `vercel.json`; see
 [docs/deployment.md](../../docs/deployment.md#ignored-build-step).

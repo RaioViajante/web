@@ -14,7 +14,7 @@ Internal routes:
 - `/projects/stucco` — a written-up client case
 - `/contact` — contact email and message guidance
 - `/gallery` — animated collection of original character art
-- `/this-site` — notes on the four sites and their source code
+- `/this-site` — notes on the four sites that share a design, and their source code
 - `/setup` — personal gear, with affiliate links where supplied
 - `/search` — search across this site and the other RaioViajante sites
 - `/privacy` — privacy information for the root site
@@ -30,6 +30,7 @@ Related independent websites:
 - [dump.raioviajante.com](https://dump.raioviajante.com)
 - [lab.raioviajante.com](https://lab.raioviajante.com)
 - [docs.raioviajante.com](https://docs.raioviajante.com)
+- [roll.raioviajante.com](https://roll.raioviajante.com)
 
 These external websites must not become local routes.
 

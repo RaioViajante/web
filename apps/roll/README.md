@@ -18,5 +18,6 @@ pnpm --filter @raioviajante/roll build
 Smaller sizes, its page, the table, the notes, the counts and the sitemap follow.
 The new photo takes its place in the seeded pile, so the ones after it may move.
 
-The photos are all rights reserved ([license](src/photos/LICENSE)); the code is
-MIT.
+The photos, their texts and the preview image are all rights reserved
+([license](src/photos/LICENSE)); the code is [MIT](../../LICENSE). The font, DM
+Mono, comes from its npm package under the SIL Open Font License 1.1.
