@@ -32,7 +32,7 @@ used npm, root used pnpm 12.4.1, and docs and lab were built with pnpm 10 on
 Vercel. The pnpm workspace replaced them with one root lockfile, and all four
 apps then built with pnpm 12.4.1. Merging the per-app lockfiles reconciled a few
 transitive dependency versions, recorded in the `chore: establish pnpm
-workspace` commit. The workspace has since moved to pnpm 12.8.1, pinned in the
+workspace` commit. The workspace has since moved to pnpm 12.30.1, pinned in the
 root `package.json`.
 
 ## Historical references

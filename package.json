@@ -2,7 +2,7 @@
   "name": "@raioviajante/web",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": "24.x"
   },
