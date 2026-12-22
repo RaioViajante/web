@@ -25,6 +25,24 @@ export const siteOrigins = Object.fromEntries(
   SITES.map((site) => [site.id, site.href]),
 ) as Record<SiteId, string>;
 
+/**
+ * roll, the photo site. It is deployed from this repository but is not one of
+ * the four sites above: it has its own design, English only, and no search
+ * index, so it stays out of `SITES` (the shared footer, search and link rules).
+ */
+export const ROLL = {
+  id: "roll",
+  label: "roll",
+  href: "https://roll.raioviajante.com",
+} as const;
+
+/** Every host deployed from this repository, for per-host HTTP policy. */
+export type HostId = SiteId | typeof ROLL.id;
+export const hostOrigins: Record<HostId, string> = {
+  ...siteOrigins,
+  [ROLL.id]: ROLL.href,
+};
+
 export const CONTACT = {
   email: "mail@raioviajante.com",
   cnpj: "53.021.377/0001-93",

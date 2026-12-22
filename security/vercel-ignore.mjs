@@ -1,4 +1,4 @@
-// Vercel "Ignored Build Step", shared by the four projects:
+// Vercel "Ignored Build Step", shared by every project:
 //   "ignoreCommand": "node ../../security/vercel-ignore.mjs"
 // Vercel runs it in the project's Root Directory (apps/<app>) and reads the exit
 // code: 1 continues the build, 0 cancels it. So 1 means BUILD and 0 means SKIP,
@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
 import { resolve, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const apps = ["root", "dump", "docs", "lab"];
+export const apps = ["root", "dump", "docs", "lab", "roll"];
 
 // Repository-relative paths every app depends on. `pnpm-*` is the lockfile and
 // the workspace file.

@@ -23,6 +23,10 @@ app has its own purpose, framework, and production deployment.
   systems, with search.
 - **`apps/lab`** — interactive experiments and prototypes inside a consistent
   site shell.
+- **`apps/roll`** — a photo hobby at `roll.raioviajante.com`: 22 photos on a
+  table, one page each, and notes. It has its own design, is English only and
+  has no search, so it is not in `SITES`; `site/sites.ts` describes it as `ROLL`
+  and the four sites do not link it until its domain is live.
 
 The sites link to one another by their full URLs. None of them implements
 another site as a local route.
@@ -45,6 +49,7 @@ another site as a local route.
 | dump | Next.js (App Router) with MDX    |
 | docs | Astro (plain content collection) |
 | lab  | Astro                            |
+| roll | Astro, no UI framework           |
 
 The split follows what each site needs. There is no goal of converging on one
 framework.
@@ -101,7 +106,7 @@ Dump pass the shared font file to `next/font/local`
 
 ## Shared design policy
 
-All four apps consume the shared design system in `@raioviajante/design`.
+Root, dump, docs and lab consume the shared design system in `@raioviajante/design`.
 The package contains tokens and styles, artwork, Web Audio sound, static React
 components, soft-block highlighting and markup, and browser behavior. Every
 shared piece has one implementation. Apps own their font loading, routes,
@@ -121,6 +126,10 @@ Each consumer documents its own mapping: see root's
 [design notes](../apps/root/docs/design.md) and lab's
 [design notes](../apps/lab/docs/design.md).
 
+Roll keeps its own visual identity (see [its rules](../apps/roll/AGENTS.md)). It
+imports only the reduced-motion helper from the design package, and
+`security/boundaries.test.mjs` holds it to that.
+
 Play is intentionally allowed its own visual identity. When it joins the
 repository, it must not automatically inherit the shared RaioViajante design
 package.
@@ -136,7 +145,8 @@ package.
 
 ## Deployment topology
 
-One Git repository feeds four Vercel projects. Each project builds only its own
+One Git repository feeds four Vercel projects; roll will be the fifth once its
+project exists. Each project builds only its own
 app directory:
 
 ```text

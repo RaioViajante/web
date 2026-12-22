@@ -1,0 +1,55 @@
+---
+import Text from "../layouts/Text.astro";
+import { sources } from "../lib/images";
+import { photoPath, photos } from "../lib/photos";
+import { COUNTS } from "../lib/site";
+
+const rows = await Promise.all(
+  photos.map(async (photo) => ({ photo, image: await sources(photo, 320) })),
+);
+---
+
+<Text
+  title="notes"
+  description="one commit per photo, and the story behind it."
+  wide
+>
+  <div>
+    <h1>notes</h1>
+    <p class="quiet">
+      one commit per photo: the subject line, then the story behind it. that's
+      how I keep track of everything else.
+    </p>
+  </div>
+  <ol class="notes">
+    {rows.map(({ photo, image }) => (
+      <li>
+        <a href={photoPath(photo)} aria-label={photo.title}>
+          <img
+            src={image.src}
+            srcset={image.srcset}
+            sizes="96px"
+            width="48"
+            height="48"
+            alt=""
+            loading="lazy"
+            draggable="false"
+          />
+        </a>
+        <div>
+          <p>
+            <span class="quiet">
+              {photo.kind}({photo.slug}):
+            </span>{" "}
+            {photo.note}
+          </p>
+          <p class="quiet">{photo.story}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p class="quiet">
+    {COUNTS.photos} photos since dec 15, 2026 · {COUNTS.favorites} favorites ·
+    next up: better travel photos. landscapes, animals, and sabrina.
+  </p>
+</Text>

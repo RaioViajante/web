@@ -8,12 +8,12 @@ import {
   isolate,
   settleMotion,
   watchHealth,
-  type Site,
+  type Host,
 } from "./support";
 
 export async function audit(
   page: Page,
-  site: Site,
+  site: Host,
   path: string,
   width: number,
   beforeGoto?: (page: Page) => Promise<void>,

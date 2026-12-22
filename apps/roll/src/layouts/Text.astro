@@ -1,0 +1,39 @@
+---
+import Header from "../components/Header.astro";
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Legal pages: their date, and the way to the other one. */
+  updated?: string;
+  other?: { href: string; label: string };
+  wide?: boolean;
+}
+const { title, description, updated, other, wide } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="page">
+    <Header />
+    <main class:list={["text", { wide, legal: updated }]}>
+      {updated && (
+        <div>
+          <h1>{title}</h1>
+          <p class="quiet">
+            {Astro.site!.host} · last updated {updated}
+          </p>
+        </div>
+      )}
+      <slot />
+      {other && (
+        <div class="ways">
+          <a href="/table/">← back to the table</a>
+          <a class="quiet" href={other.href}>
+            {other.label} →
+          </a>
+        </div>
+      )}
+    </main>
+  </div>
+</Base>

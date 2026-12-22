@@ -9,6 +9,9 @@
 | `docs.raioviajante.com` | `docs`             | `apps/docs`    | Astro     |
 | `lab.raioviajante.com`  | `lab`              | `apps/lab`     | Astro     |
 
+- **Planned, not created yet:** `roll.raioviajante.com`, project `roll`, Root
+  Directory `apps/roll`, framework Astro. Its `vercel.json` is ready. After the
+  domain answers, add roll to the four sites' footer.
 - All four projects deploy from `RaioViajante/web`, production branch `main`.
 - `www.raioviajante.com` redirects (308) to `raioviajante.com`.
 - Domains belong to the Vercel projects, not to the Git repository. Changing a

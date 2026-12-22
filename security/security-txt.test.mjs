@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { siteOrigins } from "../site/sites.ts";
+import { hostOrigins } from "../site/sites.ts";
 import {
   checkSecurityTxt,
   renderSecurityTxt,
@@ -9,10 +9,10 @@ import {
   securityTxtPath,
 } from "./security-txt.ts";
 
-const sites = ["root", "dump", "docs", "lab"];
+const sites = ["root", "dump", "docs", "lab", "roll"];
 
-test("all four hosts are covered", () => {
-  assert.deepEqual(Object.keys(siteOrigins).sort(), [...sites].sort());
+test("every host is covered", () => {
+  assert.deepEqual(Object.keys(hostOrigins).sort(), [...sites].sort());
 });
 
 for (const site of sites) {
@@ -29,7 +29,7 @@ for (const site of sites) {
     assert.match(
       text,
       new RegExp(
-        `^Canonical: ${siteOrigins[site]}/\\.well-known/security\\.txt$`,
+        `^Canonical: ${hostOrigins[site]}/\\.well-known/security\\.txt$`,
         "m",
       ),
     );
