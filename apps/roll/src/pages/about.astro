@@ -1,0 +1,53 @@
+---
+import { CONTACT, siteById } from "../../../../site/sites";
+import Text from "../layouts/Text.astro";
+import { CAMERA, COUNTS } from "../lib/site";
+
+const home = siteById("root");
+---
+
+<Text
+  title="about"
+  description={`a programmer learning photography with an ${CAMERA}.`}
+>
+  <h1 class="sr-only">about</h1>
+  <p>
+    hi. I'm a programmer with too many hobbies. photography is the newest one,
+    and I'm still learning it.
+  </p>
+  <p>
+    everything here comes out of my phone, an {CAMERA}. no other camera. edits
+    stay basic: I crop and add a filter, and sometimes I push one further on
+    purpose.
+  </p>
+  <p>the portraits are of sabrina, my girlfriend.</p>
+  <p>
+    location is removed from every file. if you're in a photo and want it gone,
+    write to <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+  </p>
+  <dl>
+    <dt>started</dt>
+    <dd>december 15, 2026</dd>
+    <dt>so far</dt>
+    <dd>
+      {COUNTS.photos} photos, {COUNTS.favorites} favorites
+    </dd>
+    <dt>camera</dt>
+    <dd>{CAMERA}</dd>
+    <dt>day job</dt>
+    <dd>writing code</dd>
+    <dt>learning it for</dt>
+    <dd>my trips: landscapes, animals and sabrina</dd>
+    <dt>other hobbies</dt>
+    <dd>music. I play guitar, mostly acoustic. rock and folk.</dd>
+    <dt>reading</dt>
+    <dd>
+      gothic literature and romance. programming books too, but only when I have
+      to.
+    </dd>
+    <dt>the rest of me</dt>
+    <dd>
+      <a href={home.href}>{home.label}</a>
+    </dd>
+  </dl>
+</Text>

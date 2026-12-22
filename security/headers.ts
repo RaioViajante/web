@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { siteOrigins, type SiteId as Site } from "../site/sites.ts";
+import { siteOrigins, type HostId as Site } from "../site/sites.ts";
 
 function styleHash(value: string) {
   return `'sha256-${createHash("sha256").update(value).digest("base64")}'`;
@@ -65,10 +65,15 @@ export function contentSecurityPolicy(
     `style-src-attr ${framing.styleAttributes ? "'unsafe-inline'" : styles ? `'unsafe-hashes' ${styles.map(styleHash).join(" ")}` : "'none'"}`,
     "img-src 'self'",
     "font-src 'self'",
-    `connect-src 'self' ${Object.entries(siteOrigins)
-      .filter(([id]) => id !== site)
-      .map(([, origin]) => origin)
-      .join(" ")}`,
+    // The four sites read each other's search index; roll has no search.
+    [
+      "connect-src 'self'",
+      ...(site === "roll"
+        ? []
+        : Object.entries(siteOrigins)
+            .filter(([id]) => id !== site)
+            .map(([, origin]) => origin)),
+    ].join(" "),
     `frame-src ${site === "dump" ? "https://giscus.app" : framing.frameSelf ? "'self'" : "'none'"}`,
     "worker-src 'none'",
     "media-src 'none'",

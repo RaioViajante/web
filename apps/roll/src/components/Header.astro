@@ -1,0 +1,26 @@
+---
+import { SITE_NAME, TAGLINE } from "../lib/site";
+
+const path = Astro.url.pathname;
+const Brand = path === "/" ? "h1" : "div";
+const items = [
+  ["/table/", "the table"],
+  ["/notes/", "notes"],
+  ["/about/", "about"],
+] as const;
+---
+
+<header class="header">
+  <Brand class="brand">
+    <a href="/">
+      {SITE_NAME} <span class="tagline">· {TAGLINE}</span>
+    </a>
+  </Brand>
+  <nav aria-label={SITE_NAME}>
+    {items.map(([href, label]) => (
+      <a href={href} aria-current={path === href ? "page" : undefined}>
+        {label}
+      </a>
+    ))}
+  </nav>
+</header>

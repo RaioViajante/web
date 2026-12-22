@@ -1,0 +1,71 @@
+---
+import Header from "../../components/Header.astro";
+import Base from "../../layouts/Base.astro";
+import { sources } from "../../lib/images";
+import { fit, photoPath, photos } from "../../lib/photos";
+import { CAMERA } from "../../lib/site";
+
+export function getStaticPaths() {
+  return photos.map((photo, index) => ({
+    params: { slug: photo.slug },
+    props: { index },
+  }));
+}
+const { index } = Astro.props;
+const photo = photos[index]!;
+const at = (step: number) =>
+  photoPath(photos[(index + step + photos.length) % photos.length]!);
+const image = await sources(photo);
+const size = fit(photo, 720, 600);
+const title = photo.title.toLowerCase();
+---
+
+<Base title={title} description={photo.note} opening>
+  <div class="stage photo">
+    <Header />
+    <main data-view>
+      <figure data-photo={photo.slug}>
+        <img
+          src={image.src}
+          srcset={image.srcset}
+          sizes={`(max-width: ${size.width + 48}px) calc(100vw - 48px), ${size.width}px`}
+          width={size.width}
+          height={size.height}
+          alt={photo.title}
+          draggable="false"
+          fetchpriority="high"
+        />
+        <figcaption>
+          <h1>
+            {title}
+            {photo.favorite && <span class="quiet"> · ♥ favorite</span>}
+          </h1>
+          <p class="quiet">{photo.story}</p>
+        </figcaption>
+      </figure>
+      <div class="bar">
+        <a class="way" href="/table/">
+          ← back to the table
+        </a>
+        <span class="steps quiet">
+          <a href={at(-1)} rel="prev" aria-label="Previous photo">
+            ←
+          </a>
+          <span>
+            {index + 1} / {photos.length}
+          </span>
+          <a href={at(1)} rel="next" aria-label="Next photo">
+            →
+          </a>
+        </span>
+        <span class="quiet">
+          {CAMERA} · {photo.edit} · location removed
+        </span>
+      </div>
+    </main>
+    <p class="sr-only" role="status" data-status></p>
+  </div>
+  <script>
+    import "../../scripts/photo";
+  </script>
+</Base>

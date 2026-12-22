@@ -3,7 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 // Shipped (client-reachable) source: app code and the shared design package,
 // without tests, build output or dependencies.
 export const sourceRoots = [
-  ...["root", "dump", "docs", "lab"].flatMap((app) =>
+  ...["root", "dump", "docs", "lab", "roll"].flatMap((app) =>
     ["app", "src", "components", "lib", "pages"].map((d) => `apps/${app}/${d}`),
   ),
   "packages/design",

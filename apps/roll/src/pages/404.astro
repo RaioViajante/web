@@ -1,0 +1,20 @@
+---
+import Header from "../components/Header.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="404" description="this page could not be found." noindex>
+  <div class="stage missing">
+    <Header />
+    <main>
+      <div class="empty" aria-hidden="true"></div>
+      <div class="bar">
+        <span class="quiet">404</span>
+        <h1>this one didn't save. maybe I deleted it.</h1>
+        <a class="way" href="/">
+          back home →
+        </a>
+      </div>
+    </main>
+  </div>
+</Base>

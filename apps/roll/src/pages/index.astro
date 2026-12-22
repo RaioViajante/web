@@ -1,0 +1,84 @@
+---
+import Header from "../components/Header.astro";
+import Base from "../layouts/Base.astro";
+import { sources } from "../lib/images";
+import { favorites, fit, photoPath } from "../lib/photos";
+import { CAMERA, COUNTS, TAGLINE } from "../lib/site";
+
+const frames = await Promise.all(
+  favorites.map(async (photo) => ({
+    photo,
+    size: fit(photo, 520, 470),
+    phone: fit(photo, 320, 440),
+    image: await sources(photo, 1040),
+  })),
+);
+const last = frames.length - 1;
+const first = favorites[0]!;
+---
+
+<Base opening>
+  <div class="stage home" data-home>
+    <Header />
+    <main>
+      <a
+        class="frames"
+        href={photoPath(first)}
+        aria-label={`Open ${first.title}`}
+        data-open
+      >
+        {frames.map(({ photo, size, phone, image }, i) => {
+          const frame = {
+            class: "frame",
+            "data-photo": photo.slug,
+            "data-title": photo.title,
+            "data-state":
+              i === 0 ? "current" : i === last ? "under" : undefined,
+            alt: "",
+            width: size.width,
+            height: size.height,
+            sizes: `(max-width: 900px) ${phone.width}px, ${size.width}px`,
+            draggable: "false",
+          } as const;
+          // Two photos are on screen at a time; the script loads the others
+          // one step ahead.
+          return i === 0 || i === last ? (
+            <img
+              {...frame}
+              src={image.src}
+              srcset={image.srcset}
+              fetchpriority={i === 0 ? "high" : undefined}
+            />
+          ) : (
+            <template data-frame>
+              <img {...frame} src={image.src} srcset={image.srcset} />
+            </template>
+          );
+        })}
+      </a>
+      <div class="bar">
+        <span class="quiet wide-only">{CAMERA} · just a crop and a filter</span>
+        <span class="steps">
+          <button type="button" aria-label="Previous photo" data-step="-1">
+            ←
+          </button>
+          <span data-caption>
+            {first.title.toLowerCase()} · favorite 1 of {COUNTS.favorites}
+          </span>
+          <button type="button" aria-label="Next photo" data-step="1">
+            →
+          </button>
+        </span>
+        <span class="quiet wide-only">
+          learning since dec 15, 2026 · {COUNTS.photos} photos so far
+        </span>
+        <span class="quiet narrow-only">
+          {TAGLINE} · {CAMERA} · since dec 15, 2026
+        </span>
+      </div>
+    </main>
+  </div>
+  <script>
+    import "../scripts/home";
+  </script>
+</Base>

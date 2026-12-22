@@ -1,0 +1,78 @@
+---
+import Header from "../components/Header.astro";
+import Base from "../layouts/Base.astro";
+import { sources } from "../lib/images";
+import { photoPath, photos } from "../lib/photos";
+import { COUNTS } from "../lib/site";
+import { layTable } from "../lib/table";
+
+const pile = layTable(photos);
+const items = await Promise.all(
+  photos.map(async (photo, i) => ({
+    photo,
+    place: pile[i]!,
+    image: await sources(photo),
+  })),
+);
+const total = `${COUNTS.photos} photos · ${COUNTS.favorites} favorites`;
+---
+
+<Base
+  title="the table"
+  description={`all ${COUNTS.photos} photos in a pile. drag to look around.`}
+>
+  <main class="table" data-table data-total={total}>
+    <h1 class="sr-only">the table</h1>
+    <div
+      class="surface"
+      role="application"
+      aria-label={`The table: all ${COUNTS.photos} photos. Drag to move, scroll or press plus and minus to zoom, arrow keys to pan.`}
+      tabindex="0"
+      data-surface
+    >
+      <div class="pile" data-pile>
+        {items.map(({ photo, place, image }) => (
+          <a
+            href={photoPath(photo)}
+            aria-label={photo.title}
+            draggable="false"
+            data-photo={photo.slug}
+            data-depth={place.depth}
+            data-favorite={photo.favorite ? "" : undefined}
+          >
+            <img
+              src={image.src}
+              srcset={image.srcset}
+              sizes={`${Math.round(place.width * 0.68)}px`}
+              width={place.width}
+              height={place.height}
+              alt=""
+              draggable="false"
+            />
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="over">
+      <Header />
+      <div class="bar">
+        <span class="quiet">
+          drag to move ·<span class="fine">scroll to zoom</span>
+          <span class="coarse">pinch to zoom</span>
+        </span>
+        <div class="filters" role="group" aria-label="Show">
+          <button type="button" aria-pressed="true" data-show="all">
+            all photos
+          </button>
+          <button type="button" aria-pressed="false" data-show="favorites">
+            favorites
+          </button>
+        </div>
+        <span data-caption>{total}</span>
+      </div>
+    </div>
+  </main>
+  <script>
+    import "../scripts/table";
+  </script>
+</Base>

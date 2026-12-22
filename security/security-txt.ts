@@ -1,4 +1,4 @@
-import { CONTACT, siteOrigins, type SiteId as Site } from "../site/sites.ts";
+import { CONTACT, hostOrigins, type HostId as Site } from "../site/sites.ts";
 
 // RFC 9116 source of truth for every host's /.well-known/security.txt.
 // Renew by moving `expires` forward (under one year), then run
@@ -19,7 +19,7 @@ export function renderSecurityTxt(site: Site) {
     `Contact: ${securityTxt.contact}`,
     `Expires: ${securityTxt.expires}`,
     `Preferred-Languages: ${securityTxt.preferredLanguages}`,
-    `Canonical: ${siteOrigins[site]}${securityTxtPath}`,
+    `Canonical: ${hostOrigins[site]}${securityTxtPath}`,
     "",
   ].join("\n");
 }
@@ -66,7 +66,7 @@ export function checkSecurityTxt(
   if (fields.get("preferred-languages")?.[0] !== securityTxt.preferredLanguages)
     problems.push("preferred-languages differs from the repository source");
   if (
-    fields.get("canonical")?.join() !== `${siteOrigins[site]}${securityTxtPath}`
+    fields.get("canonical")?.join() !== `${hostOrigins[site]}${securityTxtPath}`
   )
     problems.push(
       "canonical differs from the host URL (repository rule; Canonical is optional in RFC 9116)",
