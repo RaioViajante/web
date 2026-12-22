@@ -51,6 +51,7 @@ code ························· <a href="LICENSE">MIT</a
 docs ························· <a href="apps/docs/src/content/docs/LICENSE">CC BY 4.0</a>
 posts ························ <a href="apps/dump/content/posts/LICENSE">all rights reserved</a>
 artwork + character ·········· <a href="packages/design/assets/LICENSE">all rights reserved</a>
+photos (roll) ················ <a href="apps/roll/src/photos/LICENSE">all rights reserved</a>
 client demos ················· <a href="apps/root/public/work/LICENSE">all rights reserved</a>
 </pre>
 

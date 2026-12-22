@@ -11,6 +11,7 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
 | `apps/dump`       | `@raioviajante/dump`   | Technical writing                   |
 | `apps/docs`       | `@raioviajante/docs`   | Curated technical documentation     |
 | `apps/lab`        | `@raioviajante/lab`    | Interactive experiments             |
+| `apps/roll`       | `@raioviajante/roll`   | Photo hobby, with its own design    |
 | `packages/design` | `@raioviajante/design` | Shared design, behavior and artwork |
 
 - Apps deploy independently and never import one another. Packages never import
@@ -40,6 +41,10 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
 - Every repeated component, style, behavior, sound and artwork has one
   implementation in `packages/design`. Apps own routes, content and unique
   interactions. Play does not automatically inherit this system.
+- `apps/roll` is outside this system: its own design (DM Mono, white page, no
+  sound, search or Portuguese), described in `apps/roll/AGENTS.md`. It takes
+  only the reduced-motion helper from the package. "All four apps" below means
+  root, dump, docs and lab.
 - All four apps load `@raioviajante/design/styles.css`. Colors come from
   `styles/tokens.css`; literals belong only there, in the tested Shiki mirror
   and in `styles/project-art.css` (Root's project-sketch palettes, loaded only
@@ -102,6 +107,7 @@ uncommitted edits, including playground edits.
 | dump    | `format:check`, `lint`, `typecheck`, `test`, `build` |
 | docs    | `typecheck`, `test`, `build`                         |
 | lab     | `format:check`, `lint`, `typecheck`, `test`, `build` |
+| roll    | `format:check`, `lint`, `typecheck`, `test`, `build` |
 | design  | `format:check`, `typecheck`, `test`                  |
 
 Docs has no lint or format scripts. Shared/workspace changes require:
