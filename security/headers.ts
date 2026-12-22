@@ -55,6 +55,16 @@ export function contentSecurityPolicy(
 ) {
   if (nonce && !/^[A-Za-z0-9+/]+={0,2}$/.test(nonce))
     throw new Error("Invalid CSP nonce");
+  // go serves one static 404 page with one stylesheet, and no script, image,
+  // font or form, so it gets a shorter and stricter policy.
+  if (site === "go")
+    return [
+      "default-src 'none'",
+      "style-src 'self'",
+      "base-uri 'none'",
+      "form-action 'none'",
+      "frame-ancestors 'none'",
+    ].join("; ");
   const scripts = nonce ? `'nonce-${nonce}' 'strict-dynamic' 'self'` : "'self'";
   const styles = styleAttributes[site];
   return [

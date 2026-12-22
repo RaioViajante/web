@@ -1,0 +1,10 @@
+# go
+
+go.raioviajante.com, personal short links: `go.raioviajante.com/<shortcut>`
+answers with a temporary redirect (307).
+
+## Add or change a shortcut
+
+1. Edit `links.json`: lowercase letters, digits and hyphens; an https destination.
+2. Run `pnpm --filter @raioviajante/go sync` to update `vercel.json`.
+3. Run `pnpm --filter @raioviajante/go test` and `pnpm links:test`.

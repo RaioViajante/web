@@ -1,0 +1,156 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "outputDirectory": "public",
+  "trailingSlash": false,
+  "ignoreCommand": "node ../../security/vercel-ignore.mjs",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), display-capture=(), payment=(), usb=(), fullscreen=(), autoplay=(self), clipboard-read=(), clipboard-write=(self)"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://raioviajante.com",
+      "permanent": false
+    },
+    {
+      "source": "/github",
+      "destination": "https://github.com/RaioViajante",
+      "permanent": false
+    },
+    {
+      "source": "/code",
+      "destination": "https://github.com/raioviajando",
+      "permanent": false
+    },
+    {
+      "source": "/gist",
+      "destination": "https://gist.github.com/RaioViajante",
+      "permanent": false
+    },
+    {
+      "source": "/yt",
+      "destination": "https://www.youtube.com/@raioviajando",
+      "permanent": false
+    },
+    {
+      "source": "/ig",
+      "destination": "https://www.instagram.com/raioviajando/",
+      "permanent": false
+    },
+    {
+      "source": "/x",
+      "destination": "https://x.com/raioviajando",
+      "permanent": false
+    },
+    {
+      "source": "/tiktok",
+      "destination": "https://www.tiktok.com/@raioviajando",
+      "permanent": false
+    },
+    {
+      "source": "/spotify",
+      "destination": "https://open.spotify.com/user/31mwvlvvkdfertthfcpk7zcfis7e",
+      "permanent": false
+    },
+    {
+      "source": "/letterboxd",
+      "destination": "https://letterboxd.com/raioviajando/",
+      "permanent": false
+    },
+    {
+      "source": "/pinterest",
+      "destination": "https://www.pinterest.com/RaioViajando/",
+      "permanent": false
+    },
+    {
+      "source": "/hf",
+      "destination": "https://huggingface.co/RaioViajando",
+      "permanent": false
+    },
+    {
+      "source": "/kaggle",
+      "destination": "https://www.kaggle.com/raioviajando",
+      "permanent": false
+    },
+    {
+      "source": "/dump",
+      "destination": "https://dump.raioviajante.com",
+      "permanent": false
+    },
+    {
+      "source": "/docs",
+      "destination": "https://docs.raioviajante.com",
+      "permanent": false
+    },
+    {
+      "source": "/lab",
+      "destination": "https://lab.raioviajante.com",
+      "permanent": false
+    },
+    {
+      "source": "/roll",
+      "destination": "https://roll.raioviajante.com",
+      "permanent": false
+    },
+    {
+      "source": "/rss",
+      "destination": "https://dump.raioviajante.com/rss.xml",
+      "permanent": false
+    },
+    {
+      "source": "/projects",
+      "destination": "https://raioviajante.com/projects",
+      "permanent": false
+    },
+    {
+      "source": "/setup",
+      "destination": "https://raioviajante.com/setup",
+      "permanent": false
+    },
+    {
+      "source": "/contact",
+      "destination": "https://raioviajante.com/contact",
+      "permanent": false
+    },
+    {
+      "source": "/repo",
+      "destination": "https://github.com/RaioViajante/web",
+      "permanent": false
+    },
+    {
+      "source": "/linkedin",
+      "destination": "https://www.linkedin.com/in/bryanalvarenga/",
+      "permanent": false
+    }
+  ]
+}

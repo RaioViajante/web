@@ -12,7 +12,7 @@ import { spawnSync } from "node:child_process";
 import { resolve, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const apps = ["root", "dump", "docs", "lab", "roll"];
+export const apps = ["root", "dump", "docs", "lab", "roll", "go"];
 
 // Repository-relative paths every app depends on. `pnpm-*` is the lockfile and
 // the workspace file.

@@ -9,7 +9,7 @@ import {
   securityTxtPath,
 } from "./security-txt.ts";
 
-const sites = ["root", "dump", "docs", "lab", "roll"];
+const sites = ["root", "dump", "docs", "lab", "roll", "go"];
 
 test("every host is covered", () => {
   assert.deepEqual(Object.keys(hostOrigins).sort(), [...sites].sort());

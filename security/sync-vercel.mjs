@@ -8,7 +8,7 @@ import {
 
 // Vercel needs literal headers for static Astro files. Keep those literals in
 // sync without adding a runtime, adapter, package, or build-time deployment.
-for (const site of ["docs", "lab", "roll"]) {
+for (const site of ["docs", "lab", "roll", "go"]) {
   const file = new URL(`../apps/${site}/vercel.json`, import.meta.url);
   const config = JSON.parse(await readFile(file, "utf8"));
   const expected = [{ source: "/(.*)", headers: staticHeaders(site) }];
@@ -24,7 +24,7 @@ for (const site of ["docs", "lab", "roll"]) {
 
 // security.txt is a static file in each app's public/ directory, rendered from
 // the one source in security-txt.ts. Never edit the copies by hand.
-for (const site of ["root", "dump", "docs", "lab", "roll"]) {
+for (const site of ["root", "dump", "docs", "lab", "roll", "go"]) {
   const file = new URL(
     `../apps/${site}/public${securityTxtPath}`,
     import.meta.url,

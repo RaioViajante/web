@@ -37,6 +37,18 @@ for (const site of ["root", "dump", "docs", "lab", "roll"]) {
   });
 }
 
+test("go: exactly the policy its one static page needs", () => {
+  assert.equal(
+    contentSecurityPolicy("go"),
+    "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  );
+  // Every other header is the same as on the other static apps.
+  assert.deepEqual(
+    staticHeaders("go").slice(0, -1),
+    staticHeaders("roll").slice(0, -1),
+  );
+});
+
 test("reject nonce header injection", () => {
   assert.throws(() => contentSecurityPolicy("root", "bad'; script-src *"));
 });

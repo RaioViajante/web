@@ -37,11 +37,22 @@ export const ROLL = {
   href: "https://roll.raioviajante.com",
 } as const;
 
+/**
+ * go, the short links. It only redirects (apps/go/links.json), so it is not in
+ * `SITES` and no footer, search or sitemap lists it.
+ */
+export const GO = {
+  id: "go",
+  label: "go",
+  href: "https://go.raioviajante.com",
+} as const;
+
 /** Every host deployed from this repository, for per-host HTTP policy. */
-export type HostId = SiteId | typeof ROLL.id;
+export type HostId = SiteId | typeof ROLL.id | typeof GO.id;
 export const hostOrigins: Record<HostId, string> = {
   ...siteOrigins,
   [ROLL.id]: ROLL.href,
+  [GO.id]: GO.href,
 };
 
 export const CONTACT = {

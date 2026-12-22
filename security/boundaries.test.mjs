@@ -49,7 +49,7 @@ function violations(dirs, forbidden) {
   return bad;
 }
 
-const appPackage = /^@raioviajante\/(root|dump|docs|lab|roll)(\/|$)/;
+const appPackage = /^@raioviajante\/(root|dump|docs|lab|roll|go)(\/|$)/;
 const isApp = (target) => target.startsWith("apps/") || appPackage.test(target);
 
 test("site/ imports nothing from the repository", () => {
@@ -85,7 +85,7 @@ test("seo/ and security/ import no app and only the design theme color; security
 
 test("apps never import another app", () => {
   const bad = [];
-  for (const app of ["root", "dump", "docs", "lab", "roll"]) {
+  for (const app of ["root", "dump", "docs", "lab", "roll", "go"]) {
     bad.push(
       ...violations([`apps/${app}`], (target) => {
         if (target.startsWith("apps/")) return !target.startsWith(`apps/${app}/`);
@@ -134,7 +134,7 @@ test("the person identity lives on the root origin", () => {
 });
 
 test("shared code does not hardcode a production origin outside site/", () => {
-  const literal = /["'`]https:\/\/(?:(?:dump|docs|lab|roll)\.)?raioviajante\.com/;
+  const literal = /["'`]https:\/\/(?:(?:dump|docs|lab|roll|go)\.)?raioviajante\.com/;
   const bad = [];
   // Shared code only: editorial prose and content links inside apps keep their
   // literal URLs, and the dump app derives its origin from its environment.

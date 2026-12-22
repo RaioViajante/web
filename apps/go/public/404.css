@@ -1,0 +1,19 @@
+:root {
+  color-scheme: dark;
+  font: 1rem/1.5 ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+}
+
+h1 {
+  font-size: 1rem;
+}
+
+a {
+  display: inline-block;
+  padding: 10px 0;
+  color: inherit;
+}
