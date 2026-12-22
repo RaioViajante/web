@@ -131,11 +131,11 @@ dashboard as last documented; they may have moved slightly. The current
 production state of these settings is recorded in
 [operations.md](operations.md).
 
-For every project (`raioviajante.com`, `dump`, `docs`, `lab`):
+For every project (`raioviajante.com`, `dump`, `docs`, `lab`, `roll`):
 
 1. **Root Directory.** Project → Settings → Build and Deployment → Root
-   Directory: `apps/root`, `apps/dump`, `apps/docs`, `apps/lab` as in the
-   topology table. `vercel.json` is only read from this directory.
+   Directory: `apps/root`, `apps/dump`, `apps/docs`, `apps/lab`,
+   `apps/roll` as in the topology table. `vercel.json` is only read from this directory.
 2. **Include files outside the Root Directory.** Same screen, same section,
    the checkbox "Include files outside of the Root Directory in the Build
    Step": enabled. The workspace install and the social cards need

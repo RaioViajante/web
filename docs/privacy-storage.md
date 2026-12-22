@@ -2,7 +2,9 @@
 
 A technical inventory of what the five apps do in the browser, checked against
 source, built output and a production build run locally in headless Firefox
-(WebDriver BiDi network log). It states facts only. It is not a legal
+(WebDriver BiDi network log). Roll was not in the Firefox run:
+`security/storage-inventory.test.mjs` scans its source and `e2e/roll.spec.ts`
+checks its headers in place of that. This page states facts only. It is not a legal
 assessment and says nothing about whether any consent mechanism is required;
 that decision needs review by the site owner.
 
@@ -85,8 +87,9 @@ memory, lost on reload.
 
 No analytics, telemetry, advertising, profiling or tracking-pixel code or
 dependency is present in any app, and no Vercel client-side analytics script
-appears in built output. All five apps contain ordinary links to GitHub and
-other sites; links load nothing until followed.
+appears in built output. Root, dump, docs and lab contain ordinary links
+to GitHub and other sites; roll links only to the other raioviajante sites.
+Links load nothing until followed.
 
 | App  | Third-party origin contacted by the page                            | When                         |
 | ---- | ------------------------------------------------------------------- | ---------------------------- |

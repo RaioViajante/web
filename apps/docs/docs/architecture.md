@@ -8,6 +8,7 @@ RaioViajante's internet presence is split across separate subdomains, each with 
 - **`dump.raioviajante.com`** — writing
 - **`docs.raioviajante.com`** — public technical documentation (this app)
 - **`lab.raioviajante.com`** — experiments
+- **`roll.raioviajante.com`** — photos
 
 Each subdomain is its own app in the `RaioViajante/web` monorepo and its own deployment. This app, `apps/docs`, covers only `docs.raioviajante.com`.
 
