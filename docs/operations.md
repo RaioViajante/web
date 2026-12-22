@@ -74,11 +74,11 @@ commit, not squash (see [security-maintenance.md](security-maintenance.md#codeql
 
 ## Deploy (Vercel)
 
-Vercel alone deploys; four projects with Root Directory `apps/<app>`, described
+Vercel alone deploys; five projects with Root Directory `apps/<app>`, described
 in [deployment.md](deployment.md) with the owner checklist of dashboard settings.
 A push to `main` starts a deployment for each project.
 
-- Wait for all four. A project whose Ignored Build Step finds nothing relevant
+- Wait for all five. A project whose Ignored Build Step finds nothing relevant
   shows "Canceled by Ignored Build Step"; that is the intended result, not a
   failure ([deployment.md](deployment.md#ignored-build-step)).
 - Confirm the rule on the first real pushes: a change under `packages/design`,

@@ -8,11 +8,9 @@
 | `dump.raioviajante.com` | `dump`             | `apps/dump`    | Next.js   |
 | `docs.raioviajante.com` | `docs`             | `apps/docs`    | Astro     |
 | `lab.raioviajante.com`  | `lab`              | `apps/lab`     | Astro     |
+| `roll.raioviajante.com` | `roll`             | `apps/roll`    | Astro     |
 
-- **Planned, not created yet:** `roll.raioviajante.com`, project `roll`, Root
-  Directory `apps/roll`, framework Astro. Its `vercel.json` is ready. After the
-  domain answers, add roll to the four sites' footer.
-- All four projects deploy from `RaioViajante/web`, production branch `main`.
+- All five projects deploy from `RaioViajante/web`, production branch `main`.
 - `www.raioviajante.com` redirects (308) to `raioviajante.com`.
 - Domains belong to the Vercel projects, not to the Git repository. Changing a
   project's repository or Root Directory does not move its domains.
@@ -26,7 +24,7 @@
 
 ## Build and install
 
-All four projects build from the pnpm workspace. Vercel detects pnpm 12.8.1
+All five projects build from the pnpm workspace. Vercel detects pnpm 12.8.1
 from `packageManager` and installs from the root `pnpm-lock.yaml`, using the
 install-script policy in the root `pnpm-workspace.yaml`. Each install covers
 the whole workspace; the build then runs in the project's Root Directory.
@@ -38,8 +36,8 @@ Root Directory, and it takes precedence over the same setting in the dashboard.
 
 | Key             | Value                                      | Why                                                             |
 | --------------- | ------------------------------------------ | --------------------------------------------------------------- |
-| `framework`     | `nextjs` (root, dump), `astro` (docs, lab) | Pins the framework preset the table above lists                 |
-| `ignoreCommand` | `node ../../security/vercel-ignore.mjs`    | Skips builds that cannot change the app (identical in all four) |
+| `framework`     | `nextjs` (root, dump), `astro` (docs, lab, roll) | Pins the framework preset the table above lists                 |
+| `ignoreCommand` | `node ../../security/vercel-ignore.mjs`    | Skips builds that cannot change the app (identical in all five) |
 
 Everything else the apps need is already in the repository: the Node version
 (`engines.node` in `package.json`, `.nvmrc` locally), pnpm (`packageManager`),
