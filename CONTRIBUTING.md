@@ -54,6 +54,7 @@ signals, so you do not need to run them locally.
 ## Licenses
 
 The repository is not under a single license. Code is MIT ([LICENSE](LICENSE));
-the documentation content is CC BY 4.0; posts and the artwork and character
-assets are all rights reserved. Each of those folders has its own `LICENSE`
+the documentation content is CC BY 4.0; posts, roll's photos and their texts, the
+client demos, and the artwork and character assets are all rights reserved; the
+fonts keep their own open licenses. Each of those folders has its own license
 file, and the [README](README.md) lists them.

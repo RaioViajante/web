@@ -39,7 +39,7 @@ pnpm validate
 <a href="docs/blocks.md">blocks.md</a> ···················· code and content blocks
 <a href="docs/i18n.md">i18n.md</a> ······················ english and portuguese
 <a href="docs/deployment.md">deployment.md</a> ················ how it ships
-<a href="docs/operations.md">operations.md</a> ··············· checks before and after a push
+<a href="docs/operations.md">operations.md</a> ················ checks before and after a push
 <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> ·············· setup, checks, commits
 <a href="SECURITY.md">SECURITY.md</a> ·················· reporting a vulnerability
 <a href="AGENTS.md">AGENTS.md</a> ···················· rules for whoever touches the code

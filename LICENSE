@@ -29,3 +29,4 @@ listed below, which are excluded and carry their own licenses:
   texts in `apps/roll/src/data/photos.json`
 - `apps/root/public/work/`
 - `packages/design/assets/`
+- `packages/design/fonts/`
