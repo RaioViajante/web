@@ -29,7 +29,8 @@ pnpm --filter @raioviajante/roll dev
 
 The Next.js apps (root, dump) and the Astro apps (docs, lab, roll) use the same default
 ports within each framework, so running several at once needs explicit ports.
-There is no root command that starts every app.
+There is no root command that starts every app. Go has no `dev` script: it is
+redirects that only Vercel applies, plus a static 404 page.
 
 Any app script can be run the same way, for example
 `pnpm --filter @raioviajante/dump test`. Running scripts from inside an app
@@ -44,7 +45,7 @@ NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm validate
 `validate` (the script in the root [`package.json`](../package.json)) runs
 `format:check`, `lint`, `typecheck`, `test` and `build` across the workspace,
 each only in the packages that define it, then `pnpm site:check`,
-`pnpm security:check`, `pnpm seo:check` and `pnpm commits:test`. Which package defines which script is
+`pnpm security:check`, `pnpm seo:check`, `pnpm links:test` and `pnpm commits:test`. Which package defines which script is
 the table in [`AGENTS.md`](../AGENTS.md#validation-and-git). docs, lab and roll run
 `typecheck` through `astro check`. CI runs the same install and `pnpm validate`,
 then the browser, HTTP, performance and link checks, on pull requests and pushes

@@ -1,10 +1,11 @@
 # Link and resource checks
 
 `pnpm links:check` crawls the local production builds (no DNS or internet) and
-fails on a broken internal link or first-party resource. It first runs the
-extraction and classification tests (`links/extract.test.mjs`). `pnpm
-links:external` adds an observational check of external links. Neither is part
-of `pnpm validate`.
+fails on a broken internal link or first-party resource. It first runs
+`pnpm links:test`, the tests that need no build: extraction and classification,
+relative Markdown links, and go's shortcuts against Root's links and the sites'
+route files (`links/go-links.test.mjs`). Only those are part of `pnpm validate`.
+`pnpm links:external` adds an observational check of external links.
 
 ## What is crawled
 
