@@ -7,27 +7,42 @@ import { hostOrigins } from "../site/sites.ts";
 // go's shortcuts (apps/go/links.json) against the places that own the same
 // facts. It lives here because site/ imports nothing and an app never imports
 // another app. Repository files only: no network and no build.
-// `repo` and `linkedin` have no single source in the repository to compare with,
-// so only the general rules in apps/go/tests cover them.
 const links = JSON.parse(
   readFileSync(new URL("../apps/go/links.json", import.meta.url), "utf8"),
 );
 
+// Shortcut -> its label in Root's links.
+const labels = {
+  github: "GitHub",
+  code: "Video Source Code",
+  gist: "Gist",
+  yt: "YouTube",
+  ig: "Instagram",
+  x: "X",
+  tiktok: "TikTok",
+  spotify: "Spotify",
+  letterboxd: "Letterboxd",
+  pinterest: "Pinterest",
+  hf: "Hugging Face",
+  kaggle: "Kaggle",
+};
+
+// No single source in the repository to compare with: only the general rules in
+// apps/go/tests cover these.
+const unsourced = ["repo", "linkedin"];
+
+test("every shortcut has a source to compare with, or is listed as having none", () => {
+  const origins = Object.values(hostOrigins);
+  for (const [slug, destination] of Object.entries(links))
+    assert.ok(
+      slug in labels ||
+        unsourced.includes(slug) ||
+        origins.includes(new URL(destination).origin),
+      `${slug}: add it to labels or to unsourced`,
+    );
+});
+
 test("profile shortcuts match Root's links", () => {
-  const labels = {
-    github: "GitHub",
-    code: "Video Source Code",
-    gist: "Gist",
-    yt: "YouTube",
-    ig: "Instagram",
-    x: "X",
-    tiktok: "TikTok",
-    spotify: "Spotify",
-    letterboxd: "Letterboxd",
-    pinterest: "Pinterest",
-    hf: "Hugging Face",
-    kaggle: "Kaggle",
-  };
   for (const [slug, label] of Object.entries(labels)) {
     const profile = profileLinks.find((link) => link.label === label);
     assert.ok(profile, `Root has no link labelled ${label}`);

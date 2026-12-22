@@ -11,7 +11,8 @@
 | `roll.raioviajante.com` | `roll`             | `apps/roll`    | Astro     |
 | `go.raioviajante.com`   | `go`               | `apps/go`      | None      |
 
-- All six projects deploy from `RaioViajante/web`, production branch `main`.
+- Each project deploys from `RaioViajante/web`, production branch `main`. Which
+  ones are live is recorded in [operations.md](operations.md).
 - `www.raioviajante.com` redirects (308) to `raioviajante.com`.
 - Domains belong to the Vercel projects, not to the Git repository. Changing a
   project's repository or Root Directory does not move its domains.
@@ -176,7 +177,8 @@ Per project:
 
 After changing any of these settings, or setting up a new project:
 
-8. **Verify.** Check each site's sitemap, robots, social images, host 404,
+8. **Verify.** For go, use its own list in
+   [operations.md](operations.md#first-deploy-live-checks). For the others, check each site's sitemap, robots, social images, host 404,
    cross-origin search index, the icons and manifest, and that a commit
    touching only `packages/design` rebuilds all six projects while a commit
    touching only `apps/docs` rebuilds only docs (Project → Deployments shows

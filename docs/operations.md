@@ -78,7 +78,7 @@ Vercel alone deploys; six projects with Root Directory `apps/<app>`, described
 in [deployment.md](deployment.md) with the owner checklist of dashboard settings.
 A push to `main` starts a deployment for each project.
 
-- Wait for all six. A project whose Ignored Build Step finds nothing relevant
+- Wait for all six (five until the go project exists). A project whose Ignored Build Step finds nothing relevant
   shows "Canceled by Ignored Build Step"; that is the intended result, not a
   failure ([deployment.md](deployment.md#ignored-build-step)).
 - Confirm the rule on the first real pushes: a change under `packages/design`,
