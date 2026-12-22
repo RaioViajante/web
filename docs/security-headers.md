@@ -153,7 +153,7 @@ The inspected public client was downloaded from
 
 ## Validation and limits
 
-Run with Node 24.20.0 and pnpm 12.8.1:
+Run with Node 24.20.0 and pnpm 12.30.1:
 
 ```sh
 NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm -r build

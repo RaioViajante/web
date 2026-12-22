@@ -30,7 +30,7 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
   and stable internal ids (`contentId`, route keys) stay English. See
   `docs/i18n.md`.
 - Inspect relevant code and docs before editing. Preserve unrelated owner edits.
-- pnpm 12.8.1 only, Node 24 from `.nvmrc`. One workspace and root lockfile;
+- pnpm 12.30.1 only, Node 24 from `.nvmrc`. One workspace and root lockfile;
   change the lockfile only through pnpm. Prefer named filters from the root.
 - Scope dependency changes to the task. Do not unify intentional version
   differences. Packages with install scripts need workspace `allowBuilds` entries.
