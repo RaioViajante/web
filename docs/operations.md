@@ -2,8 +2,8 @@
 
 The runbook for shipping and maintaining the five sites and the short links. It lists procedures and
 the order to follow them in, and links to the document that explains each check.
-The repository, GitHub checks and the Vercel projects of the five sites have been run and
-verified in production; go has not been deployed yet. "First push" and "First deploy" below record what was
+The repository, GitHub checks and the six Vercel projects have been run and
+verified in production, go since 2026-12-22. "First push" and "First deploy" below record what was
 inspected then and remain the checklist for repeating that on a new setup.
 
 This page is the one place that records the current production and deployment
@@ -78,7 +78,7 @@ Vercel alone deploys; six projects with Root Directory `apps/<app>`, described
 in [deployment.md](deployment.md) with the owner checklist of dashboard settings.
 A push to `main` starts a deployment for each project.
 
-- Wait for all six (five until the go project exists). A project whose Ignored Build Step finds nothing relevant
+- Wait for all six. A project whose Ignored Build Step finds nothing relevant
   shows "Canceled by Ignored Build Step"; that is the intended result, not a
   failure ([deployment.md](deployment.md#ignored-build-step)).
 - Confirm the rule on the first real pushes: a change under `packages/design`,
@@ -117,11 +117,12 @@ Go (`go.raioviajante.com`) only redirects, so only the headers and security.txt
 items above apply to it. Check too, with `curl -sI`:
 
 - `/` and a shortcut such as `/github` answer 307 with the right `location`;
-- `/github/` reaches the same destination;
+- `/github/` answers 308 to `/github`;
 - an unknown path answers **404** with the page from `public/404.html`, and
   `/404.css` answers 200;
-- the security headers are present on the 404 page and on a redirect. Vercel's
-  documentation does not say whether they apply to redirects: record what is seen.
+- the security headers are present on the 404 page. Redirects do not get them:
+  Vercel answers those with only its own `Strict-Transport-Security:
+  max-age=63072000` (seen on 2026-12-23), which is expected.
 
 HSTS preload: the header carries the `preload` token, but submitting the domain to
 the preload list is a separate decision. Evaluate it only once every subdomain is

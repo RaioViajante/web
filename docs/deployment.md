@@ -165,19 +165,24 @@ For every project (`raioviajante.com`, `dump`, `docs`, `lab`, `roll`, `go`):
    and Deployment → Ignored Build Step: if a command was set by hand, set it
    back to the default (Automatic) so the repository is the only source. It is
    overridden by `vercel.json` either way.
+6. **Node.js version.** Project → Settings → Build and Deployment → Node.js
+   Version: `24.x`. A new project starts on Vercel's default, which may be newer.
+   The app's `engines.node` overrides this setting: `24.x` pins it, while `>=24`
+   takes the newest major Vercel offers (26.x on 2026-12-23, in the build logs of
+   root and roll).
 
 Per project:
 
-6. **docs: `VERCEL_DEEP_CLONE`.** No longer required. Earlier versions read git
+7. **docs: `VERCEL_DEEP_CLONE`.** No longer required. Earlier versions read git
    history for a last-updated date; docs now uses only explicit `lastUpdated`
    frontmatter. If the variable is already set it is harmless and can stay.
-7. **dump: `NEXT_PUBLIC_SITE_URL`.** `dump` → Settings → Environment
+8. **dump: `NEXT_PUBLIC_SITE_URL`.** `dump` → Settings → Environment
    Variables → keep `NEXT_PUBLIC_SITE_URL` = `https://dump.raioviajante.com`
    for Production (Preview may be left unset).
 
 After changing any of these settings, or setting up a new project:
 
-8. **Verify.** For go, use its own list in
+9. **Verify.** For go, use its own list in
    [operations.md](operations.md#first-deploy-live-checks). For the others, check each site's sitemap, robots, social images, host 404,
    cross-origin search index, the icons and manifest, and that a commit
    touching only `packages/design` rebuilds all six projects while a commit
