@@ -26,7 +26,6 @@ export function GET() {
     { key: "projects-stucco" as const, label: "case Stucco." },
     { key: "projects-quadra" as const, label: "case Quadra" },
     { key: "projects-order-up" as const, label: "case Order Up!" },
-    { key: "cv" as const, label: "currículo" },
   ];
   const entries: SearchEntry[] = pages.map(({ key, label }, index) => ({
     site: "root",

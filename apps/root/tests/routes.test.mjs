@@ -88,7 +88,6 @@ test("English paths are unprefixed and unchanged", () => {
   assert.deepEqual(english, {
     home: "/",
     about: "/about",
-    cv: "/cv",
     projects: "/projects",
     "projects-all": "/projects/all",
     "projects-stucco": "/projects/stucco",
@@ -167,7 +166,6 @@ test("the shipped Portuguese pages include the translated This Site route", () =
       "/pt",
       "/pt/about",
       "/pt/contact",
-      "/pt/cv",
       "/pt/gallery",
       "/pt/privacy",
       "/pt/projects",
@@ -199,7 +197,6 @@ test("Root participation activates only its published Portuguese routes", () => 
   for (const key of [
     "home",
     "about",
-    "cv",
     "projects",
     "projects-all",
     "projects-stucco",
@@ -231,7 +228,6 @@ test("rollback disables Root participation while its Portuguese routes stay publ
       "/pt",
       "/pt/about",
       "/pt/contact",
-      "/pt/cv",
       "/pt/gallery",
       "/pt/privacy",
       "/pt/projects",
