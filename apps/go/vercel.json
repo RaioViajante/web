@@ -146,11 +146,6 @@
       "source": "/repo",
       "destination": "https://github.com/RaioViajante/web",
       "permanent": false
-    },
-    {
-      "source": "/linkedin",
-      "destination": "https://www.linkedin.com/in/bryanalvarenga/",
-      "permanent": false
     }
   ]
 }

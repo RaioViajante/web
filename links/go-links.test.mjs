@@ -28,8 +28,8 @@ const labels = {
 };
 
 // No single source in the repository to compare with: only the general rules in
-// apps/go/tests cover these.
-const unsourced = ["repo", "linkedin"];
+// apps/go/tests cover it.
+const unsourced = ["repo"];
 
 test("every shortcut has a source to compare with, or is listed as having none", () => {
   const origins = Object.values(hostOrigins);
