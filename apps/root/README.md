@@ -44,7 +44,7 @@ details.
 
 ## Local development
 
-Use Node.js 24 or newer and pnpm 12.30.1.
+Use Node.js 24 and pnpm 12.30.1.
 
 ```sh
 pnpm install

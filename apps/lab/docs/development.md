@@ -2,7 +2,7 @@
 
 ## Requirements
 
-Node.js 24 or newer, pnpm (recorded in `package.json`).
+Node.js 24, pnpm (recorded in `package.json`).
 
 ## Commands
 

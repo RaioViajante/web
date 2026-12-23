@@ -167,9 +167,8 @@ For every project (`raioviajante.com`, `dump`, `docs`, `lab`, `roll`, `go`):
    overridden by `vercel.json` either way.
 6. **Node.js version.** Project → Settings → Build and Deployment → Node.js
    Version: `24.x`. A new project starts on Vercel's default, which may be newer.
-   The app's `engines.node` overrides this setting: `24.x` pins it, while `>=24`
-   takes the newest major Vercel offers (26.x on 2026-12-23, in the build logs of
-   root and roll).
+   The app's `engines.node` overrides this setting: write `24.x`, never
+   `>=24`, which takes the newest major Vercel offers.
 
 Per project:
 
