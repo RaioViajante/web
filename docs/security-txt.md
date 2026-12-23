@@ -1,63 +1,80 @@
 # security.txt
 
-Each production host serves a static [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)
-file at `/.well-known/security.txt`:
+the contact file every host serves at `/.well-known/security.txt`.<br>
+format: [RFC 9116](https://www.rfc-editor.org/rfc/rfc9116).
 
-- `https://raioviajante.com/.well-known/security.txt`
-- `https://dump.raioviajante.com/.well-known/security.txt`
-- `https://docs.raioviajante.com/.well-known/security.txt`
-- `https://lab.raioviajante.com/.well-known/security.txt`
-- `https://roll.raioviajante.com/.well-known/security.txt`
-- `https://go.raioviajante.com/.well-known/security.txt`
+## hosts
 
-Fields: `Contact` (`mailto:mail@raioviajante.com`), `Expires`,
-`Preferred-Languages: en, pt` and a per-host `Canonical`. No `Encryption`,
-`Acknowledgments`, `Policy` or `Hiring` field is published because no such
-destination exists. This file is a contact channel only; it states no policy,
-response time or guarantee.
+```
+https://raioviajante.com/.well-known/security.txt
+https://dump.raioviajante.com/.well-known/security.txt
+https://docs.raioviajante.com/.well-known/security.txt
+https://lab.raioviajante.com/.well-known/security.txt
+https://roll.raioviajante.com/.well-known/security.txt
+https://go.raioviajante.com/.well-known/security.txt
+```
 
-## Source and generation
+## fields
 
-`security/security-txt.ts` is the only source: shared field values, the renderer
-and the validator. `node security/sync-vercel.mjs` writes
-`apps/<app>/public/.well-known/security.txt` for all six apps. Those files are
-generated and committed; do not edit them by hand. Next.js and Astro both copy
-`public/` verbatim, and go serves it directly, so the file is static in every app and needs no route,
-rendering change or runtime code.
+```
+Contact ················ mailto:mail@raioviajante.com
+Expires ················ 2027-10-01T00:00:00Z
+Preferred-Languages ···· en, pt
+Canonical ·············· the host's own URL
+```
 
-## Expiry
+`Expires` is a fixed timestamp, never generated per request. There is no `Encryption`,
+`Acknowledgments`, `Policy` or `Hiring` field because no such destination exists. The file
+is a contact channel only; it states no policy, response time or guarantee.
 
-RFC 9116 requires exactly one `Expires` and recommends less than a year ahead.
-The value is a fixed timestamp (currently `2027-10-01T00:00:00Z`), never
-generated per request.
+## source
 
-`pnpm security:check` (part of `pnpm validate`) enforces both the RFC and
-stricter repository rules. Tests are in `security/security-txt.test.mjs`.
+```
+security/security-txt.ts ·········· the only source: values, renderer, validator
+security/sync-vercel.mjs ·········· writes the six files
+security/security-txt.test.mjs ···· tests
+apps/<app>/public/.well-known/ ···· generated and committed; do not edit by hand
+```
 
-RFC 9116 (checked against the published text): `Contact` and `Expires` are
-required; `Contact` and `Canonical` may repeat; `Expires` and
-`Preferred-Languages` must not; `Expires` should be less than a year ahead; the
-file must be under `/.well-known/`, served over HTTPS as `text/plain` with
-`charset=utf-8`; lines end in LF or CRLF.
+The files are static in every app: no route, rendering change or runtime code.
 
-Repository rules, not RFC requirements: every host publishes the same single
-`Contact` and `Preferred-Languages` and its own `Canonical` (optional in the
-RFC); LF endings only; `Expires` in UTC `Z` form; at least 30 days remaining;
-at most 366 days ahead (an approximation of the RFC's "less than a year"); and
-the committed files must equal the generated output. Adding a second `Contact`
-is RFC-valid but needs a source and validator change here.
+## rules
 
-## Renewal
+`pnpm security:check` (part of `pnpm validate`) enforces the field, format and expiry
+rules. Serving over HTTPS with the right type is a live check.
+
+| Rule                  | RFC 9116                                                  | This repository, stricter                              |
+| --------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
+| `Contact`             | required, may repeat                                      | the same single one on every host                      |
+| `Expires`             | required, exactly one, should be under a year ahead       | UTC `Z` form, at least 30 days left, at most 366 ahead |
+| `Preferred-Languages` | at most one                                               | required, the same on every host                       |
+| `Canonical`           | optional, may repeat                                      | required, the host's own URL                           |
+| Line endings          | LF or CRLF                                                | LF only                                                |
+| Location and type     | under `/.well-known/`, HTTPS, `text/plain; charset=utf-8` | committed files equal the generated output             |
+
+366 days approximates the RFC's "less than a year". A second `Contact` is valid in the
+RFC but needs a source and validator change here.
+
+## renewal
 
 1. Move `expires` in `security/security-txt.ts` forward, under one year.
 2. Run `node security/sync-vercel.mjs`, then `pnpm security:check`.
 3. Commit the source and the six generated files, and deploy.
 
-The guard only runs when validation runs, so renew when it first fails rather
-than waiting for the deadline.
+The guard only runs when validation runs, so renew when it first fails (30 days before
+`Expires`) rather than waiting for the deadline.
 
-The RFC requires `Content-Type: text/plain; charset=utf-8`. Local previews
-return `text/plain; charset=UTF-8` from Next and `text/plain` without a charset
-from Astro preview, so the Vercel response is what counts: the live check is
-part of [operations.md](operations.md). Add explicit header configuration only if
-a host ever serves it without the charset.
+## content type
+
+The RFC requires `Content-Type: text/plain; charset=utf-8`. Locally, Next returns
+`text/plain; charset=UTF-8` and Astro preview returns `text/plain` with no charset, so
+only the Vercel response counts: check it live. Add header configuration only if a host
+ever serves the file without the charset.
+
+## read next
+
+<pre>
+<a href="operations.md">operations.md</a> ·············· the live check and the renewal date
+<a href="security-maintenance.md">security-maintenance.md</a> ···· the weekly expiry check
+<a href="../SECURITY.md">SECURITY.md</a> ················ reporting a vulnerability
+</pre>

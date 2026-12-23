@@ -1,24 +1,47 @@
-# Content
+# content
 
-## Real experiments
+what an experiment may claim, where each one comes from, and how it is numbered.
 
-Every experiment must be grounded in actual project code, tests, artifacts, or explicitly framed design research. An unfinished project is welcome; invented functionality is not. Browser reproductions must stay faithful to their referenced revision and must not imply that a project's unimplemented scheduler, compiler, runtime, or other planned feature exists.
+## what belongs here
 
-The initial collection was published in Lab on 2026-09-13:
+Every experiment is grounded in real project code, tests or artifacts, or is openly a
+teaching model. An unfinished project is welcome; invented functionality is not. A
+reproduction stays faithful to its pinned revision. A page never implies that a
+project's unimplemented scheduler, compiler or runtime exists.
 
-| ID  | Experiment               | Status | Provenance                                                                                                             |
-| --- | ------------------------ | ------ | ---------------------------------------------------------------------------------------------------------------------- |
-| 007 | image compression lab    | active | Mochifile `f674bf1`: the problem and its image-engine notes as inspiration; real browser encoding, no Mochifile engine |
-| 006 | tiny language playground | active | yanawa `7fd082e`: syntax and compiler-architecture notes; yanawa has no compiler, so this is an educational subset     |
-| 005 | pathfinding playground   | active | none: a teaching implementation written for the Lab; no source project or revision                                     |
-| 004 | scheduler simulator      | active | Orbit `2967494`: job settings (retries, timeout) as inspiration; teaching model, no Orbit scheduler exists             |
-| 003 | boot sector              | done   | x86-os-experiment `e966889`: actual assembly and documented BIOS output                                                |
-| 002 | execution states         | active | Orbit `cd97666`: Execution lifecycle rules and domain tests                                                            |
-| 001 | filename classifier      | active | Sweep `3544d36`: final-extension classifier and tests                                                                  |
+## the experiments
 
-Every experiment has an English and a Brazilian Portuguese version. The
-Portuguese versions are authored by hand, keep the English `contentId` (the
-experiment `id`) and `originalLocale: en`, and live at independent slugs:
+001 to 003 were published on 2026-09-13, 004 to 007 on 2026-10-30.
+
+| ID  | Experiment               | Status | Fidelity    | Provenance                                                                                                             |
+| --- | ------------------------ | ------ | ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 007 | image compression lab    | active | runs here   | Mochifile `f674bf1`: the problem and its image-engine notes as inspiration; real browser encoding, no Mochifile engine |
+| 006 | tiny language playground | active | simulated   | yanawa `7fd082e`: syntax and compiler-architecture notes; yanawa has no compiler, so this is an educational subset     |
+| 005 | pathfinding playground   | active | runs here   | none: a teaching implementation written for the Lab; no source project or revision                                     |
+| 004 | scheduler simulator      | active | simulated   | Orbit `2967494`: job settings (retries, timeout) as inspiration; teaching model, no Orbit scheduler exists             |
+| 003 | boot sector              | done   | source only | x86-os-experiment `e966889`: actual assembly and documented BIOS output                                                |
+| 002 | execution states         | active | simulated   | Orbit `cd97666`: Execution lifecycle rules and domain tests                                                            |
+| 001 | filename classifier      | active | runs here   | Sweep `3544d36`: final-extension classifier and tests                                                                  |
+
+What the first three reproduce, and what they do not:
+
+- **001** reproduces Python 3.14 POSIX suffix behavior, lowercases the suffix and applies
+  Sweep's category sets. It does not inspect files.
+- **002** reproduces the domain guards: cancellation from queued or running, nonblank
+  failure messages, and no success or failure rule on integer exit codes. Timestamps are
+  browser samples. No command runs and no state persists.
+- **003** shows real assembly excerpts with comments omitted, and attributes the result
+  to the project's learning notes. No generated machine bytes, no emulator.
+
+004 to 007 have their own pages: [scheduler](scheduler-simulator.md),
+[pathfinding](pathfinding-playground.md), [language](tiny-language-playground.md) and
+[compression](image-compression-lab.md).
+
+## languages
+
+Every experiment has an English and a Brazilian Portuguese version. The Portuguese one
+is written by hand, keeps the `contentId` (the experiment `id`) and `originalLocale: en`,
+and has its own slug:
 
 | ID  | English slug               | Portuguese slug             |
 | --- | -------------------------- | --------------------------- |
@@ -30,82 +53,80 @@ experiment `id`) and `originalLocale: en`, and live at independent slugs:
 | 002 | `execution-states`         | `estados-de-execucao`       |
 | 001 | `filename-classifier`      | `classificador-de-arquivos` |
 
-Stable facts (`id`, `project`, `revision`, `created`, `source`, `status`,
-`fidelity`, `surface`) are inherited from the English record and checked by
-`validateExperiments`; only the authored text differs. The `created` value
-describes the experiment, not when a translation was published.
+- `id`, `project`, `revision`, `created`, `source`, `status`, `fidelity` and `surface` are
+  inherited from the English record and checked by `validateExperiments`. Only the
+  authored text differs.
+- Visible labels are never raw keys. `status` and `fidelity` go through
+  `src/lib/copy.ts`. `created` is a long date in the page's locale.
+- Fidelity and related rows live in `src/data/experiment-content.ts`. A related row that
+  points to an English page, such as the learning notes, says so in words ("em inglês")
+  and carries `hreflang="en"`. An English title is marked `lang="en"`.
+- Both languages render `notes` (the pinned revision and the page's limits) under
+  Fidelity.
 
-Visible labels and strings are never raw keys. `status` and `fidelity` render
-through the locale catalog (`src/lib/copy.ts`), `created` renders as a long
-date in the page locale with the ISO value in `<time datetime>`, and the
-fidelity and related rows of each surface live in
-`src/data/experiment-content.ts`. Related rows that point to English pages
-(the learning notes and the Dump posts the rows deliberately keep in English)
-say so in words ("em inglês"),
-carry `hreflang="en"` and mark the English title with `lang="en"`.
+Technical identifiers stay exact in both languages: Orbit's status values (`QUEUED`,
+`RUNNING`, ...) and field names, Sweep's categories (`Images`, `Documents`, `Archives`,
+`Other`), assembly, registers, hex values and revisions.
 
-Technical identifiers stay exact in both languages: Orbit's status values
-(`QUEUED`, `RUNNING`, ...) and field names, Sweep's category values (`Images`,
-`Documents`, `Archives`, `Other`), assembly, registers, hex values and
-revisions. The Portuguese classifier shows translated display names for the
-categories in the table and in the live summary (`Imagens`, `Documentos`,
-`Arquivos compactados`, `Outros`, the names the published page has always
-used), while the destination preview keeps Sweep's real folder name
-(`~/Downloads/Images/...`), with that folder segment marked `lang="en"`. The
-classification logic only ever sees the identifiers. Operation names (`start`, `succeed`, `fail`, `cancel`) are Orbit's
-method names: Portuguese buttons and messages use verbs ("iniciar",
-"concluir com sucesso", "falhar", "cancelar") and the transition table shows
-the identifier next to the verb.
+- The Portuguese classifier shows translated category names (`Imagens`, `Documentos`,
+  `Arquivos compactados`, `Outros`). The destination keeps Sweep's real folder
+  (`~/Downloads/Images/...`), marked `lang="en"`. The logic only sees the identifiers.
+- `start`, `succeed`, `fail` and `cancel` are Orbit's method names. Portuguese buttons and
+  messages use verbs ("iniciar", "concluir com sucesso", "falhar", "cancelar"), and the
+  transition table shows the identifier next to the verb.
 
-Both languages render an experiment's `notes` (provenance: the pinned revision
-and the limits of the page) under Fidelity. The English pages did not between
-the shared-design migration and this localization, although the notes were
-always in the record; see [i18n.md](i18n.md).
+## numbering
 
-The classifier reproduces Python 3.14 POSIX suffix behavior, lowercases the suffix, and applies Sweep's category sets. It does not inspect files. Execution states reproduces the domain guards, including cancellation from queued/running, nonblank failure messages, and no success/failure restriction on integer exit-code values. Its timestamps are browser samples; no commands run or state persists. The boot page uses real assembly excerpts with comments omitted and attributes its result to the learning notes. It contains no generated machine bytes or emulator.
+- Ids are sequential from `001`, with at least three digits. Earlier demonstration numbers
+  were design fixtures.
+- A published experiment keeps its number forever. Never reuse one. A revision does not
+  change it.
+- Keep the data array highest number first; the home page uses that order.
+- `created` is the experiment's original Lab date, not the source commit's date or the
+  date a translation went live. It never supplies `lastmod` or `dateModified`.
+- `done` describes the bounded Lab experiment, not its source project.
 
-## Numbering and publication
+## content model
 
-The earlier demonstration numbers were design fixtures. Real numbering starts at `001`.
+Fields of `src/data/experiments.ts`:
 
-- Assign sequential IDs and display at least three digits.
-- Once published, a real experiment keeps its number forever. Never reuse it.
-- Revisions do not change an experiment's number.
-- Keep the data array in newest/highest-number-first order; the homepage uses that order.
-- `created` records the experiment's original Lab date, not the source project's commit date or the date a translation went live. It is not a document lifecycle date and never supplies `lastmod` or `dateModified`.
-- Source revisions belong in provenance notes separately.
-- `done` describes the bounded Lab experiment, not completion of its originating project.
+```text
+id, slug ····························· permanent number and route
+contentId, locale, originalLocale ···· identity of the work and this version
+title, description ··················· home page copy
+status ······························· active, done or archived
+project, revision ···················· pinned provenance; 005 has no revision
+fidelity ····························· runs here, simulated or source only
+created ······························ Lab publication date
+source ······························· optional public repository URL
+what, notes ·························· purpose, boundaries, provenance; notes are optional
+titlePlural ·························· optional, for a translated title that is a plural
+surface ······························ optional key of the interactive bench
+```
 
-## Experiment content model
+There is no database, CMS or plugin registry. Keep the approved shell and the shared
+content column.
 
-`src/data/experiments.ts` contains the typed content array:
+## source links
 
-- `id`, `slug` — permanent display number and route identity.
-- `title`, `description` — homepage copy.
-- `status` — `active`, `done`, or `archived`.
-- `project`, `revision`, `fidelity` — pinned provenance and browser fidelity.
-- `created` — Lab publication date.
-- `source` — optional, publicly accessible repository URL.
-- `what`, optional `notes` — purpose, boundaries, and provenance.
-- `surface` — optional key selecting a bespoke Astro component.
+- Check a link without signing in before publishing it. Omit `source` when the repository
+  is not public; never substitute a fake destination. Private evidence can support an
+  approved experiment without being exposed.
+- Keep the revision visible in the notes. When behavior changes, recheck the source and
+  its tests and update the provenance deliberately.
+- On 2026-12-23 the five source repositories answered 200 without signing in. 005 has no
+  source link because it has no source project.
 
-No database, CMS, or plugin registry is needed. Keep the approved shell and shared content column intact.
+## retired fixtures
 
-## Source links
+The parser, cron and filesystem-classifier demonstration routes were removed without
+redirects. The design export's demonstrations are historical reference, not features.
 
-Check intended links without authentication before publishing them. Omit `source` when the repository is not publicly accessible; never substitute a fake destination. Local evidence can support approved experiment content without exposing additional private source material.
+## page titles
 
-On 2026-09-13, unauthenticated requests returned 200 for the Sweep and x86-os-experiment repositories and 404 for Orbit, so only the first two rendered source links. On 2026-10-07 the Orbit repository and its pinned revision `cd97666` returned 200 unauthenticated, and execution states now renders its source link too. The boot page's revision-specific assembly and learning-note links also returned 200.
+```text
+home ·········· lab — things may break.
+experiment ···· <experiment title> — lab
+```
 
-Keep the referenced revision visible in notes. When changing behavior, recheck the source and tests and update provenance deliberately.
-
-## Retired fixtures
-
-The old parser, cron, and filesystem-classifier fixture routes are removed without redirects. The boot-sector slug now contains the real source experiment. References to the design export's demonstrations describe historical visual reference material, not current functionality.
-
-## Page title convention
-
-- Homepage: `lab — things may break.`
-- Experiment: `<experiment title> — lab`
-
-`src/lib/site.ts` owns the existing convention; content changes do not redefine it.
+`src/lib/site.ts` owns the pattern. Content changes do not redefine it.

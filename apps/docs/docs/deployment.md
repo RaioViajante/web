@@ -1,9 +1,13 @@
-# Deployment
+# deployment
 
-docs.raioviajante.com is deployed by its own Vercel project, `docs`, from the
-`RaioViajante/web` monorepo with `apps/docs` as the Root Directory. Astro's
-static output (`dist/`) is what gets served.
+how docs.raioviajante.com ships.
 
-The shared production topology, build settings, and Ignored Build Step are
-documented in the repository-level
-[deployment guide](../../../docs/deployment.md).
+```text
+vercel project ···· docs
+repository ········ RaioViajante/web
+root directory ···· apps/docs
+output ············ dist/, static files from Astro
+```
+
+The topology, build settings and Ignored Build Step are shared by every app and
+described in the [deployment guide](../../../docs/deployment.md).

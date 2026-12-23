@@ -1,6 +1,9 @@
-# Deployment
+# deployment
 
-## Production topology
+how the six Vercel projects are set up, and when each one rebuilds.<br>
+what is live, and what was checked, is in [operations.md](operations.md).
+
+## projects
 
 | Domain                  | Vercel project     | Root Directory | Framework |
 | ----------------------- | ------------------ | -------------- | --------- |
@@ -9,195 +12,144 @@
 | `docs.raioviajante.com` | `docs`             | `apps/docs`    | Astro     |
 | `lab.raioviajante.com`  | `lab`              | `apps/lab`     | Astro     |
 | `roll.raioviajante.com` | `roll`             | `apps/roll`    | Astro     |
-| `go.raioviajante.com`   | `go`               | `apps/go`      | None      |
+| `go.raioviajante.com`   | `go`               | `apps/go`      | none      |
 
-- Each project deploys from `RaioViajante/web`, production branch `main`. Which
-  ones are live is recorded in [operations.md](operations.md).
+- Every project deploys from `RaioViajante/web`, production branch `main`.
 - `www.raioviajante.com` redirects (308) to `raioviajante.com`.
-- Domains belong to the Vercel projects, not to the Git repository. Changing a
-  project's repository or Root Directory does not move its domains.
-- Each project uses its app directory as Root Directory, with "Include files
-  outside the Root Directory in the Build Step" enabled.
-- Install and build commands use Vercel's detection. Each app's
-  `vercel.json` sets the framework and the Ignored Build Step (see
-  below), plus security headers for the static apps (Astro and go); settings Vercel cannot read from the repository are in the
-  [owner checklist](#owner-checklist-vercel-dashboard).
+- Domains belong to the Vercel projects, not to the Git repository. Changing a project's
+  repository or Root Directory does not move its domains.
 - DNS for `raioviajante.com` is managed in Cloudflare.
 
-## Build and install
+## build and install
 
-Five projects build from the pnpm workspace; go installs and builds nothing
-([below](#go)). Vercel detects pnpm 12.30.1
-from `packageManager` and installs from the root `pnpm-lock.yaml`, using the
-install-script policy in the root `pnpm-workspace.yaml`. Each install covers
-the whole workspace; the build then runs in the project's Root Directory.
+Vercel detects pnpm from `packageManager` and installs the whole workspace from the root
+`pnpm-lock.yaml`, with the install-script policy in `pnpm-workspace.yaml`. The app's
+`build` script then runs in its Root Directory. Install and build commands are not
+overridden, on purpose. Go is the exception: it installs and builds nothing.
 
-## Configuration in the repository
+Social images are generated at build time from the shared fonts, artwork and tokens. No
+external image service or secret is involved.
 
-Each app has an `apps/<app>/vercel.json`. Vercel reads it from the project's
-Root Directory, and it takes precedence over the same setting in the dashboard.
+## vercel.json
 
-| Key             | Value                                            | Why                                                             |
-| --------------- | ------------------------------------------------ | --------------------------------------------------------------- |
-| `framework`     | `nextjs` (root, dump), `astro` (docs, lab, roll), `null` (go) | Pins the framework preset the table above lists                 |
-| `ignoreCommand` | `node ../../security/vercel-ignore.mjs`          | Skips builds that cannot change the app (identical in all six) |
+Each app has an `apps/<app>/vercel.json`. Vercel reads it from the Root Directory, and it
+wins over the same setting in the dashboard.
 
-Everything else the apps need is already in the repository: the Node version
-(`engines.node` in `package.json`, `.nvmrc` locally), pnpm (`packageManager`),
-install-script policy (`pnpm-workspace.yaml`), and dump's redirects and headers
-(`apps/dump/next.config.mjs`). Install and build commands are deliberately not
-overridden; Vercel's detection runs `pnpm install` at the workspace root and
-the app's `build` script. Go is the exception.
+```
+framework ········ nextjs (root, dump), astro (docs, lab, roll), null (go)
+ignoreCommand ···· node ../../security/vercel-ignore.mjs, the same in all six
+headers ·········· security headers for docs, lab, roll and go
+```
+
+- `node security/sync-vercel.mjs` generates the headers; `pnpm security:check` checks them.
+- Root and dump set headers in their Next config, where dump's redirects live too.
 
 ### go
 
-`apps/go` has no dependencies and no build, so its `vercel.json` sets an empty
-`installCommand` (Vercel skips the install) and serves `public/` as it is. The
-rest of the file is:
+`apps/go` has no dependencies and no build. Its `vercel.json` also sets:
 
+- `installCommand`: empty, so Vercel skips the install. `outputDirectory` is `public`,
+  served as it is.
 - `redirects`: generated from `apps/go/links.json` by
-  `pnpm --filter @raioviajante/go sync`; a test keeps the two equal.
-  `permanent: false` is a 307 on Vercel, so a destination can change later.
+  `pnpm --filter @raioviajante/go sync`; a test keeps the two equal. `permanent: false` is
+  a 307 on Vercel, so a destination can change later.
 - `trailingSlash: false`: `/github/` is sent to `/github` instead of missing.
-- `headers`: generated by `node security/sync-vercel.mjs`, like the Astro apps.
 
-## Ignored Build Step
+## ignored build step
 
-Every project skips builds for commits that do not affect it. Each
-`vercel.json` holds the same short command, and the logic lives in one tested
-script:
+Every project skips builds for commits that do not affect it. Each `vercel.json` holds the
+same command, and the logic lives in one tested script:
 
 ```json
 "ignoreCommand": "node ../../security/vercel-ignore.mjs"
 ```
 
-This is Vercel's "Run my Node script" form. Vercel runs the command in the
-project's Root Directory (`apps/<app>`) and reads the exit code: `1` continues
-the build and `0` cancels it ([project settings](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)).
-The script is named after that: it returns **1 to build, 0 to skip**. It needs
-only Node and git, because it runs before dependencies are installed.
+Vercel runs it in the project's Root Directory before dependencies are installed, so it
+needs only Node and git. The exit code decides: **1 builds, 0 skips**
+([Vercel's rule](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)).
 
-`security/vercel-ignore.mjs` works out the app from the working directory
-(`apps/<name>` only) and compares `VERCEL_GIT_PREVIOUS_SHA` (the commit of the
-project's last successful deployment) with `HEAD`, so every commit in a push is
-taken into account. It skips only when `git diff --quiet` proves nothing changed
-in:
+The script compares `VERCEL_GIT_PREVIOUS_SHA`, the commit of the project's last successful
+deployment, with `HEAD`, so every commit in a push counts. It skips only when git proves
+nothing changed in:
 
-- `apps/<app>`: the app itself, and no other app;
-- `package.json`: workspace scripts and package-manager metadata;
-- `pnpm-*`: the lockfile (dependencies) and the workspace file (membership and install-script policy);
-- `packages/design`: the shared package every app but go consumes;
-- `security`: header builders, security.txt, and the ignore script itself, so changing the rule rebuilds everything;
-- `seo`: shared metadata, sitemap, robots and manifest helpers, `SeoHead`, and JSON-LD builders;
-- `site`: the canonical origins and contact constants.
+```
+apps/<app> ········· the app itself, and no other app
+package.json ······· workspace scripts and package-manager metadata
+pnpm-* ············· the lockfile and the workspace file
+packages/design ···· the shared package
+security ··········· headers, security.txt, and this script: a new rule rebuilds all
+seo ················ metadata, sitemap, robots, manifest and JSON-LD helpers
+site ··············· canonical origins and contact constants
+```
 
-Everything else fails open to **build**: a missing, malformed or unknown
-previous SHA, a previous commit that is not in Vercel's clone (shallow clones
-are common), an unrecognizable working directory, or a `git diff` error. A
-skipped deployment is the costly mistake, so anything the script cannot trust
-builds. There is no command-length limit to manage: add a shared path to
-`sharedPaths` in the script, and `security/vercel-ignore.test.mjs` proves each
-path rebuilds every app.
+- **Anything doubtful builds:** a missing, malformed or unknown previous SHA, a previous
+  commit that is not in the clone (shallow clones are common), an unrecognizable working
+  directory, or a git error. A wrongly skipped deployment is the costly mistake.
+- A shared path rebuilds all six projects, even an app that does not use it: go does not
+  use `packages/design`, and roll takes only its reduced-motion helper.
+- Changes only under `docs/`, in the root README or in other apps skip a project.
+- **When an app starts using a new shared folder, add it to `sharedPaths` in the script
+  first**, so a shared change can never skip one of its consumers.
 
-Changes only under `docs/`, other apps or the root README skip every project
-that they do not touch. When another app starts consuming a shared package or
-folder, add its path to `sharedPaths` first, so a shared change can never skip
-one of its consumers.
+`security/vercel-ignore.test.mjs` runs the real script in throwaway git repositories and
+covers each rule above. It proves the script, not how Vercel evaluates the setting; that is
+confirmed on real deployments ([operations.md](operations.md)).
 
-Other documentation: [security-headers.md](security-headers.md),
-[security-txt.md](security-txt.md), [privacy-storage.md](privacy-storage.md),
-[network-origins.md](network-origins.md), [seo.md](seo.md),
-[browser-checks.md](browser-checks.md), [performance.md](performance.md),
-[links.md](links.md), [ci.md](ci.md) and
-[security-maintenance.md](security-maintenance.md). Astro header literals are
-generated with `node security/sync-vercel.mjs` and checked by
-`pnpm security:check`.
+## environment
 
-### Verification
+Environment variables cannot live in `vercel.json`, so they are set in the dashboard.
+Dashboard values cannot be read from the repository.
 
-`security/vercel-ignore.test.mjs` runs the real script in throwaway git
-repositories shaped like this one: a change in one app builds only that app;
-each shared path builds every app; unrelated paths and no change skip; and an
-absent, empty, malformed, injected-looking or unknown previous SHA, a git
-failure or a wrong working directory all build. The old inline command was
-compared with the script over 13 previous commits (including a zero and a
-malformed SHA) for the four apps of that time, with identical results.
+- **dump:** `NEXT_PUBLIC_SITE_URL` in Production sets the canonical origin. Without it dump
+  falls back to `VERCEL_PROJECT_PRODUCTION_URL`
+  ([development.md](development.md#environment-variables)).
+- **The other projects** need no custom variables.
 
-This proves the script, not how Vercel's dashboard evaluates the setting; that
-is confirmed on real deployments, recorded in [operations.md](operations.md).
+## owner checklist (vercel dashboard)
 
-## Environment
-
-Environment variables cannot be declared in `vercel.json`, so they live in
-the dashboard (see the checklist). dump uses `NEXT_PUBLIC_SITE_URL` in the
-Production environment to set its canonical origin (see
-[development](development.md#environment-variables)); without it dump falls
-back to `VERCEL_PROJECT_PRODUCTION_URL`. docs no longer needs
-`VERCEL_DEEP_CLONE`: its "last updated" dates come only from explicit
-`lastUpdated: "YYYY-MM-DD"` frontmatter, never from git history, and are
-omitted without it. Root, lab and roll do not use custom environment variables.
-Dashboard values cannot be read from the repository; whether they have been
-checked is recorded in [operations.md](operations.md).
-
-## Owner checklist (Vercel dashboard)
-
-Only what cannot live in the repository. Screen names follow the Vercel
-dashboard as last documented; they may have moved slightly. The current
-production state of these settings is recorded in
-[operations.md](operations.md).
+Only what cannot live in the repository. Screen names follow the dashboard as last
+documented and may have moved slightly.
 
 For every project (`raioviajante.com`, `dump`, `docs`, `lab`, `roll`, `go`):
 
-1. **Root Directory.** Project → Settings → Build and Deployment → Root
-   Directory: `apps/root`, `apps/dump`, `apps/docs`, `apps/lab`,
-   `apps/roll`, `apps/go` as in the topology table. `vercel.json` is only read from this directory.
-2. **Include files outside the Root Directory.** Same screen, same section,
-   the checkbox "Include files outside of the Root Directory in the Build
-   Step": enabled. The workspace install and the social cards need
-   `packages/design` and the root lockfile, and every project's Ignored Build
-   Step runs `security/vercel-ignore.mjs`.
-3. **Production branch.** Project → Settings → Git (or Environments →
-   Production → Branch Tracking): `main`.
-4. **Domains.** Project → Settings → Domains: the domain from the topology
-   table, and for `raioviajante.com` the `www.raioviajante.com` redirect (308)
-   to `raioviajante.com`. DNS stays in Cloudflare.
-5. **Clear the old Ignored Build Step (optional).** Project → Settings → Build
-   and Deployment → Ignored Build Step: if a command was set by hand, set it
-   back to the default (Automatic) so the repository is the only source. It is
-   overridden by `vercel.json` either way.
-6. **Node.js version.** Project → Settings → Build and Deployment → Node.js
-   Version: `24.x`. A new project starts on Vercel's default, which may be newer.
-   The app's `engines.node` overrides this setting: write `24.x`, never
-   `>=24`, which takes the newest major Vercel offers.
+1. **Root Directory.** Settings → Build and Deployment → Root Directory: as in the
+   [projects](#projects) table. `vercel.json` is only read from this directory.
+2. **Include files outside of the Root Directory in the Build Step.** Same section:
+   enabled. The workspace install, the social images and the Ignored Build Step need files
+   outside the app.
+3. **Production branch.** Settings → Git (or Environments → Production → Branch Tracking):
+   `main`.
+4. **Domains.** Settings → Domains: as in the table, and for `raioviajante.com` the
+   `www.raioviajante.com` redirect (308) to `raioviajante.com`. DNS stays in Cloudflare.
+5. **Old Ignored Build Step (optional).** Settings → Build and Deployment: if a command was
+   set by hand, set it back to Automatic. `vercel.json` overrides it either way.
+6. **Node.js version.** Settings → Build and Deployment: `24.x`. A new project starts on
+   Vercel's default, which may be newer. The app's `engines.node` overrides this setting:
+   write `24.x`, never `>=24`, which takes the newest major Vercel offers. `apps/docs` has
+   no `engines.node` of its own, so check its setting in particular.
 
 Per project:
 
-7. **docs: `VERCEL_DEEP_CLONE`.** No longer required. Earlier versions read git
-   history for a last-updated date; docs now uses only explicit `lastUpdated`
-   frontmatter. If the variable is already set it is harmless and can stay.
-8. **dump: `NEXT_PUBLIC_SITE_URL`.** `dump` → Settings → Environment
-   Variables → keep `NEXT_PUBLIC_SITE_URL` = `https://dump.raioviajante.com`
-   for Production (Preview may be left unset).
+7. **docs: `VERCEL_DEEP_CLONE`.** Not needed: "last updated" dates come only from explicit
+   `lastUpdated` frontmatter, never from git history. Harmless if still set.
+8. **dump: `NEXT_PUBLIC_SITE_URL`.** Settings → Environment Variables: keep
+   `https://dump.raioviajante.com` for Production. Preview may be left unset.
 
-After changing any of these settings, or setting up a new project:
+After changing a setting, or setting up a new project:
 
-9. **Verify.** For go, use its own list in
-   [operations.md](operations.md#first-deploy-live-checks). For the others, check each site's sitemap, robots, social images, host 404,
-   cross-origin search index, the icons and manifest, and that a commit
-   touching only `packages/design` rebuilds all six projects while a commit
-   touching only `apps/docs` rebuilds only docs (Project → Deployments shows
-   "Canceled by Ignored Build Step" for the others).
+9. **Verify.** For go, use its list in
+   [operations.md](operations.md#first-deploy-live-checks). For the others, check the
+   sitemap, robots, social images, host 404, cross-origin search index, icons and manifest.
+   Then check that a commit touching only `packages/design` rebuilds all six projects, and
+   one touching only `apps/docs` rebuilds only docs (Deployments shows "Canceled by Ignored
+   Build Step" for the others).
 
-## Shared packages
+Passing checks locally does not mean anything was deployed.
 
-`packages/design` (`@raioviajante/design`) is consumed by every app but go
-(roll takes only its reduced-motion helper). A commit that changes only
-`packages/design` still rebuilds all six projects, because the Ignored Build Step watches it.
+## read next
 
-## Metadata build assets
-
-Social PNGs are generated at build time using shared fonts, artwork and tokens.
-Keep "Include files outside the Root Directory" enabled for all projects.
-There is no external image service or new secret. After deploying, verify each
-site’s sitemap, robots, social images, host 404 and cross-origin search index.
-No deployment is implied by local validation.
+<pre>
+<a href="operations.md">operations.md</a> ·········· production state, live checks
+<a href="security-headers.md">security-headers.md</a> ···· what the headers are
+<a href="ci.md">ci.md</a> ·················· what runs before a merge
+</pre>

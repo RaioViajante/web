@@ -1,45 +1,58 @@
-# Production origin
+# production origin
 
-**Canonical `dump` origin: `https://dump.raioviajante.com`**
+where dump lives and which setting decides its URLs.<br>
+the canonical origin is `https://dump.raioviajante.com`.
 
-The apex `raioviajante.com` and `www.raioviajante.com` belong to the root app's Vercel project, not to this one. This project owns only the `dump` subdomain.
+## how the origin is chosen
 
-Origin resolution is centralized in `lib/site.ts` (`resolveSiteUrl()`), priority order:
+`resolveSiteUrl()` in `lib/site.ts` takes the first one that is set:
 
-1. `NEXT_PUBLIC_SITE_URL` — set to `https://dump.raioviajante.com` in Vercel (below).
-2. `VERCEL_PROJECT_PRODUCTION_URL` — Vercel's automatic `*.vercel.app` host, used only if the explicit var is unset.
-3. `http://localhost:3000` — local development fallback; no production domain required to develop locally.
+1. `NEXT_PUBLIC_SITE_URL`: `https://dump.raioviajante.com` in production.
+2. `VERCEL_PROJECT_PRODUCTION_URL`: Vercel's automatic production host.
+3. `http://localhost:3000`: local development.
 
-`metadataBase`, `alternates.canonical`, Open Graph URLs, the RSS feed, and the sitemap all derive from `site.url` / `absoluteUrl()` — there is no second place that builds URLs, so setting the one environment variable is sufficient.
+Metadata, canonicals, Open Graph URLs, structured data, the feeds' links,
+`robots.txt` and the sitemap all derive from `site.url` or `absoluteUrl()`. That
+one variable is enough; do not build URLs anywhere else.
+`tests/site-origin.test.ts` checks the order and the production output.
 
-## Vercel configuration
+Two deliberate exceptions:
 
-- Vercel project `dump`, deployed from the `RaioViajante/web` monorepo with `apps/dump` as the Root Directory. Deployments come from Vercel's Git integration on `main`; see the repository-level [deployment guide](../../../docs/deployment.md).
-- Custom domain `dump.raioviajante.com` added and verified.
-- `NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com` set on the **Production** environment only.
-- Live at the canonical origin since `RaioViajante/dump#23`, before the monorepo migration.
+- RSS GUIDs use the fixed production host from `site/`, whatever the build or
+  deploy host, so they never change (`lib/rss-identity.ts`).
+- The site-level Open Graph data in `app/layout.tsx` has no `url`, and the layout
+  sets no canonical. An inherited one would point every page at the home page.
+
+## Vercel
+
+```text
+project ··········· dump
+root directory ···· apps/dump
+deploys from ······ main of RaioViajante/web, by Vercel's Git integration
+domain ············ dump.raioviajante.com, added and verified
+environment ······· NEXT_PUBLIC_SITE_URL, on Production only
+```
+
+The apex `raioviajante.com` and `www` belong to root's project, not to this one.
 
 ## Cloudflare DNS
 
-Configured and live, in the `raioviajante.com` zone:
+The record in the `raioviajante.com` zone:
 
-| Field        | Value                                                                                             |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| Type         | CNAME                                                                                             |
-| Name         | `dump`                                                                                            |
-| Target       | `1d6a74d940b03953.vercel-dns-017.com.` (the project-specific value Vercel's domain-add flow gave) |
-| Proxy status | DNS only                                                                                          |
-| TTL          | Auto                                                                                              |
+```text
+type ············ CNAME
+name ············ dump
+target ·········· 1d6a74d940b03953.vercel-dns-017.com.
+proxy status ···· DNS only
+TTL ············· Auto
+```
 
-This record belongs to dump. The apex (`raioviajante.com`) and `www` records serve the root app and are not part of this project.
+The target is the project-specific value Vercel gave when the domain was added.
 
-## What's already correct in the app (no code changes needed)
+## read next
 
-Verified during this issue — all of the following already resolve exclusively through `site.url` / `absoluteUrl()`, so once the environment variable above is set in Vercel, no further code changes are required:
-
-- `app/layout.tsx` — `metadataBase: new URL(site.url)`, site-level Open Graph (deliberately has no `url`, so it doesn't force every page's OG url to the homepage).
-- `app/posts/[slug]/page.tsx` — `alternates.canonical` and per-post `openGraph.url`, both relative paths resolved against `metadataBase`.
-- `lib/rss.ts` / `app/rss.xml/route.ts` — channel `<link>`, `atom:link` (feed self-URL), and every item's `<link>`/`<guid>` via `absoluteUrl()`.
-- `app/sitemap.ts` — every entry via `absoluteUrl()`.
-
-Confirmed by building locally with `NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com`: rendered `<head>` canonical/OG tags, `rss.xml`, and `sitemap.xml` all resolve to `https://dump.raioviajante.com/...` with zero `localhost` occurrences in any user-facing output. The remaining `localhost` strings in the build are Next.js's own framework runtime (private-hostname regexes, dev-server fallbacks) — not app content.
+<pre>
+<a href="../../../docs/deployment.md">deployment.md</a> ····· how every app ships
+<a href="../../../docs/development.md#environment-variables">development.md</a> ···· the variable, locally
+<a href="../../../docs/operations.md">operations.md</a> ····· checks before and after a push
+</pre>
