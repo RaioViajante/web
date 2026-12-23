@@ -33,6 +33,8 @@ export function GET() {
       "/projects/order-up",
       "Own product: online ordering and a kitchen display for restaurants",
     ],
+    // "Résumé" is here to be found: search reads titles and descriptions.
+    ["cv", "/cv", "Résumé of Bryan Alvarenga, Java Full-Stack Developer"],
   ].map(([title, href, description], index) => ({
     site: "root",
     locale: DEFAULT_LOCALE,

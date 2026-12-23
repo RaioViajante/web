@@ -9,6 +9,7 @@ Internal routes:
 
 - `/` — home
 - `/about` — personal introduction
+- `/cv` — the owner's CV, which prints as one A4 sheet; `/resume` redirects here
 - `/projects` — projects
 - `/projects/all` — every project, by kind
 - `/projects/stucco` — a written-up client case
