@@ -54,7 +54,7 @@ test("site shortcuts match the production origins", () => {
   for (const site of ["dump", "docs", "lab", "roll"])
     assert.equal(links[site], hostOrigins[site], site);
   assert.equal(links.rss, `${hostOrigins.dump}/rss.xml`);
-  for (const page of ["projects", "setup", "contact"])
+  for (const page of ["projects", "setup", "contact", "cv"])
     assert.equal(links[page], `${hostOrigins.root}/${page}`);
 });
 
@@ -78,6 +78,6 @@ test("every shortcut to a page of ours has a route file", () => {
     );
     checked.push(slug);
   }
-  for (const slug of ["rss", "projects", "setup", "contact"])
+  for (const slug of ["rss", "projects", "setup", "contact", "cv"])
     assert.ok(checked.includes(slug), slug);
 });

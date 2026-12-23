@@ -1,7 +1,7 @@
 # Architecture
 
 Root is a Next.js application deployed independently at `raioviajante.com`.
-It owns `/`, `/about`, `/projects`, `/projects/all`, the cases
+It owns `/`, `/about`, `/cv`, `/projects`, `/projects/all`, the cases
 `/projects/stucco`, `/projects/quadra` and `/projects/order-up`, `/contact`, `/gallery`,
 `/this-site`, `/setup`, `/search`, `/privacy`, and `/terms`, and serves the
 cases' static demos under `/work/`. Dump, docs, lab and roll are separate apps at
@@ -23,6 +23,9 @@ cache refreshes on a subsequent visit. A small
 known-post list keeps the page populated if the feed is temporarily unavailable.
 This is a read-only integration; publishing still happens in dump.
 
+`/resume` and `/pt/resume` redirect permanently to the CV (`routeAliases` in
+`lib/routes.ts`, read by `next.config.ts`).
+
 ## Portuguese tree (pt-BR)
 
 Root publishes a partial Portuguese tree and participates in Portuguese through
@@ -30,9 +33,9 @@ Root publishes a partial Portuguese tree and participates in Portuguese through
 [docs/i18n.md](../../../docs/i18n.md).
 
 - **Route registry.** `lib/routes.ts` declares which pages exist in which
-  locale (every page: Home, About, Projects, All projects, the three cases,
+  locale (every page: Home, About, CV, Projects, All projects, the three cases,
   Contact, Gallery, This Site, Setup, Terms, Privacy and Search in Portuguese
-  at `/pt`, `/pt/about`, `/pt/projects`, `/pt/projects/all`,
+  at `/pt`, `/pt/about`, `/pt/cv`, `/pt/projects`, `/pt/projects/all`,
   `/pt/projects/stucco`, `/pt/projects/quadra`, `/pt/projects/order-up`,
   `/pt/contact`, `/pt/gallery`,
   `/pt/this-site`, `/pt/setup`,

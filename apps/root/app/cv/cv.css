@@ -1,0 +1,322 @@
+/*
+ * The CV (components/CvPage.tsx). On screen it is the About page's parts plus
+ * the jobs; about.css holds the rest. In print only `.cv-sheet` remains.
+ */
+
+.cv-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  margin-top: -30px;
+  padding-bottom: 42.24px;
+}
+
+.cv-intro p {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: 14px;
+}
+
+.cv-print {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch);
+  padding: 0 8px 0 20px;
+  border: 1px solid var(--table-rule);
+  border-radius: 999px;
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: border-color var(--ease-nav) ease;
+}
+
+.cv-print:hover,
+.cv-print:focus-visible {
+  border-color: var(--fg-2);
+}
+
+.cv-print:hover .about-arrow,
+.cv-print:focus-visible .about-arrow {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.cv-job {
+  margin: 0 0 30px 66px;
+}
+
+.cv-job__head {
+  display: flex;
+  align-items: baseline;
+  gap: 13.2px;
+}
+
+.cv-job h3 {
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--weight-heading);
+}
+
+.cv-job__period {
+  color: var(--fg-2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.rv-section p.cv-job__context {
+  margin: 0 0 6px;
+  color: var(--fg-3);
+  font-size: 13.5px;
+}
+
+.cv-job ul {
+  max-width: 60ch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-job li {
+  position: relative;
+  margin-bottom: 4px;
+  padding-left: 18px;
+  color: var(--block-notes);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.cv-job li::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: var(--fg-3);
+}
+
+.cv-sheet {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .cv-job {
+    margin-left: 0;
+  }
+  .cv-job__head {
+    flex-direction: column;
+    gap: 0;
+  }
+  .cv-job__head .rv-leader__dots {
+    display: none;
+  }
+  .cv-job__period {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-print {
+    transition: none;
+  }
+}
+
+/*
+ * The sheet. Next keeps a page's stylesheet after a client navigation, so
+ * everything here is scoped to a document that has the sheet, and the page
+ * size is a named page: printing any other page is unaffected.
+ */
+@page cv {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html:has(.cv-sheet),
+  html:has(.cv-sheet) body {
+    background: var(--paper);
+    color-scheme: light;
+  }
+
+  body:has(.cv-sheet) :is(.rv-skip, .rv-sound, .rv-sidebar, .rv-footer),
+  .cv-screen {
+    display: none;
+  }
+
+  body:has(.cv-sheet) :is(.rv-shell, .rv-main, .rv-column, main) {
+    display: block;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cv-sheet {
+    page: cv;
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: 210mm;
+    height: 297mm;
+    padding: 54px 60px 0;
+    overflow: hidden;
+    background: var(--paper);
+    color: var(--paper-ink);
+    font-size: 10.5px;
+    font-weight: 400;
+    line-height: 1.55;
+    print-color-adjust: exact;
+  }
+
+  .cv-sheet__quiet {
+    color: var(--paper-ink-3);
+    font-weight: 400;
+  }
+
+  .cv-sheet__name {
+    margin-top: 8px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .cv-sheet__headline {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .cv-sheet__contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 14px;
+    margin-top: 12px;
+    font-size: 9.5px;
+  }
+
+  .cv-sheet__heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 26px 0 12px;
+    font-weight: 700;
+    text-transform: lowercase;
+  }
+
+  .cv-sheet__heading::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--paper-ink);
+  }
+
+  .cv-sheet__summary {
+    max-width: 66ch;
+    margin: 0;
+    color: var(--paper-ink-2);
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+
+  .cv-commit {
+    position: relative;
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    padding-bottom: 13px;
+  }
+
+  .cv-commit::before {
+    content: "";
+    position: absolute;
+    top: 11px;
+    bottom: -2px;
+    left: 4px;
+    border-left: 1.5px solid var(--paper-ink);
+  }
+
+  .cv-commit:last-child::before {
+    bottom: 6px;
+    border-left-color: var(--paper-ink-3);
+    border-left-style: dotted;
+  }
+
+  .cv-commit__mark {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    width: 10px;
+    height: 14px;
+    background: var(--paper);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .cv-commit__head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .cv-commit__period {
+    color: var(--paper-ink-3);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .cv-commit__title {
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .cv-commit ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cv-commit li {
+    position: relative;
+    margin-top: 2px;
+    padding-left: 14px;
+    color: var(--paper-ink-2);
+  }
+
+  .cv-commit li::before {
+    content: "+";
+    position: absolute;
+    left: 0;
+    color: var(--paper-ink-3);
+  }
+
+  .cv-sheet__skills {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    margin-bottom: 3px;
+  }
+
+  .cv-sheet__skills > :first-child {
+    text-transform: lowercase;
+  }
+
+  .cv-sheet__columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .cv-sheet__foot {
+    position: absolute;
+    right: 60px;
+    bottom: 34px;
+    left: 60px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--paper-ink-3);
+    font-size: 9.5px;
+  }
+}

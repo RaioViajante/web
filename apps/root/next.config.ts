@@ -4,6 +4,7 @@ import {
   staticHeaders,
   workHeaders,
 } from "../../security/headers";
+import { routeAliases } from "./lib/routes";
 
 const nextConfig: NextConfig = {
   // Preserve the repository's hand-maintained agent instructions.
@@ -21,9 +22,10 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // Next serves no directory indexes, and the demo's relative paths need a
-    // URL inside its folder, so a rewrite of the bare path would break them.
     return [
+      ...routeAliases.map((alias) => ({ ...alias, permanent: true })),
+      // Next serves no directory indexes, and the demo's relative paths need a
+      // URL inside its folder, so a rewrite of the bare path would break them.
       {
         source: "/work/stucco",
         destination: "/work/stucco/index.html",
