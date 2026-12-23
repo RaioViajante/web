@@ -1,10 +1,11 @@
 # Browser storage and third parties
 
-A technical inventory of what the five apps do in the browser, checked against
+A technical inventory of what the six apps do in the browser, checked against
 source, built output and a production build run locally in headless Firefox
 (WebDriver BiDi network log). Roll was not in the Firefox run:
 `security/storage-inventory.test.mjs` scans its source and `e2e/roll.spec.ts`
-checks its headers in place of that. This page states facts only. It is not a legal
+checks its headers in place of that. Go runs no script and stores nothing: it
+redirects or shows a static 404 page. This page states facts only. It is not a legal
 assessment and says nothing about whether any consent mechanism is required;
 that decision needs review by the site owner.
 
@@ -97,6 +98,7 @@ Links load nothing until followed.
 | docs | none                                                                | —                            |
 | lab  | none                                                                | —                            |
 | roll | none                                                                | —                            |
+| go   | none                                                                | —                            |
 | dump | `giscus.app`, and `github.githubassets.com` inside the giscus frame | only after the comments load |
 
 Search's "everywhere" scope fetches the public search indexes of the other

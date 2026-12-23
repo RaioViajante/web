@@ -67,8 +67,8 @@ jobs:
           COMMITS_AFTER: ${{ github.sha }}
 
       # format:check, lint, typecheck, test, build, security:check (headers,
-      # security.txt, storage and origin policy, workflow policy), seo:check and
-      # the commit-message tooling tests.
+      # security.txt, storage and origin policy, workflow policy), seo:check,
+      # links:test and the commit-message tooling tests.
       - name: Validate
         run: pnpm validate
 

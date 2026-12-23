@@ -89,7 +89,7 @@ test("a change inside an app rebuilds that app and only that app", () =>
   withFixture((f) => {
     f.change("apps/docs/index.txt");
     assert.equal(f.run("docs", f.base).status, BUILD);
-    for (const other of ["root", "dump", "lab", "roll"]) {
+    for (const other of ["root", "dump", "lab", "roll", "go"]) {
       assert.equal(f.run(other, f.base).status, SKIP, other);
     }
   }));

@@ -59,7 +59,7 @@ test("giscus is the only third-party script and loads from one place", async () 
 });
 
 test("no analytics or telemetry dependency is installed", async () => {
-  for (const app of ["root", "dump", "docs", "lab", "roll"]) {
+  for (const app of ["root", "dump", "docs", "lab", "roll", "go"]) {
     const pkg = JSON.parse(
       await readFile(
         new URL(`../apps/${app}/package.json`, import.meta.url),

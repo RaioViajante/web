@@ -8,6 +8,7 @@ file at `/.well-known/security.txt`:
 - `https://docs.raioviajante.com/.well-known/security.txt`
 - `https://lab.raioviajante.com/.well-known/security.txt`
 - `https://roll.raioviajante.com/.well-known/security.txt`
+- `https://go.raioviajante.com/.well-known/security.txt`
 
 Fields: `Contact` (`mailto:mail@raioviajante.com`), `Expires`,
 `Preferred-Languages: en, pt` and a per-host `Canonical`. No `Encryption`,
@@ -19,9 +20,9 @@ response time or guarantee.
 
 `security/security-txt.ts` is the only source: shared field values, the renderer
 and the validator. `node security/sync-vercel.mjs` writes
-`apps/<app>/public/.well-known/security.txt` for all five apps. Those files are
+`apps/<app>/public/.well-known/security.txt` for all six apps. Those files are
 generated and committed; do not edit them by hand. Next.js and Astro both copy
-`public/` verbatim, so the file is static in every app and needs no route,
+`public/` verbatim, and go serves it directly, so the file is static in every app and needs no route,
 rendering change or runtime code.
 
 ## Expiry
@@ -50,7 +51,7 @@ is RFC-valid but needs a source and validator change here.
 
 1. Move `expires` in `security/security-txt.ts` forward, under one year.
 2. Run `node security/sync-vercel.mjs`, then `pnpm security:check`.
-3. Commit the source and the five generated files, and deploy.
+3. Commit the source and the six generated files, and deploy.
 
 The guard only runs when validation runs, so renew when it first fails rather
 than waiting for the deadline.

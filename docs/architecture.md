@@ -27,6 +27,9 @@ app has its own purpose, framework, and production deployment.
   table, one page each, and notes. It has its own design, is English only and
   has no search, so it is not in `SITES`; `site/sites.ts` describes it as `ROLL`
   and the shared footer of the four sites lists it last.
+- **`apps/go`** — personal short links at `go.raioviajante.com`: temporary
+  redirects in `vercel.json`, generated from `apps/go/links.json`, and one static
+  404 page. It is `GO` in `site/sites.ts`, not in `SITES`, and no site lists it.
 
 The sites link to one another by their full URLs. None of them implements
 another site as a local route.
@@ -50,6 +53,7 @@ another site as a local route.
 | docs | Astro (plain content collection) |
 | lab  | Astro                            |
 | roll | Astro, no UI framework           |
+| go   | None: Vercel redirects           |
 
 The split follows what each site needs. There is no goal of converging on one
 framework.
@@ -130,6 +134,8 @@ Roll keeps its own visual identity (see [its rules](../apps/roll/AGENTS.md)). It
 imports only the reduced-motion helper from the design package, and
 `security/boundaries.test.mjs` holds it to that.
 
+Go has no design to share: its 404 page is plain HTML with a few lines of CSS.
+
 Play is intentionally allowed its own visual identity. When it joins the
 repository, it must not automatically inherit the shared RaioViajante design
 package.
@@ -145,7 +151,7 @@ package.
 
 ## Deployment topology
 
-One Git repository feeds five Vercel projects. Each project builds only its own
+One Git repository feeds six Vercel projects. Each project builds only its own
 app directory:
 
 ```text
@@ -153,7 +159,9 @@ RaioViajante/web (main)
 ├── apps/root ──▶ Vercel project raioviajante.com ──▶ raioviajante.com
 ├── apps/dump ──▶ Vercel project dump             ──▶ dump.raioviajante.com
 ├── apps/docs ──▶ Vercel project docs             ──▶ docs.raioviajante.com
-└── apps/lab  ──▶ Vercel project lab              ──▶ lab.raioviajante.com
+├── apps/lab  ──▶ Vercel project lab              ──▶ lab.raioviajante.com
+├── apps/roll ──▶ Vercel project roll             ──▶ roll.raioviajante.com
+└── apps/go   ──▶ Vercel project go               ──▶ go.raioviajante.com
 ```
 
 See [deployment](deployment.md) for the operational details.

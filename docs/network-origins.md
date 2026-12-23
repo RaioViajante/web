@@ -15,7 +15,8 @@ not the same, and the lists are not identical (CSP also names things such as
 actually contacted).
 
 Roll is not in this policy. It contacts only its own origin, which its CSP and
-`e2e/roll.spec.ts` hold.
+`e2e/roll.spec.ts` hold. Go is not either: its one page loads only its own
+stylesheet, which its CSP and `apps/go/tests` hold.
 
 ## Classes
 
