@@ -295,7 +295,7 @@ copy in `lib/about.ts`, `lib/contact.ts` and `ptAbout` / `ptContact`.
   out), the four places, "Right now" (each project's status from the projects
   copy, so it never disagrees with the cards), his tools as plain pills, a
   link to Setup and life away from the screen. It ends with the one
-  invitation card on Root outside the CV, to Contact. On phones each leader row becomes
+  invitation card on Root, to Contact. On phones each leader row becomes
   name over note.
 - **Contact** (`components/ContactPage.tsx`, `ContactMail.tsx`) opens with its title (typed like every page title, `docs/design-system.md`), the "Hi!" sticker and
   "Open to new projects" as a word with a gray mark. The email card writes
@@ -311,21 +311,6 @@ copy in `lib/about.ts`, `lib/contact.ts` and `ptAbout` / `ptContact`.
   thumbs-up that appears on copy, the one peeking with a cat) are cells of
   the gallery's sheet, decorative and without shadows; the cards carry no
   glyph icons, by the design rules.
-
-### CV
-
-`components/CvPage.tsx`, with the owner's approved text in `lib/cv.ts` and
-`ptCv`. It is not in the sidebar; search, the sitemap and `llms.txt` list it.
-
-- **On screen** it is the About page's parts: leader rows, plain pills and the
-  closing invitation to Contact, plus the jobs and the print button
-  (`components/PrintButton.tsx`, which calls `window.print()`).
-- **In print** the page is replaced by a separate sheet with the same copy: one
-  white A4 page with the experience drawn as a commit graph. Its colors are the
-  `--paper` tokens, used nowhere else. `app/cv/cv.css` scopes every print rule
-  to a document that has the sheet, because Next keeps a page's stylesheet
-  after a client navigation. The sheet clips what does not fit, so after a
-  change to the text run `e2e/cv.spec.ts`, which measures the room left.
 
 The supplied Gallery export in the local `reference/` directory is the visual and
 interaction specification for this redesign. It is locally excluded from Git; its

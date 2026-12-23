@@ -10,7 +10,6 @@ import type { LocaleId } from "../../../site/locales.ts";
 export type RouteKey =
   | "home"
   | "about"
-  | "cv"
   | "projects"
   | "projects-all"
   | "projects-stucco"
@@ -29,7 +28,6 @@ export type RoutePaths = Partial<Record<LocaleId, string>>;
 export const routes: Record<RouteKey, RoutePaths> = {
   home: { en: "/", "pt-BR": "/pt" },
   about: { en: "/about", "pt-BR": "/pt/about" },
-  cv: { en: "/cv", "pt-BR": "/pt/cv" },
   projects: { en: "/projects", "pt-BR": "/pt/projects" },
   "projects-all": { en: "/projects/all", "pt-BR": "/pt/projects/all" },
   "projects-stucco": {
@@ -52,12 +50,6 @@ export const routes: Record<RouteKey, RoutePaths> = {
   privacy: { en: "/privacy", "pt-BR": "/pt/privacy" },
   search: { en: "/search", "pt-BR": "/pt/search" },
 };
-
-/** Other words people type for a page; next.config.ts redirects them for good. */
-export const routeAliases = [
-  { source: "/resume", destination: routes.cv.en! },
-  { source: "/pt/resume", destination: routes.cv["pt-BR"]! },
-] as const;
 
 /**
  * Static demos served from public/, one language each. They are not pages:

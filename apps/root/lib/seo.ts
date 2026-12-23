@@ -17,11 +17,6 @@ const english: Record<RouteKey, { title: string; description: string }> = {
     description:
       "About RaioViajante, curiosity, computing and building things independently.",
   },
-  cv: {
-    title: "cv",
-    description:
-      "CV of Bryan Alvarenga, Java Full-Stack Developer · Spring Boot and React.",
-  },
   projects: {
     title: "projects",
     description:

@@ -1,6 +1,6 @@
 // Root's Portuguese (pt-BR) editorial copy. App-owned and manually authored:
 // the shared UI strings live in packages/design's catalog. Only pages that ship
-// in Portuguese appear here (Home, About, CV, Projects, All projects, the Stucco.,
+// in Portuguese appear here (Home, About, Projects, All projects, the Stucco.,
 // Quadra and Order Up! cases, Contact,
 // Gallery, This site, Setup, Terms, Privacy, Search and the 404). The legal documents' bodies live
 // in their pages, beside the English originals. Names, handles, the email
@@ -8,7 +8,6 @@
 
 import { aboutNow, toolsUnder, type AboutCopy } from "./about.ts";
 import type { ContactCopy } from "./contact.ts";
-import { cvContacts, type CvCopy } from "./cv.ts";
 import type { GalleryCopy } from "./gallery.ts";
 import type { ProjectsCopy } from "./projects.ts";
 import type { OrderUpCopy } from "./order-up.ts";
@@ -45,11 +44,6 @@ export const ptPageSeo: Partial<
     title: "sobre",
     description:
       "Sobre RaioViajante: curiosidade, computação e a construção independente de coisas.",
-  },
-  cv: {
-    title: "currículo",
-    description:
-      "Currículo de Bryan Alvarenga, Desenvolvedor Java Full Stack · Spring Boot e React.",
   },
   projects: {
     title: "projetos",
@@ -116,8 +110,6 @@ export const ptPageSeo: Partial<
 export const ptSearchDescriptions: Partial<Record<RouteKey, string>> = {
   home: "Casa pessoal e últimos textos",
   about: "Sobre RaioViajante",
-  // "CV" is here to be found: the title says "currículo".
-  cv: "CV de Bryan Alvarenga, Desenvolvedor Java Full Stack",
   projects: "Projetos e trabalhos",
   "projects-all": "Todos os projetos, por tipo",
   "projects-stucco": "Case: site e marca para um estúdio de gesso",
@@ -1909,118 +1901,4 @@ export const ptOrderUpCopy: OrderUpCopy = {
   },
   cta: "Tem um projeto assim? Escreva para",
   backAll: "Voltar para projetos",
-};
-
-/** The CV, in the owner's approved words. */
-export const ptCv: CvCopy = {
-  label: "CURRÍCULO",
-  name: "Bryan Alvarenga",
-  headline: "Desenvolvedor Java Full Stack · Spring Boot e React",
-  location: "São Paulo, Brasil",
-  print: "Imprimir ou salvar em PDF",
-  contact: { heading: "Contato", rows: cvContacts },
-  summary: {
-    heading: "Resumo",
-    text: "Desenvolvedor full stack com Java, Spring Boot e React, com dois anos de desenvolvimento web como freelancer e experiência atual em sistemas corporativos para a administração pública. Busco vagas de back-end com Java e Spring, ou full stack com Java e React.",
-  },
-  experience: {
-    heading: "Experiência",
-    order: "mais recente primeiro",
-    jobs: [
-      {
-        title: "Desenvolvedor Java Full Stack",
-        context: "empresa de software para gestão pública",
-        period: "nov 2026 – hoje",
-        highlights: [
-          "APIs REST em Java e Spring Boot para sistemas de administração pública com regras de negócio densas.",
-          "Front-ends em React com PrimeReact nos projetos novos, e em JSF com PrimeFaces nos sistemas legados.",
-          "Persistência com JPA e Hibernate sobre PostgreSQL e Oracle; SQL escrito à mão.",
-          "Código legado: rastrear defeitos, corrigir e deixar o código mais fácil de mudar.",
-          "Testes unitários e de integração, verificação de APIs no Postman, Git, sprints e dailies.",
-        ],
-      },
-      {
-        title: "Desenvolvedor web freelancer",
-        context: "clientes próprios",
-        period: "jan 2025 – hoje",
-        highlights: [
-          "Sites e sistemas web para pequenos negócios, do design à publicação.",
-        ],
-      },
-      {
-        title: "Criador de conteúdo de programação",
-        context: "@RaioViajando",
-        period: "nov 2025 – hoje",
-        highlights: [
-          "Tutoriais e demos de programação, um vídeo, um repositório: código, roteiro, gravação e edição.",
-        ],
-      },
-      {
-        title: "Técnico de hardware freelancer",
-        context: "clientes próprios",
-        period: "out 2021 – jan 2025",
-        highlights: [
-          "Diagnóstico, reparos, troca de componentes, instalação de sistemas e suporte para clientes.",
-        ],
-      },
-    ],
-  },
-  skills: {
-    heading: "Habilidades",
-    groups: [
-      {
-        name: "Back-end",
-        items: [
-          "Java",
-          "Spring Boot",
-          "Java EE",
-          "JPA / Hibernate",
-          "APIs REST",
-          "Tomcat",
-        ],
-      },
-      {
-        name: "Front-end",
-        items: [
-          "TypeScript",
-          "React",
-          "PrimeReact",
-          "Angular",
-          "Next.js",
-          "Astro",
-          "JSF / PrimeFaces",
-        ],
-      },
-      { name: "Dados", items: ["PostgreSQL", "Oracle", "MySQL"] },
-      {
-        name: "Ferramentas",
-        items: [
-          "Git / GitHub",
-          "Docker",
-          "Kubernetes",
-          "Postman",
-          "Vercel",
-          "Playwright",
-          "Linux (Fedora, Arch)",
-        ],
-      },
-    ],
-  },
-  education: {
-    heading: "Formação",
-    rows: [
-      {
-        name: "Bacharelado em Engenharia de Software",
-        note: "2025 – 2028 (previsão)",
-      },
-    ],
-  },
-  languages: {
-    heading: "Idiomas",
-    rows: [
-      { name: "Português", note: "nativo" },
-      { name: "Inglês", note: "intermediário" },
-    ],
-  },
-  invite: { heading: "Contratando?", action: "Falar comigo" },
 };

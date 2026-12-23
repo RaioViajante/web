@@ -14,7 +14,6 @@ const indexes: Record<
       "The personal internet home of RaioViajante: identity, current projects, artwork and things built out of curiosity.",
     links: [
       link("root", "/about", "About", "Identity and interests."),
-      link("root", "/cv", "CV", "Experience, skills and education."),
       link(
         "root",
         "/projects",

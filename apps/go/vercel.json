@@ -143,11 +143,6 @@
       "permanent": false
     },
     {
-      "source": "/cv",
-      "destination": "https://raioviajante.com/cv",
-      "permanent": false
-    },
-    {
       "source": "/repo",
       "destination": "https://github.com/RaioViajante/web",
       "permanent": false
