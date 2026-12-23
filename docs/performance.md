@@ -1,46 +1,177 @@
-# Performance checks
+# performance checks
 
-Two commands, both against the **local production builds** and neither part of
-`pnpm validate` (they need Chromium and local sockets):
+how heavy the pages may be, how fast they must score, and why each limit is what it is.
 
-| Command                | What it is                                                    | Deterministic? |
-| ---------------------- | ------------------------------------------------------------- | -------------- |
-| `pnpm perf:check`      | page weight, image and font rules against `perf/budgets.json` | yes (bytes)    |
-| `pnpm perf:lighthouse` | Lighthouse scores and lab timings, mobile and desktop         | no (variance)  |
+| Command                | What it checks                                                | Deterministic? | In CI      |
+| ---------------------- | ------------------------------------------------------------- | -------------- | ---------- |
+| `pnpm perf:check`      | page weight, image and font rules against `perf/budgets.json` | yes (bytes)    | blocks     |
+| `pnpm perf:lighthouse` | Lighthouse scores and lab timings, mobile and desktop         | no (variance)  | only warns |
 
-Run `pnpm -r build` first (`NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com`).
-Lighthouse uses the Chromium that Playwright already manages (the runner starts
-it with a debugging port and Lighthouse attaches); no other browser is added.
-Servers come from `security/local-servers.mjs`. Reports are written to
-`perf/.results/` (ignored by git).
+- Run `NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm -r build` first. Neither is
+  part of `pnpm validate`: they need Chromium and local sockets.
+- Both use the Chromium that Playwright manages and the servers from
+  `security/local-servers.mjs`. Files they write go to `perf/.results/` (ignored by git).
+- Repeat or narrow a Lighthouse run with
+  `node perf/check-lighthouse.mjs --runs 3 --only docs/search`.
 
-All numbers are **synthetic lab measurements** on one machine, not real-user
-Core Web Vitals. Mobile is Lighthouse's default profile (simulated slow 4G,
-4x CPU slowdown); desktop is its desktop profile.
+All numbers are **synthetic lab measurements** on one machine, not real-user Core Web Vitals.
+Mobile is Lighthouse's default profile (simulated slow 4G, 4x CPU slowdown); desktop is its
+desktop profile.
 
-## Representative pages
+## pages measured
 
-One per distinct runtime, not per URL (`perf/pages.mjs`): root home, gallery
-(the image-heavy page) and search; dump home, an article (MDX with highlighted
-code) and search; docs home, a reference page and search; lab home, the three
-experiments (each loads different client code) and search. Root and Dump are Next
-and rendered per request (nonce CSP); Docs and Lab are static Astro.
+One per distinct runtime, not per URL (`perf/pages.mjs`):
 
-## Baseline (three runs each)
+```
+root ···· home, gallery (the image-heavy page), search
+dump ···· home, an article (MDX with highlighted code), search
+docs ···· home, a reference page, search
+lab ····· home, seven experiments (each loads different client code), search
+```
 
-- **All 14 pages × 2 profiles score 95-100 in performance** wherever Lighthouse
-  produces a score. The exception is the docs search page on mobile, where
-  Lighthouse 13 intermittently cannot collect an LCP at all (`NO_LCP`, 11 of 13
-  baseline runs) although the page renders and Chromium's own
-  `PerformanceObserver` reports an LCP; see "NO_LCP" below.
-- Accessibility and best practices are 100 everywhere. SEO is 100 except the
-  four `/search` pages at 69: they are `noindex` on purpose (see `seo.md`), so
-  Lighthouse's "blocked from indexing" audit fails by design.
-- CLS 0 and TBT under 40 ms on every page. Mobile LCP is 1.2-3.0 s in the
-  simulation, highest on pages whose LCP is the 36 KB search-character image or
-  the gallery sheet; the unthrottled browser reports 0.1-0.2 s.
-- Scores that dip below 100 are simulated-throttling variance (root gallery
-  mobile ranged 95-100 over three runs with the same bytes).
+Root and dump are Next, rendered per request (nonce CSP). Docs and lab are static Astro.
+Roll and go are not measured.
+
+## budgets
+
+Limits live in `perf/budgets.json`. No tool rewrites them:
+`node perf/check.mjs --baseline` prints the measurements and writes
+`perf/.results/suggested.json`. Change the file by hand, in a reviewed commit, and say why.
+
+**Hard, deterministic** (`perf:check`):
+
+- per page: script, stylesheet, font, image, total transfer and request count. The rule is the
+  measured baseline +15% + 4 KB (requests +3); reasons for exceptions are in
+  [limits changed by hand](#limits-changed-by-hand);
+- no request to a non-local origin, and no failed request;
+- one self-hosted font file, downloaded once and preloaded;
+- no image over 150 KB, and none empty or broken;
+- every visible image has `width` and `height`.
+
+**Hard, with variance handling** (`perf:lighthouse`):
+
+```
+performance ······· at least 90
+accessibility ····· 100
+best practices ···· at least 95
+SEO ··············· 100; 69 for /search, which is noindex on purpose
+CLS ··············· at most 0.02
+```
+
+A page below a floor is measured twice more and the median decides. The performance floor of
+**90 is a regression guard, not the goal**: the target is **95**, and a score from 90 to 94
+passes but is reported. The floor is not 95 because the same bytes scored 95-100 across runs.
+
+**Soft** (printed, never failing): FCP, LCP, TBT and Speed Index against generous thresholds,
+a performance score under 95, and images much larger than their slot.
+
+## limits changed by hand
+
+Each entry changed only the fields it names. All were measured on a cold mobile load, in bytes.
+
+### docs search, total (October 2026)
+
+The page loads the full search index, so its weight grows with the documentation. With the
+yanawa, Orbit, Mochifile and Ordelis pages it measured 127,181 (the same on two runs), about
+17,800 more than the previous `main` (an estimate: the total minus the measured index growth).
+The recorded baseline had been 104,312.
+
+```
+English index, gzipped ······· 4,883 to 22,656 (27 to 103 entries, no duplicated text)
+Portuguese index, gzipped ···· 5,351 to 24,439
+max.total ···················· 124,928 to 143,360 (140 KiB)
+```
+
+The new limit is the old one plus the growth, rounded up. It left about 16 KB (12.7%), less
+than the 150,528 the +15% + 4 KB rule would give. Revisit it when the index grows again, or if
+a leaner index (shorter indexed bodies) is chosen.
+
+### root home (November and December 2026)
+
+Measured, after each change:
+
+| Change                                                | Total   | Stylesheet | Font   | Image   | Requests |
+| ----------------------------------------------------- | ------- | ---------- | ------ | ------- | -------- |
+| Before                                                |         |            |        | 131,711 | 21       |
+| Nov: four project cards with 128px icons              | 341,365 | 9,203      | 33,835 | 160,334 | 26       |
+| Nov: the larger cards of `/projects`, Refrain's art   | 442,100 | 16,572     | 64,154 | 179,755 | 36       |
+| Dec: Refrain's garden card, in Verdana, a system face | 432,319 |            | 33,839 | 200,268 | 29       |
+
+Limits, where they changed:
+
+| When               | `max.total` | `max.stylesheet` | `max.font` | `max.image` | `max.requests` |
+| ------------------ | ----------- | ---------------- | ---------- | ----------- | -------------- |
+| Before             |             |                  |            | 155,648     | 24             |
+| Nov: project cards |             |                  |            | 184,320     | 29             |
+| Nov: larger cards  | 498,048     | 22,784           | 73,728     | 204,800     | 39             |
+| Dec: garden card   | 488,448     |                  | 43,008     |             | 32             |
+
+- The November limits are the old ones plus the measured growth, so the headroom stayed the
+  same. The December ones follow the savings.
+- `max.image` has only 4.5 KB left: the next image on this page has to be paid for.
+- Script measured 166,355 in November, under its unchanged 184,320. The home page loads no
+  project script.
+- Refrain's card draws a tree and a band of vines (44 KB of WebP). Its four cut-down typefaces
+  and the `artFonts` exception they needed are gone, so every measured page again loads exactly
+  one, preloaded, font file.
+- The large sketches' code and styles load only on `/projects` (about 7 KB of gzipped script),
+  and the catalog's on `/projects/all` (about 4 KB). The palettes in
+  `packages/design/styles/project-art.css` load only on the pages that show them.
+
+### docs and lab script (November 2026)
+
+The page entrance motion (`packages/design/motion.ts`) ships in the shared behavior chunk. That
+script, bundled, minified and gzipped alone (esbuild, `gzip -9`), measured 12,258 with it and
+10,483 without: about 1.8 KB on every page. Docs and lab carry no framework runtime, so eight
+pages would have failed, by 507 to 1,676. Trimming the motion code first saved only about 90.
+Their `max.script` rose by 2,048:
+
+| Page                                      | Measured       | `max.script` |
+| ----------------------------------------- | -------------- | ------------ |
+| docs home, reference, search              | 13,212         | 14,336       |
+| lab home, boot sector                     | 17,753, 18,060 | 18,432       |
+| lab execution states, filename classifier | 18,819, 18,661 | 19,456       |
+| lab search                                | 14,843         | 16,384       |
+
+The scheduler simulator and pathfinding pages passed unchanged, with 317 and 670 bytes to spare.
+So did root and dump. The recorded `baseline` values are older than these measurements.
+
+### lab experiments, stylesheet (November 2026)
+
+Typed page titles (`styles/typed.css`) add 276 bytes of gzipped CSS to the shared stylesheet. The
+experiment pages measured 13,404 against 13,312, so their `max.stylesheet` became 13,824. By the
+same rule, `max.total` of boot-sector, execution-states and filename-classifier became 81,408.
+The CSS was first cut from 80 per-character rules to 20 to keep the growth this small.
+
+## NO_LCP: when Lighthouse cannot collect an LCP
+
+`NO_LCP` means Lighthouse found no largest-contentful-paint candidate and scored performance 0.
+That is a collection failure, not a score, and it must not hide a page that really has no LCP.
+
+- **Anywhere unexpected it fails**, and a run is never dropped from the counts.
+- **One exception** (`knownNoLcp` in `perf/budgets.json`): docs `/search/` on mobile. It is
+  accepted only while Chromium itself observes a real LCP entry (`perf/browser-lcp.mjs`), and the
+  page has visible content, answers 200, and has no page error or failed first-party request. The
+  proof is existence only, with no numeric threshold.
+- Valid runs of that page still count, and the output states how many were valid and how many were
+  `NO_LCP`. If every run is `NO_LCP`, the page passes on the browser proof alone and **no
+  Lighthouse score is reported** for it.
+- `perf/lighthouse-policy.test.mjs` covers these rules with fixtures, so they do not depend on the
+  live quirk.
+
+## first baseline
+
+Three runs each, on 14 pages; four lab experiments were added later. This is the record of that
+measurement. Current per-page weights are in `perf/budgets.json`.
+
+- **Performance 95-100** on every page and profile where Lighthouse produced a score. The
+  exception is docs search on mobile: `NO_LCP` in 11 of 13 baseline runs with Lighthouse 13.
+- Accessibility and best practices 100 everywhere. SEO 100, except 69 on the four `/search` pages.
+- CLS 0 and TBT under 40 ms on every page. Mobile LCP 1.2-3.0 s in the simulation, highest where
+  the LCP is the search character or the gallery sheet; the unthrottled browser reported 0.1-0.2 s.
+- Scores below 100 are simulated-throttling variance: root gallery on mobile ranged 95-100 over
+  three runs with the same bytes.
+- No genuine performance defect was found, so no fix was made.
 
 First-party weight on a cold mobile load (transferred, gzip as served locally):
 
@@ -51,178 +182,45 @@ First-party weight on a cold mobile load (transferred, gzip as served locally):
 | docs | 7 K       | 7 K | 32 K | 10-122 K  | 60-172 K  | 5-15     |
 | lab  | 9-11 K    | 7 K | 33 K | 10-122 K  | 64-176 K  | 7-17     |
 
-## Root's JavaScript
+### where root's javascript goes
 
-Root home ships **153 KB transferred, 468 KB decoded** in 7 files. About 85% is
-the framework: React DOM (72 KB / 224 KB), the Next client runtime (46 KB /
-162 KB), a router chunk (9 KB / 28 KB) and the bundler runtime (6 KB). Our own
-code is the shared behaviour chunk (sound synthesis, search, gallery reveal;
-11 KB / 30 KB) and two tiny page chunks. Splitting by route works: `/gallery`
-adds one 16 KB chunk and the other pages do not load it; dump's article carries
-the same framework with no extra chunk. Nothing unexpectedly large is pulled in.
-This is measured from the browser's own network events (`perf/weight.mjs`), not
-from source sizes. Docs and Lab ship 7-11 KB of script because they are static
-Astro pages without a framework runtime.
+Root home shipped **153 KB transferred, 468 KB decoded** in 7 files, measured from the browser's
+own network events (`perf/weight.mjs`). About 85% is the framework:
 
-## Search illustration
+```
+React DOM ·············· 72 KB / 224 KB
+Next client runtime ···· 46 KB / 162 KB
+router chunk ··········· 9 KB / 28 KB
+bundler runtime ········ 6 KB
+our shared behavior ···· 11 KB / 30 KB: sound, search, gallery reveal
+```
 
-The search page showed a 640px, 94 KB PNG in a 150px slot (100px on phones),
-and nothing else uses it. Since 2026-10-07 the page serves a 320px derivative
-(36 KB; 2x on desktop and 3x on phones) generated from the untouched source in
-`packages/design/assets/search/source/` by
-`pnpm --filter @raioviajante/design search-art`. A test checks its size and that
-it still matches the source, and the four `*/search` baselines in
-`perf/budgets.json` dropped by about 60 KB of images and total transfer for that
-reason. A 3x desktop display would show it upscaled to 150px of a 320px file;
-that is rare and was judged not worth the bytes. Other artwork is unchanged.
+Two tiny page chunks make up the rest. Splitting by route works: `/gallery` adds one 16 KB chunk
+that other pages do not load, and dump's article adds none.
 
-## Budgets (`perf/budgets.json`)
+## fonts and images
 
-- **Hard, deterministic** (`perf:check`): per page, first-party JS, CSS, font,
-  image, total transfer and request count, each at the measured baseline +15% +
-  4 KB (requests +3); no request to a non-local origin; no failed request; one
-  self-hosted font file, downloaded once and preloaded; no image over 150 KB;
-  every visible image has `width` and `height`.
-- **Hard, with variance handling** (`perf:lighthouse`): performance >= 90,
-  accessibility 100, best practices >= 95, SEO 100 (69 for `/search`), CLS <=
-  0.02. A page below a floor is measured twice more and the median decides.
-  The performance floor of **90 is a regression guard, not the goal**: the
-  quality target is **95**, and a valid score from 90 to 94 passes but is
-  reported as below target. The floor is not 95 because the same bytes scored
-  95-100 across runs (simulated-throttling variance of up to five points).
-- **Soft** (printed, never failing): FCP, LCP, TBT and Speed Index against
-  generous thresholds, a performance score under the 95 target, and images much
-  larger than their slot.
-- **`docs/search` total (October 2026).** The Docs search page loads the full
-  search index, so its weight grows with the documentation. With the yanawa,
-  Orbit, Mochifile and Ordelis pages the page measures 127,181 bytes (the same
-  on two runs), about 17,800 more than the same page on the previous `main`
-  (an estimate: the total minus the measured index growth; the recorded
-  baseline of 104,312 predates other changes to `main`): the English index
-  went from 4,883 to 22,656 bytes gzipped (103 entries instead of 27, no
-  duplicated text) and the Portuguese one from 5,351 to 24,439. The old limit
-  of 124,928 bytes would have failed. The new `max.total` is 143,360 bytes
-  (140 KiB), the old limit plus the growth rounded up, which leaves about 16 KB (12.7%) over
-  the measurement, a little less than the 20.6 KB the old limit left over the
-  recorded baseline, and less than the 150,528 bytes the +15% +4 KB rule would
-  give. Only `total` of this one page changed; its
-  script, stylesheet, font, image and request limits, and every other page, are
-  as before. Revisit it when the index grows again, or if a leaner index
-  (shorter indexed bodies) is chosen.
-- **`root/home` image and requests (November 2026).** The redesigned home
-  page shows four project cards (Mochifile, Ordelis, Refrain, Orbit), each
-  with its approved icon, a 128-pixel WebP from
-  `packages/design/assets/projects/`. The cards add 28,623 bytes of images
-  and five requests (four icons and one stylesheet), measured on a cold mobile
-  load: images went from 131,711 to 160,334 bytes and requests from 21 to 26.
-  The old limits (155,648 bytes, 24 requests) would have failed. The new
-  `max.image` is 184,320 bytes and `max.requests` 29: the old limits plus the
-  measured growth, so the headroom over the measurement stays what it was.
-  Only those two fields of this one page changed; the page's total, script,
-  stylesheet and font limits and every other page are as before. The large
-  sketches' code and styles load only on `/projects` (about 7 KB of gzipped
-  script) and the catalog's on `/projects/all` (about 4 KB); the shared
-  chunks carry no project code. The sketch palettes live in
-  `packages/design/styles/project-art.css`, loaded only by those pages, so no
-  other page or site carries them.
-- **`root/home` cards and Refrain's art (November 2026).** The home page's
-  four project cards became the larger cards of `/projects` (16:10 art,
-  description and their own link), and Refrain's card draws the app's own art
-  in its own four typefaces, cut down to the characters it uses (about 22 KB
-  of WOFF in all, `budgets.artFonts`) with its paper and navy textures, torn
-  edge and sleeve photo. Measured on a cold mobile load, total went from
-  341,365 to 442,100 bytes, stylesheet from 9,203 to 16,572, font from 33,835
-  to 64,154, image from 160,334 to 179,755 and requests from 26 to 36. The
-  new limits are the old ones plus the measured growth, so the headroom stays
-  what it was: `max.total` 498,048, `max.stylesheet` 22,784, `max.font`
-  73,728, `max.image` 204,800 and `max.requests` 39. Script (166,355, under
-  its unchanged 184,320) is the shared chunks' growth since the last
-  baseline, not this change: the home page loads no project script. The
-  art's typefaces load with the art, without a preload, so `perf:check`
-  leaves them out of its one-interface-font and preload rules by name
-  (`artFonts`) and still counts their bytes. The catalog's sketches and the
-  cases' art never load on the home page. Every other page is as before.
-- **`root/home` and Refrain's garden card (December 2026).** Refrain's card
-  now draws the digital garden it became: a tree and a band of vines (44 KB of
-  WebP) in Verdana, a system face. The four cut-down typefaces, the textures
-  and the sleeve photo are gone, and with them `budgets.artFonts` and its
-  exception in `perf:check`: every measured page again loads exactly one,
-  preloaded, font file. Measured on a cold mobile load, total went from 442,100 to
-  432,319 bytes, font from 64,154 to 33,839 and requests from 36 to 29, while
-  image went from 179,755 to 200,268. The limits follow the savings:
-  `max.total` 488,448, `max.font` 43,008 (what every other Root page has) and
-  `max.requests` 32. `max.image` stays 204,800, which leaves 4.5 KB: the next
-  image on this page has to be paid for. Every other page is as before.
-- **Typed titles on Lab's experiment pages (November 2026).** Every page
-  title now types itself (`styles/typed.css`, design-system "Motion"), which
-  adds 276 bytes of gzipped CSS to the shared stylesheet. Lab's experiment
-  pages were within a few hundred bytes of their stylesheet limit and
-  measured 13,404 bytes against 13,312. Their `max.stylesheet` becomes
-  13,824 (the old limit plus the growth, rounded up to 512 bytes), and the
-  three lightest pages' `max.total` (boot-sector, execution-states,
-  filename-classifier) 81,408 by the same rule. The typed CSS was first cut
-  from 80 per-character rules to 20 (a long title types a few characters per
-  step) to keep the growth this small. Every other page and field is as
-  before.
-- **Docs and Lab script (November 2026).** The shared page entrance motion
-  (`packages/design/motion.ts`, design-system "Motion") ships in the shared
-  behavior chunk every page loads. Bundled, minified and gzipped alone
-  (esbuild, `gzip -9`), the behavior script measures 12,258 bytes with it and
-  10,483 without, so it adds about 1.8 KB to every page. Docs and Lab carry no
-  framework runtime, so their old script limits had little room: eight pages
-  would fail, by 507 to 1,676 bytes (docs home, reference and search at 13,212
-  bytes; lab home 17,753, boot sector 18,060, execution states 18,819,
-  filename classifier 18,661, search 14,843). Trimming the motion code was
-  tried first (one abort signal for its listeners, a single selector string)
-  and saved about 90 bytes, which review fixes then spent; fitting the old
-  limits would need the whole motion to cost under about 160 bytes on the
-  boot sector page, which no version of it does. Their `max.script` rose by
-  2 KiB (2,048 bytes), the motion's cost rounded up: 14,336 for the three
-  docs pages, 18,432 for lab home and boot sector, 19,456 for execution
-  states and filename classifier, 16,384 for lab search. Only that field of
-  those eight pages changed. The Lab scheduler simulator and pathfinding
-  pages pass with less headroom than before (317 and 670 bytes). Root and
-  Dump, whose script is mostly the framework, pass unchanged. The recorded
-  `baseline` values are older than these measurements and were left as they
-  are.
-- Budgets are never rewritten by a tool. `node perf/check.mjs --baseline` prints
-  the measurements and writes `perf/.results/suggested.json`; change the file
-  by hand in a reviewed commit and say why.
+- **Font:** one 32 KB variable WOFF2 per app, self-hosted, preloaded once (`next/font` in root and
+  dump, an explicit link in docs and lab), with `font-display: optional`. No third-party font
+  request. Refrain's card uses Verdana where the system has it and loads no file.
+- **Largest images:** the gallery's character sheet (125 KB WebP) and the search character, which
+  is the LCP of every search page.
 
-## NO_LCP: when Lighthouse cannot collect an LCP
+### search illustration
 
-`NO_LCP` means Lighthouse found no largest-contentful-paint candidate and scored
-performance 0. That is a collection failure, not a score, and it must not hide a
-page that really has no LCP. So:
+The search page shows a 320px, 36 KB derivative in a 150px slot (100px on phones): 2x on desktop,
+3x on phones. Since 2026-10-07 it replaces the 640px, 94 KB original, which cut about 60 KB from
+the four `*/search` pages. A 3x desktop display would show it upscaled; that is rare and was judged
+not worth the bytes.
 
-- **Anywhere unexpected it fails**, and a run is never dropped from the counts.
-- **One exception, written in `perf/budgets.json` (`knownNoLcp`):** docs
-  `/search/` on mobile. A `NO_LCP` there is accepted only while Chromium itself
-  observes a real LCP entry on the page (`perf/browser-lcp.mjs`), the page has
-  visible content, answers 200, and has no page error or failed first-party
-  request. The proof is existence only, with no numeric threshold. If the browser
-  also sees no LCP, the check fails.
-- Valid Lighthouse runs of that page still count normally. The output states how
-  many runs were valid and how many were `NO_LCP`. If every run is `NO_LCP` the
-  page passes on the browser proof alone and **no Lighthouse score is reported**
-  for it.
-- `perf/lighthouse-policy.test.mjs` covers these rules with fixtures (unexpected
-  NO_LCP, the exception with and without a browser LCP, scores under 90, scores
-  from 90 to 94, other floors, and the exception's exact scope), so they do not
-  depend on the live quirk.
+Generate it from the untouched source in `packages/design/assets/search/source/` with
+`pnpm --filter @raioviajante/design search-art`. A test checks its size and that it still matches
+the source.
 
-## Findings
+## read next
 
-- **Fonts:** one 32 KB variable WOFF2 per app, self-hosted, preloaded exactly
-  once (`next/font` in Root and Dump, an explicit link in Docs and Lab), no
-  third-party font request, `font-display: optional`. Refrain's card art uses
-  Verdana where the system has it and loads no file.
-- **Images:** all responses are real images; none is empty. The largest are the
-  root gallery's character sheet (125 KB WebP) and the search character, the LCP
-  of every search page, now the 320 px derivative described in
-  [Search illustration](#search-illustration).
-- No genuine performance defect was found, so no performance fix was made.
-
-Relationship to `browser-checks.md`: `pnpm browser:check` owns accessibility
-correctness (axe, keyboard, focus); Lighthouse's accessibility score here is only
-a floor that must not drop. Link and resource integrity is `links.md`.
+<pre>
+<a href="browser-checks.md">browser-checks.md</a> ···· owns accessibility; Lighthouse's score is only a floor
+<a href="links.md">links.md</a> ············· broken links and missing resources
+<a href="ci.md">ci.md</a> ················ which checks block a merge
+</pre>

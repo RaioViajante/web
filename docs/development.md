@@ -1,86 +1,93 @@
-# Development
+# development
 
-## Requirements
+install, run and validate the repository on your machine.
 
-- Node.js 24.20.0, pinned in [`.nvmrc`](../.nvmrc). The workspace requires
-  Node 24 (`engines`).
-- pnpm 12.30.1, pinned through `packageManager` in the root
-  [`package.json`](../package.json) and in each app's `package.json`.
+## requirements
 
-## Install
+<pre>
+Node.js ···· 24.20.0, pinned in <a href="../.nvmrc">.nvmrc</a>; the workspace requires Node 24
+pnpm ······· 12.30.1, pinned as packageManager in <a href="../package.json">package.json</a>
+</pre>
 
-From the repository root:
-
-```sh
-pnpm install
-```
-
-This installs every app from the single root `pnpm-lock.yaml`.
-
-## Run an application
+## install and run
 
 ```sh
-pnpm --filter @raioviajante/root dev
-pnpm --filter @raioviajante/dump dev
-pnpm --filter @raioviajante/docs dev
-pnpm --filter @raioviajante/lab dev
-pnpm --filter @raioviajante/roll dev
+pnpm install                              # every app, from the root lockfile
+pnpm --filter @raioviajante/root dev      # or dump, docs, lab, roll
+pnpm --filter @raioviajante/dump test     # any app script works the same way
 ```
 
-The Next.js apps (root, dump) and the Astro apps (docs, lab, roll) use the same default
-ports within each framework, so running several at once needs explicit ports.
-There is no root command that starts every app. Go has no `dev` script: it is
-redirects that only Vercel applies, plus a static 404 page.
+- Scripts also work from inside an app's folder.
+- No root command starts every app. Root and dump share Next's default port, and docs,
+  lab and roll share Astro's, so running several at once needs explicit ports.
+- Go has no `dev` script: it is redirects that only Vercel applies, plus a static 404 page.
 
-Any app script can be run the same way, for example
-`pnpm --filter @raioviajante/dump test`. Running scripts from inside an app
-directory also works.
-
-## Validate
+## validate
 
 ```sh
 NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm validate
 ```
 
-`validate` (the script in the root [`package.json`](../package.json)) runs
-`format:check`, `lint`, `typecheck`, `test` and `build` across the workspace,
-each only in the packages that define it, then `pnpm site:check`,
-`pnpm security:check`, `pnpm seo:check`, `pnpm links:test` and `pnpm commits:test`. Which package defines which script is
-the table in [`AGENTS.md`](../AGENTS.md#validation-and-git). docs, lab and roll run
-`typecheck` through `astro check`. CI runs the same install and `pnpm validate`,
-then the browser, HTTP, performance and link checks, on pull requests and pushes
-to `main` ([ci.md](ci.md)).
+It runs, in order:
 
-## Environment variables
+```
+format:check, lint, typecheck ···· in each package that defines them
+test, build ······················ the same
+site:check ······················· locale registry
+security:check ··················· headers, security.txt, storage, origins, workflows
+seo:check ························ SEO rules, and the built docs and lab
+links:test ······················· link tooling, Markdown links, go's shortcuts
+commits:test ····················· commit-message tooling
+```
 
-Only dump reads environment variables.
+Which package defines which script is the table in
+[AGENTS.md](../AGENTS.md#validation-and-git). Docs, lab and roll typecheck with
+`astro check`. CI runs the same, then the browser, HTTP, weight and link checks
+([ci.md](ci.md)).
 
-`NEXT_PUBLIC_SITE_URL` is public configuration, not a secret. It sets dump's
-canonical origin, which feeds canonical links, Open Graph URLs, the RSS feed,
-and the sitemap. Production sets it to `https://dump.raioviajante.com`.
+## environment variables
 
-When it is unset, `apps/dump/lib/site.ts` falls back to Vercel's
-`VERCEL_PROJECT_PRODUCTION_URL`, and then to `http://localhost:3000` for local
-development. To reproduce production URLs locally:
+Only dump needs one. `NEXT_PUBLIC_SITE_URL` is public configuration, not a secret: dump's
+canonical origin, used by canonical links, Open Graph URLs, the RSS feed and the sitemap.
+`apps/dump/lib/site.ts` takes the first of:
+
+1. `NEXT_PUBLIC_SITE_URL`; production sets `https://dump.raioviajante.com`.
+2. `VERCEL_PROJECT_PRODUCTION_URL`, which Vercel provides.
+3. `http://localhost:3000`.
+
+To reproduce production URLs locally:
 
 ```sh
 NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm --filter @raioviajante/dump build
 ```
 
-## Package management
+Root also reads `DUMP_FEED_ORIGIN`, set only by the local checks and never in production
+([links.md](links.md#one-commit-no-deployed-content)).
 
-- pnpm only. Do not add `package-lock.json` or `yarn.lock` files; CI rejects them.
-- One root `pnpm-lock.yaml`; apps do not have their own lockfiles.
+## packages
+
+- pnpm only. CI rejects `package-lock.json` and `yarn.lock`.
+- One root `pnpm-lock.yaml`; apps have no lockfiles of their own.
 - Apps declare their own dependencies. Versions do not need to match across apps.
-- Dependency upgrades are intentional and scoped to the app that needs them.
-- Packages that run install scripts are listed under `allowBuilds` in
-  `pnpm-workspace.yaml`; pnpm fails installs for unlisted ones.
+- Upgrades are intentional and scoped to the app that needs them.
+- Packages with install scripts are listed under `allowBuilds` in `pnpm-workspace.yaml`;
+  pnpm fails the install for unlisted ones.
 
-## Generated output
+## generated output
 
-Not committed, and not edited by hand:
+Not committed, and never edited by hand:
 
-- `node_modules/`
-- `.next/` and `next-env.d.ts` (root, dump)
-- `dist/` and `.astro/` (docs, lab, roll)
-- `*.tsbuildinfo`
+```
+node_modules/ ············ everywhere
+.next/, next-env.d.ts ···· root, dump
+dist/, .astro/ ··········· docs, lab, roll
+*.tsbuildinfo ············ TypeScript
+```
+
+## read next
+
+<pre>
+<a href="../CONTRIBUTING.md">CONTRIBUTING.md</a> ···· what to run for which change
+<a href="architecture.md">architecture.md</a> ···· how the pieces fit
+<a href="ci.md">ci.md</a> ·············· what runs on a pull request
+</pre>

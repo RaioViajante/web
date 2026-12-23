@@ -1,7 +1,6 @@
-# Repository history
+# repository history
 
-RaioViajante/web was created by preserving and combining the Git histories of
-four repositories:
+this repository joins four older ones, with their Git histories preserved.
 
 | Original repository             | Path in this repository | Import tag    |
 | ------------------------------- | ----------------------- | ------------- |
@@ -10,38 +9,36 @@ four repositories:
 | `RaioViajante/docs`             | `apps/docs`             | `import/docs` |
 | `RaioViajante/lab`              | `apps/lab`              | `import/lab`  |
 
-Each import tag points at the last imported commit of that history. The four
-histories are joined by one initial commit and one merge commit per import.
+Each tag points at the last imported commit of that history. One initial commit and one
+merge commit per import join the four. Never rewrite the imported history or its tags.
 
-## What was preserved
+## what was preserved
 
-Every historical commit was rewritten only to move its files under
-`apps/<app>/`. For every imported commit:
+Commits were rewritten only to move their files under `apps/<app>/`. For each one:
 
-- author and committer names, emails, and dates are unchanged;
+- author and committer names, emails and dates are unchanged;
 - the commit message is unchanged;
 - ancestry within each app's history is unchanged;
 - the file tree is unchanged, apart from its new subdirectory.
 
-Commit SHAs are different from the originals, because the tree paths changed.
+Commit SHAs differ from the originals, because the tree paths changed.
 
-## Package management after the import
+## package managers
 
-Before the monorepo, each app had its own lockfile and package manager: dump
-used npm, root used pnpm 12.4.1, and docs and lab were built with pnpm 10 on
-Vercel. The pnpm workspace replaced them with one root lockfile, and all four
-apps then built with pnpm 12.4.1. Merging the per-app lockfiles reconciled a few
-transitive dependency versions, recorded in the `chore: establish pnpm
-workspace` commit. The workspace has since moved to pnpm 12.30.1, pinned in the
-root `package.json`.
+```
+dump ················ npm
+root ················ pnpm 12.4.1
+docs, lab ··········· pnpm 10 on Vercel
+after the import ···· one workspace and one lockfile, pnpm 12.4.1
+now ················· pnpm 12.30.1, pinned in the root package.json
+```
 
-## Historical references
+Merging the lockfiles reconciled a few transitive versions, recorded in the
+`chore: establish pnpm workspace` commit.
 
-Issue references such as `#20` in imported dump commit messages refer to the
-original `RaioViajante/dump` issue tracker, not to issues in this repository.
+## old references
 
-## Original repositories
-
-The original repositories remain available and are all archived; dump, kept
-active for a while after the import, was the last. Dump's comments now use
-GitHub Discussions on `RaioViajante/web`.
+- Issue references such as `#20` in imported dump commits mean the original
+  `RaioViajante/dump` issue tracker, not this one.
+- The original repositories remain available and are all archived.
+- Dump's comments use GitHub Discussions on `RaioViajante/web`.

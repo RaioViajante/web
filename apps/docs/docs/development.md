@@ -1,29 +1,33 @@
-# Development
+# development
 
-## Status
+how to run and check this app. Node 24 and pnpm, like the rest of the repository.
 
-The Astro application is initialized. The approved RaioViajante visual system, bespoke homepage, article navigation, table of contents, heading permalinks, fixed dark palette, and current public documentation are implemented.
+## commands
 
-## Stack
+From `apps/docs`, or from the root with `pnpm --filter @raioviajante/docs <script>`:
 
-- **Package manager:** pnpm
-- **Framework:** Astro
-- **Documentation framework:** Astro content collection (Starlight was removed)
-- **Language:** TypeScript
-- **Content format:** Markdown (`src/content/docs/**/*.md`)
-- **Search:** the shared client-side search over `/search-index.json`, generated at build time
-- **Dependencies:** kept minimal — `astro`, the React integration, the markdown processor, the self-hosted font and the shared design package in production, `typescript` and `@astrojs/check` in development
+```text
+pnpm install ······· install the workspace
+pnpm dev ··········· local development server
+pnpm build ········· production build in dist/
+pnpm preview ······· serve the production build locally
+pnpm check ········· Astro and TypeScript diagnostics
+pnpm typecheck ····· the same, under the monorepo's name
+pnpm test ·········· Node tests, including a cold production build
+```
 
-## Commands
+There is no lint or format script: match the existing style, tabs included.
 
-- `pnpm install` — install dependencies
-- `pnpm dev` — start the local development server
-- `pnpm build` — produce a production build in `dist/`
-- `pnpm preview` — serve the production build locally
-- `pnpm check` — run Astro/TypeScript diagnostics (`astro check`)
-- `pnpm test` — run the Node unit tests for the navigation helpers
+## stack
 
-## Conventions
+- Astro content collection of Markdown (`src/content/docs/**/*.md`), TypeScript,
+  and shared React components rendered statically. Starlight was removed.
+- Search is the shared client-side search over `/search-index.json`, generated at
+  build time (`/pt/search-index.json` for Portuguese).
+- Keep dependencies few. Do not add another framework or documentation system
+  without explicit instruction.
 
-- **Commits:** meaningful, Conventional Commits, one coherent change per commit (see `AGENTS.md`)
-- **Validation:** run `pnpm check`, `pnpm test` and `pnpm build` before committing changes to the application
+## before a commit
+
+- Run `pnpm check`, `pnpm test` and `pnpm build`.
+- One coherent change per commit, in Conventional Commits.
