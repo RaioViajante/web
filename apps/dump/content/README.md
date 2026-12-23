@@ -202,7 +202,7 @@ later became false is corrected without rewriting the post.
 
 Articles here are Copyright RaioViajante, all rights reserved — not covered
 by the repository's MIT license, which applies only to the source code. See
-the root [`LICENSE`](../LICENSE).
+the root [`LICENSE`](../../../LICENSE).
 
 ## If this directory is ever empty
 

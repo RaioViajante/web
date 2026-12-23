@@ -277,6 +277,10 @@ keeps keyboard focus inside, makes the background inert, and locks page
 scrolling. Each drawing downloads as its full-size WebP. No game artwork is
 included.
 
+The supplied Gallery export in the local `reference/` directory is the visual and
+interaction specification for the gallery. It is locally excluded from Git; its
+runtime and prototype source are not production dependencies.
+
 The homepage avatar and favicon also come from the user's
 art collection. The supplied favicon PNG is
 the source for the multi-size `app/favicon.ico`, `app/icon.png`,
@@ -311,7 +315,3 @@ copy in `lib/about.ts`, `lib/contact.ts` and `ptAbout` / `ptContact`.
   thumbs-up that appears on copy, the one peeking with a cat) are cells of
   the gallery's sheet, decorative and without shadows; the cards carry no
   glyph icons, by the design rules.
-
-The supplied Gallery export in the local `reference/` directory is the visual and
-interaction specification for this redesign. It is locally excluded from Git; its
-runtime and prototype source are not production dependencies.
