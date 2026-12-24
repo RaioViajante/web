@@ -290,6 +290,12 @@ it("sounds the arrow keys only when the selection moves", async () => {
   press(input, "ArrowDown");
   press(input, "ArrowUp");
   expect(sounds.kinds).toEqual(["hover", "hover"]);
+  // Wraps around, and always marks exactly one row.
+  press(input, "ArrowUp");
+  const marked = [...document.querySelectorAll("[data-search-result]")].map(
+    (row) => row.getAttribute("aria-current"),
+  );
+  expect(marked).toEqual([null, "true"]);
 
   input.value = "sweep one";
   input.dispatchEvent(new Event("input", { bubbles: true }));
@@ -297,7 +303,7 @@ it("sounds the arrow keys only when the selection moves", async () => {
   input.value = "nothing matches";
   input.dispatchEvent(new Event("input", { bubbles: true }));
   press(input, "ArrowDown");
-  expect(sounds.kinds).toHaveLength(2);
+  expect(sounds.kinds).toHaveLength(3);
   sounds.stop();
 });
 
@@ -313,4 +319,24 @@ it("sounds the keys that open search, once, and not while typing", () => {
   press(document.querySelector("input")!, "/");
   expect(sounds.kinds).toHaveLength(2);
   sounds.stop();
+});
+
+it("opens the selected result with Enter", async () => {
+  const entry = (id: string): SearchEntry => ({
+    site: "docs",
+    locale: "en",
+    title: `sweep ${id}`,
+    href: `#${id}`,
+    description: "",
+  });
+  await mount([entry("one"), entry("two")], "sweep");
+  Element.prototype.scrollIntoView ??= () => {};
+  const input = document.querySelector<HTMLInputElement>(
+    "[data-search-input]",
+  )!;
+  press(input, "Enter");
+  expect(location.hash).toBe("#one");
+  press(input, "ArrowDown");
+  press(input, "Enter");
+  expect(location.hash).toBe("#two");
 });

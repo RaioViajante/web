@@ -27,10 +27,8 @@ function isTyping(target: EventTarget | null) {
   );
 }
 
-function indexHref(site: SiteId, locale: LocaleId) {
-  return (
-    SITES.find((item) => item.id === site)!.href + searchIndexPath(site, locale)
-  );
+function siteHref(site: SiteId) {
+  return SITES.find((item) => item.id === site)!.href;
 }
 
 function localHost() {
@@ -46,11 +44,10 @@ async function fetchIndex(
   const response = await fetch(url, { mode: "cors" });
   if (!response.ok) throw new Error(`Search index unavailable: ${site}`);
   const entries = validateIndex(await response.json(), site, locale);
-  const canonicalOrigin = SITES.find((item) => item.id === site)!.href;
   return localOrigin
     ? entries.map((entry) => ({
         ...entry,
-        href: entry.href.replace(canonicalOrigin, localOrigin),
+        href: entry.href.replace(siteHref(site), localOrigin),
       }))
     : entries;
 }
@@ -79,7 +76,7 @@ async function readIndex(
       }
     }
   }
-  return fetchIndex(indexHref(site, locale), site, locale);
+  return fetchIndex(siteHref(site) + path, site, locale);
 }
 
 function resultRow(entry: SearchEntry, index: number, locale: LocaleId) {
@@ -118,9 +115,9 @@ function mountPage(page: HTMLElement) {
   const results = page.querySelector<HTMLElement>("[data-search-results]")!;
   const empty = page.querySelector<HTMLElement>("[data-search-empty]")!;
   const note = page.querySelector<HTMLElement>("[data-search-note]")!;
-  const buttons = [
-    ...page.querySelectorAll<HTMLButtonElement>("[data-search-scope]"),
-  ];
+  const buttons = page.querySelectorAll<HTMLButtonElement>(
+    "[data-search-scope]",
+  );
   const initialPrompt = bubble.textContent ?? "";
   let scope: "site" | "everywhere" = "site";
   let selected = 0;
@@ -130,17 +127,13 @@ function mountPage(page: HTMLElement) {
   let skipped: SiteId[] = [];
 
   function setSelected(next: number) {
-    const rows = [
-      ...results.querySelectorAll<HTMLAnchorElement>("[data-search-result]"),
-    ];
+    const rows = results.querySelectorAll("[data-search-result]");
     if (!rows.length) return;
-    const previous = selected;
+    // The arrows move by one, so only a lone result stays where it is.
+    if (rows.length > 1) playSound("hover");
+    rows[selected]?.removeAttribute("aria-current");
     selected = (next + rows.length) % rows.length;
-    if (selected !== previous) playSound("hover");
-    rows.forEach((row, index) => {
-      if (index === selected) row.setAttribute("aria-current", "true");
-      else row.removeAttribute("aria-current");
-    });
+    rows[selected]?.setAttribute("aria-current", "true");
     rows[selected]?.scrollIntoView({ block: "nearest" });
   }
 
@@ -222,9 +215,7 @@ function mountPage(page: HTMLElement) {
       event.preventDefault();
       setSelected(selected + (event.key === "ArrowDown" ? 1 : -1));
     } else if (event.key === "Enter") {
-      const row = [
-        ...results.querySelectorAll<HTMLAnchorElement>("[data-search-result]"),
-      ][selected];
+      const row = results.querySelector<HTMLAnchorElement>("[aria-current]");
       if (row) location.href = row.href;
     } else if (event.key === "Escape") {
       if (input.value) {
@@ -309,12 +300,10 @@ export function attachSearch() {
       event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey;
     if ((!command && !slash) || isTyping(event.target)) return;
     event.preventDefault();
-    const currentPage =
-      document.querySelector<HTMLElement>("[data-search-page]");
-    if (currentPage)
-      currentPage
-        .querySelector<HTMLInputElement>("[data-search-input]")
-        ?.focus();
+    const input = document.querySelector<HTMLInputElement>(
+      "[data-search-input]",
+    );
+    if (input) input.focus();
     else {
       // A held key repeats until the page unloads; it opens search once.
       if (!event.repeat) playSound("open");

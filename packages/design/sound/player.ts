@@ -14,12 +14,7 @@ import { prefersReducedMotion } from "../reduced-motion";
 type Play = (kind: string, action?: SoundAction) => void;
 
 function isIncidental(kind: string, action: SoundAction) {
-  return (
-    action === "hover" ||
-    kind === "hover" ||
-    kind === "tick" ||
-    kind === "typing"
-  );
+  return action === "hover" || kind === "tick" || kind === "typing";
 }
 
 /** Attaches the delegated listeners driven by `data-sound`. Returns a detach function. */
@@ -117,7 +112,9 @@ export function attachSoundEvents(play: Play) {
 
   function onRequest(event: Event) {
     const kind = event instanceof CustomEvent ? event.detail : null;
-    if (typeof kind === "string") play(kind, "click");
+    // A requested `hover` (search selection) keeps the hover rules: rate
+    // limited, and skipped under reduced motion.
+    if (typeof kind === "string") play(kind, kind === "hover" ? kind : "click");
   }
 
   function onGalleryReveal() {
