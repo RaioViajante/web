@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
 import { SearchPage, type SearchEntry } from "../components/search";
 import { attachSearch } from "../search/client";
+import { SOUND_EVENT } from "../sound";
 
 let stop: (() => void) | undefined;
 afterEach(() => {
@@ -246,4 +247,70 @@ it("states ready for an active empty index and unavailable for a failed one", as
   await vi.waitFor(() =>
     expect(failed.dataset.searchState).toBe("unavailable"),
   );
+});
+
+function recordSounds() {
+  const kinds: string[] = [];
+  const record = (event: Event) =>
+    kinds.push((event as CustomEvent<string>).detail);
+  window.addEventListener(SOUND_EVENT, record);
+  return {
+    kinds,
+    stop: () => window.removeEventListener(SOUND_EVENT, record),
+  };
+}
+
+function press(target: EventTarget, key: string, init: KeyboardEventInit = {}) {
+  target.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    }),
+  );
+}
+
+it("sounds the arrow keys only when the selection moves", async () => {
+  const entry = (title: string): SearchEntry => ({
+    site: "docs",
+    locale: "en",
+    title,
+    href: `/${title}`,
+    description: "",
+  });
+  await mount([entry("sweep one"), entry("sweep two")], "sweep");
+  const sounds = recordSounds();
+  const input = document.querySelector<HTMLInputElement>(
+    "[data-search-input]",
+  )!;
+  // jsdom has no layout, so it does not implement scrollIntoView.
+  Element.prototype.scrollIntoView ??= () => {};
+  expect(sounds.kinds).toEqual([]);
+  press(input, "ArrowDown");
+  press(input, "ArrowUp");
+  expect(sounds.kinds).toEqual(["hover", "hover"]);
+
+  input.value = "sweep one";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  press(input, "ArrowDown");
+  input.value = "nothing matches";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  press(input, "ArrowDown");
+  expect(sounds.kinds).toHaveLength(2);
+  sounds.stop();
+});
+
+it("sounds the keys that open search, once, and not while typing", () => {
+  // A fragment target: jsdom implements no other navigation.
+  document.body.innerHTML = '<a class="rv-search" href="#search"></a><input>';
+  stop = attachSearch();
+  const sounds = recordSounds();
+  press(document.body, "/");
+  press(document.body, "/", { repeat: true });
+  press(document.body, "k", { metaKey: true });
+  expect(sounds.kinds).toEqual(["open", "open"]);
+  press(document.querySelector("input")!, "/");
+  expect(sounds.kinds).toHaveLength(2);
+  sounds.stop();
 });

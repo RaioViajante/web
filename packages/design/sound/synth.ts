@@ -139,7 +139,7 @@ export function createSynth() {
     const interval =
       kind === "tick" || kind === "typing"
         ? TICK_THROTTLE_MS
-        : action === "hover"
+        : action === "hover" || kind === "hover"
           ? HOVER_THROTTLE_MS
           : 0;
     if (!interval) return false;

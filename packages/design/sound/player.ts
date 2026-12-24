@@ -3,7 +3,7 @@
  *
  * Nothing plays on load. Audio starts only after the visitor enables sound
  * (or had enabled it before) and then interacts with the page. With reduced
- * motion, incidental sounds (hover and typing ticks) are skipped; sounds that
+ * motion, incidental sounds (hover, search selection, typing) are skipped; sounds that
  * confirm an action still play.
  */
 import { SOUND_EVENT, HOVER_KINDS, type SoundAction } from "./events";
@@ -14,7 +14,12 @@ import { prefersReducedMotion } from "../reduced-motion";
 type Play = (kind: string, action?: SoundAction) => void;
 
 function isIncidental(kind: string, action: SoundAction) {
-  return action === "hover" || kind === "tick" || kind === "typing";
+  return (
+    action === "hover" ||
+    kind === "hover" ||
+    kind === "tick" ||
+    kind === "typing"
+  );
 }
 
 /** Attaches the delegated listeners driven by `data-sound`. Returns a detach function. */

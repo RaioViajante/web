@@ -1,6 +1,7 @@
 import { catalogFor } from "../catalog";
 import { isLocaleId, type LocaleId } from "../../../site/locales";
 import { SITES, type SiteId } from "../../../site/sites";
+import { playSound } from "../sound/player";
 import type { SearchEntry } from "../components/search";
 import {
   loadEverywhere,
@@ -133,7 +134,9 @@ function mountPage(page: HTMLElement) {
       ...results.querySelectorAll<HTMLAnchorElement>("[data-search-result]"),
     ];
     if (!rows.length) return;
+    const previous = selected;
     selected = (next + rows.length) % rows.length;
+    if (selected !== previous) playSound("hover");
     rows.forEach((row, index) => {
       if (index === selected) row.setAttribute("aria-current", "true");
       else row.removeAttribute("aria-current");
@@ -312,10 +315,13 @@ export function attachSearch() {
       currentPage
         .querySelector<HTMLInputElement>("[data-search-input]")
         ?.focus();
-    else
+    else {
+      // A held key repeats until the page unloads; it opens search once.
+      if (!event.repeat) playSound("open");
       location.href =
         document.querySelector<HTMLAnchorElement>(".rv-search")?.href ??
         "/search";
+    }
   };
   document.addEventListener("keydown", onKey);
   document.addEventListener("input", carryQuery);
