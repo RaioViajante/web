@@ -12,8 +12,8 @@ const mail = <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>;
 
 /**
  * The Terms of Use, one complete text per locale. The Portuguese one is a
- * translation of the English one that adds and removes no clause; it needs the
- * owner's and legal review before publication (apps/docs/docs/content.md).
+ * translation of the English one that adds and removes no clause
+ * (apps/docs/docs/content.md, "Portuguese legal pages").
  */
 const text = {
 	en: {

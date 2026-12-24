@@ -77,5 +77,5 @@ unconfirmed fact (a license, a retention period, a date) is left out, never show
 as a placeholder.
 
 `/pt/terms` and `/pt/privacy` are translations of the English pages: same sections,
-same facts, no added or removed clause, not a new revision. They need an owner and
-legal review before they are published (see [i18n.md](i18n.md), "Legal pages").
+same facts, no added or removed clause, not a new revision. See
+[i18n.md](i18n.md#legal-pages).

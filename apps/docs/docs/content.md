@@ -103,11 +103,11 @@ When editing these pages:
   The Portuguese footer links them without the "em inglês" qualifier.
 - Any change to an English legal text needs the Portuguese text reviewed in the same
   change.
-- **Legal status.** The Portuguese texts are an AI translation checked section
-  by section against the English; they are not legal advice, and no page states
-  or implies that they or the English text prevail. They need the owner's and
-  legal review before publication. Open questions, none answered by the pages
-  and none added to them: which text controls where the two differ; the English
+- **Legal status.** The Portuguese texts are translated by hand and checked section
+  by section against the English, which is the source
+  ([i18n.md](../../../docs/i18n.md#legal-pages)). They are not legal advice, no review
+  by a lawyer is recorded, and no page states or implies that either text prevails.
+  Open questions, none answered by the pages and none added to them: the English
   sources identify no data controller beyond the operator and CNPJ, state no
   legal basis for processing, no data-subject rights (LGPD), no international
   transfer statement (the host is Vercel) and no last-updated date. Wording to

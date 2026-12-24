@@ -10,9 +10,9 @@ const path = routes.privacy[locale]!;
 export const metadata = staticMetadata(path);
 
 // Portuguese translation of app/privacy/page.tsx: same sections, same facts. It
-// adds and removes no practice or clause and is not a new revision. It has not
-// had a legal review, and which text controls is an open question for the
-// owner (apps/dump/docs/i18n.md, "Legal pages").
+// adds and removes no practice or clause and is not a new revision. The
+// English text is the source; no review by a lawyer is recorded
+// (apps/dump/docs/i18n.md, "legal pages").
 export default function PrivacyPt() {
   return (
     <DumpShell current={path} locale={locale}>

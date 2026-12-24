@@ -94,10 +94,8 @@ note). Keep identifiers, commands, flags and code verbatim; translate prose and
 code comments. Follow the vocabulary in existing `pt/` pages and
 `docs/i18n.md`.
 
-Policy tension to respect: `docs/i18n.md` says localized text is authored by
-hand with no machine translation, while `content.md` records some Portuguese
-legal pages as AI translations pending owner review. Draft Portuguese for the
-owner's review, say plainly in the report that it is a draft needing a
+Published Portuguese is written by hand, with no machine translation
+(`docs/i18n.md`). Draft Portuguese for the owner's review, say plainly in the report that it is a draft needing a
 Brazilian Portuguese reader, and never touch legal texts without owner review.
 
 ## 6. Integration

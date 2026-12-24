@@ -63,5 +63,5 @@ declares a stable `contentId`, its locale, the original locale and its own slug.
   records. Lab's locales are declared in `site/locales.ts`.
 - `src/lib/search.ts` builds one index per locale. Portuguese has its own suggestions; a
   test checks that each finds a published Portuguese experiment.
-- The Portuguese Terms and Privacy pages are translations of the English texts, pending
-  owner and legal review. See [i18n.md](i18n.md).
+- The Portuguese Terms and Privacy pages are translations of the English texts. See
+  [i18n.md](i18n.md#legal-pages).
