@@ -5,22 +5,23 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
 
 ## Repository
 
-| Path              | Package                | Purpose                             |
-| ----------------- | ---------------------- | ----------------------------------- |
-| `apps/root`       | `@raioviajante/root`   | Personal home and ecosystem index   |
-| `apps/dump`       | `@raioviajante/dump`   | Technical writing                   |
-| `apps/docs`       | `@raioviajante/docs`   | Curated technical documentation     |
-| `apps/lab`        | `@raioviajante/lab`    | Interactive experiments             |
-| `apps/roll`       | `@raioviajante/roll`   | Photo hobby, with its own design    |
-| `apps/go`         | `@raioviajante/go`     | Short links: redirects only         |
-| `packages/design` | `@raioviajante/design` | Shared design, behavior and artwork |
+| Path                     | Package                       | Purpose                             |
+| ------------------------ | ----------------------------- | ----------------------------------- |
+| `apps/root`              | `@raioviajante/root`          | Personal home and ecosystem index   |
+| `apps/dump`              | `@raioviajante/dump`          | Technical writing                   |
+| `apps/docs`              | `@raioviajante/docs`          | Curated technical documentation     |
+| `apps/lab`               | `@raioviajante/lab`           | Interactive experiments             |
+| `apps/roll`              | `@raioviajante/roll`          | Photo hobby, with its own design    |
+| `apps/go`                | `@raioviajante/go`            | Short links: redirects only         |
+| `packages/design`        | `@raioviajante/design`        | Shared design, behavior and artwork |
+| `packages/observability` | `@raioviajante/observability` | Server logs of root and dump        |
 
 - Apps deploy independently and never import one another. Packages never import
   apps. Repository docs live in `docs/`; app maintenance docs in `apps/*/docs/`.
 - Beside the apps: `site/` (origins and contact constants, imports nothing),
   `seo/` (metadata, sitemap, robots, manifest, JSON-LD) and `security/` (headers,
   security.txt, verification) import `site/`, never an app; `packages/design`
-  may import `site/`. No re-export shims. See `docs/architecture.md`.
+  may import `site/`; `packages/observability` imports nothing. No re-export shims. See `docs/architecture.md`.
 - Use English for repository content, identifiers, comments, commits and GitHub
   metadata. Do not rewrite unrelated existing content just to enforce this.
   Portuguese is allowed only as an intentional public localized artifact:
@@ -94,6 +95,12 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
   facts. Omit unknown facts and record them in the report. Preserve source
   placeholders in historical briefs. Document implemented and planned work honestly.
 
+## Observability
+
+Root and dump log server errors and fallbacks through `@raioviajante/observability`: one
+JSON line per event on stdout, never per request, never from the browser. Never log IPs,
+headers, cookies, query strings, bodies, e-mail or visitor text. See `docs/observability.md`.
+
 ## Branches and staging
 
 The design migration is complete; `docs/design-migration-plan.md` is a historical
@@ -104,15 +111,16 @@ uncommitted edits, including playground edits.
 
 ## Validation and Git
 
-| Package | Scripts with `pnpm --filter @raioviajante/<package>` |
-| ------- | ---------------------------------------------------- |
-| root    | `format:check`, `lint`, `typecheck`, `test`, `build` |
-| dump    | `format:check`, `lint`, `typecheck`, `test`, `build` |
-| docs    | `typecheck`, `test`, `build`                         |
-| lab     | `format:check`, `lint`, `typecheck`, `test`, `build` |
-| roll    | `format:check`, `lint`, `typecheck`, `test`, `build` |
-| go      | `test`                                               |
-| design  | `format:check`, `typecheck`, `test`                  |
+| Package       | Scripts with `pnpm --filter @raioviajante/<package>` |
+| ------------- | ---------------------------------------------------- |
+| root          | `format:check`, `lint`, `typecheck`, `test`, `build` |
+| dump          | `format:check`, `lint`, `typecheck`, `test`, `build` |
+| docs          | `typecheck`, `test`, `build`                         |
+| lab           | `format:check`, `lint`, `typecheck`, `test`, `build` |
+| roll          | `format:check`, `lint`, `typecheck`, `test`, `build` |
+| go            | `test`                                               |
+| design        | `format:check`, `typecheck`, `test`                  |
+| observability | `format:check`, `typecheck`, `test`                  |
 
 Docs has no lint or format scripts; go has nothing to build. Shared/workspace changes require:
 

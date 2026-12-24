@@ -60,14 +60,15 @@ The split follows what each site needs. There is no goal of converging on one fr
 
 ## where code belongs
 
-Four shared locations sit beside the apps. Each answers one question.
+Five shared locations sit beside the apps. Each answers one question.
 
-| location          | holds                                                                                                                                                |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site/`           | Neutral site identity: production origins, contact and company constants, owner location, the locale registry and participation ([i18n.md](i18n.md)) |
-| `packages/design` | Visual language and shared visitor-facing behavior: tokens, styles, artwork, components, sound, search UI, social-image renderer, theme color        |
-| `seo/`            | Metadata, sitemap, robots and manifest helpers, `SeoHead.astro`, JSON-LD, SEO checks                                                                 |
-| `security/`       | HTTP security policy (CSP, headers), network-origin and `security.txt` tooling, the Ignored Build Step                                               |
+| location                 | holds                                                                                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site/`                  | Neutral site identity: production origins, contact and company constants, owner location, the locale registry and participation ([i18n.md](i18n.md)) |
+| `packages/design`        | Visual language and shared visitor-facing behavior: tokens, styles, artwork, components, sound, search UI, social-image renderer, theme color        |
+| `packages/observability` | The server logger of root and dump ([observability.md](observability.md))                                                                            |
+| `seo/`                   | Metadata, sitemap, robots and manifest helpers, `SeoHead.astro`, JSON-LD, SEO checks                                                                 |
+| `security/`              | HTTP security policy (CSP, headers), network-origin and `security.txt` tooling, the Ignored Build Step                                               |
 
 Rules of thumb:
 
@@ -86,6 +87,7 @@ Enforced by `security/boundaries.test.mjs`:
 site/ ◀── packages/design, seo/, security/, links/, apps/*
 seo/, security/ ──▶ site/ (and design's theme color, nothing else from it)
 packages/design ──▶ site/
+packages/observability imports nothing; only root and dump import it
 apps/* ──▶ packages/design, seo/, security/, site/
 site/ imports nothing; security/ never imports seo/
 nothing shared imports an app; apps never import one another
@@ -93,8 +95,8 @@ nothing shared imports an app; apps never import one another
 
 ## shared packages
 
-`packages/design` (`@raioviajante/design`) is the only package. Apps depend on packages;
-packages never depend on apps.
+The packages are `packages/design` (`@raioviajante/design`) and `packages/observability`
+(`@raioviajante/observability`). Apps depend on packages; packages never depend on apps.
 
 An app declares a package with `workspace:*` and imports it through the package's `exports`, not
 by a relative path into `packages/`. Two exceptions read a file, because the tool needs a path:

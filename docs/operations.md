@@ -86,7 +86,7 @@ Vercel alone deploys, from `main`, one deployment per project
 
 - Wait for all six. "Canceled by Ignored Build Step" is the intended result when nothing
   relevant changed, not a failure ([deployment.md](deployment.md#ignored-build-step)).
-- Confirm the rule on the first real pushes: a change under `packages/design`,
+- Confirm the rule on the first real pushes: a change under `packages/design`, `packages/observability`,
   `security/`, `seo/` or `site/` rebuilds all six; a change in one app rebuilds only that
   app; docs-only changes rebuild none.
 - A shallow clone that lacks the previous commit always builds, which is intended.
@@ -138,14 +138,35 @@ apply. Check too, with `curl -sI`:
 - **Search Console and Bing Webmaster Tools:** optional. The sites are indexable without
   submitting anything.
 
+## production check
+
+`.github/workflows/production-check.yml` runs `node security/verify-production.mjs` every
+Thursday (07:23 UTC) and by hand. It only reads, uses no secrets, and compares the live hosts
+with the commit on `main`:
+
+- **every host:** the `security.txt` rules, and a certificate valid for at least 14 days;
+  Vercel [renews 14 to 30 days before expiry](https://vercel.com/docs/domains/working-with-ssl).
+- **root, dump, docs, lab, roll:** `/` answers 200 without a redirect, with the headers and CSP
+  of `security/headers.ts`.
+- **go:** `/` and `/github` answer 307 to the right place; an unknown path answers 404 with the
+  headers.
+- **dump:** `/rss.xml` answers 200 with well-formed XML and at least one post.
+
+A failure shows in the Actions list. GitHub e-mails it to whoever created the workflow or last
+changed its schedule, if their notification settings allow. Each request is retried once. A
+run while a deployment is still going out can fail: run it again. It is weekly, so it is not an
+uptime monitor, and GitHub stops schedules after about 60 days without repository activity.
+
+What the apps log is in [observability.md](observability.md).
+
 ## scheduled maintenance
 
-| What                 | When                                                         | How                                                                                       |
-| -------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| security.txt renewal | before the window opens on 2027-09-01 (`Expires` 2027-10-01) | [security-txt.md](security-txt.md#renewal); the guard fails inside 30 days                |
-| Audit exceptions     | before each exception expires (none at present)              | re-run `pnpm audit`, then remove or renew in `security/audit-exceptions.json`             |
-| Scheduled workflows  | weekly, Monday (maintenance) and Wednesday (CodeQL)          | GitHub disables schedules after about 60 days without activity: review by hand            |
-| Dependabot (actions) | weekly, Monday                                               | review the pull request; pnpm packages are reviewed by hand until GitHub supports pnpm 12 |
+| What                 | When                                                                             | How                                                                                       |
+| -------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| security.txt renewal | before the window opens on 2027-09-01 (`Expires` 2027-10-01)                     | [security-txt.md](security-txt.md#renewal); the guard fails inside 30 days                |
+| Audit exceptions     | before each exception expires (none at present)                                  | re-run `pnpm audit`, then remove or renew in `security/audit-exceptions.json`             |
+| Scheduled workflows  | weekly, Monday (maintenance), Wednesday (CodeQL) and Thursday (production check) | GitHub disables schedules after about 60 days without activity: review by hand            |
+| Dependabot (actions) | weekly, Monday                                                                   | review the pull request; pnpm packages are reviewed by hand until GitHub supports pnpm 12 |
 
 ## recovery
 

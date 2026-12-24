@@ -264,6 +264,9 @@ importers:
       '@raioviajante/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@raioviajante/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
@@ -428,6 +431,9 @@ importers:
       '@raioviajante/design':
         specifier: workspace:*
         version: link:../../packages/design
+      '@raioviajante/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       next:
         specifier: 16.4.6
         version: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@24.13.4)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -541,6 +547,24 @@ importers:
       unified:
         specifier: ^11.0.5
         version: 11.0.5
+      vite:
+        specifier: ^8.3.4
+        version: 8.3.8(@types/node@24.13.4)(jiti@2.6.1)(yaml@2.9.1)
+      vitest:
+        specifier: ^5.0.3
+        version: 5.0.3(@opentelemetry/api@1.9.1)(@types/node@24.13.4)(jsdom@26.1.0(supports-color@8.1.1))(vite@8.3.8(@types/node@24.13.4)(jiti@2.6.1)(yaml@2.9.1))
+
+  packages/observability:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.13.4
+        version: 24.13.4
+      prettier:
+        specifier: ^3.9.6
+        version: 3.9.6
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
       vite:
         specifier: ^8.3.4
         version: 8.3.8(@types/node@24.13.4)(jiti@2.6.1)(yaml@2.9.1)

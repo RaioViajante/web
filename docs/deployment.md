@@ -77,6 +77,7 @@ apps/<app> ········· the app itself, and no other app
 package.json ······· workspace scripts and package-manager metadata
 pnpm-* ············· the lockfile and the workspace file
 packages/design ···· the shared package
+packages/observability  the server logger of root and dump
 security ··········· headers, security.txt, and this script: a new rule rebuilds all
 seo ················ metadata, sitemap, robots, manifest and JSON-LD helpers
 site ··············· canonical origins and contact constants

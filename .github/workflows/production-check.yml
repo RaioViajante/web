@@ -1,0 +1,35 @@
+name: Production check
+
+# Weekly, read-only requests to the six deployed hosts: status and redirects,
+# security headers, security.txt, the TLS certificate, go's short links and
+# dump's feed (security/verify-production.mjs). It is not an uptime monitor.
+# A failure is visible here and in the Actions list; docs/operations.md says who
+# gets the e-mail. GitHub disables scheduled workflows in public repositories
+# after about 60 days without repository activity. No secrets.
+on:
+  schedule:
+    - cron: "23 7 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-check
+  cancel-in-progress: true
+
+jobs:
+  production:
+    name: deployed hosts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Only Node: no install, so nothing but this repository's code runs.
+      - name: Check the deployed hosts
+        run: node security/verify-production.mjs
