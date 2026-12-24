@@ -7,10 +7,9 @@ import {
 import { siteOrigins, type SiteId as Site } from "../site/sites.ts";
 import type { Problems } from "./metadata-policy.ts";
 
-// The producer side of the English search schema migration (docs/i18n.md,
-// "Search"): every entry of a host's `/search-index.json` carries the internal
-// locale id `en`. This checks producers only. Readers still accept an entry
-// without `locale` until all four production indexes have shipped it.
+// The producer side of the search contract (docs/i18n.md, "Search"): every entry
+// of a host's index states its internal locale id. Readers reject an index with
+// an entry that has no `locale` or another one (packages/design/search).
 
 /**
  * Every entry of a locale's index states that locale's id, exactly, belongs to
