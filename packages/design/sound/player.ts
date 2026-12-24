@@ -3,7 +3,7 @@
  *
  * Nothing plays on load. Audio starts only after the visitor enables sound
  * (or had enabled it before) and then interacts with the page. With reduced
- * motion, incidental sounds (hover and typing ticks) are skipped; sounds that
+ * motion, incidental sounds (hover, search selection, typing) are skipped; sounds that
  * confirm an action still play.
  */
 import { SOUND_EVENT, HOVER_KINDS, type SoundAction } from "./events";
@@ -112,7 +112,9 @@ export function attachSoundEvents(play: Play) {
 
   function onRequest(event: Event) {
     const kind = event instanceof CustomEvent ? event.detail : null;
-    if (typeof kind === "string") play(kind, "click");
+    // A requested `hover` (search selection) keeps the hover rules: rate
+    // limited, and skipped under reduced motion.
+    if (typeof kind === "string") play(kind, kind === "hover" ? kind : "click");
   }
 
   function onGalleryReveal() {

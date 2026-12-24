@@ -372,7 +372,7 @@ design) are the voices root already had for that kind of event.
 | toggle sound        | SOUND ON / OFF                      | `toggle`                                   |
 | hover nav item      | sidebar, leaders                    | `nav`: very soft, at most one per 80ms     |
 | open link / page    | any link                            | `nav`: two notes                           |
-| open search         | sidebar item                        | `open`                                     |
+| open search         | sidebar item, `/` and `⌘K`          | `open`                                     |
 | type in search      | search input                        | `tick`: the quietest, at most one per 45ms |
 | move selection      | ↑ ↓ in results                      | `hover`                                    |
 | copy                | code, terminal                      | `copy`                                     |
@@ -381,16 +381,14 @@ design) are the voices root already had for that kind of event.
 | action accepted     | lab bench                           | `success`                                  |
 | action rejected     | lab bench                           | `reject`: never harsh                      |
 
-Known gap: the map (`SOUND_MAP`) also gives a voice to moving the search selection and to opening
-search with `/` or `⌘K`, but `search/client.ts` does not play either yet.
-
 Rules:
 
 - Never play on page load.
 - One preference across subdomains. localStorage is per subdomain, so the preference is the `rv-sound`
   cookie on `.raioviajante.com`. Reads have no side effects. An old localStorage value is honored until
   the next explicit toggle, which writes the cookie and removes it.
-- Under reduced motion, hover and typing sounds are skipped; sounds that confirm an action still play.
+- Under reduced motion, hover, search selection and typing sounds are skipped; sounds that confirm an
+  action still play.
 - `data-sound-on="click"` keeps a control silent on hover. `data-sound-on="hover"` keeps its hover
   voice but leaves the activation to the control, which must then call `playSound` (the Root gallery
   cover).
