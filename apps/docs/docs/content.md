@@ -136,7 +136,7 @@ are `[owner must supply]`; nothing below is an invented fact.
 | International transfers | None stated; the host is Vercel | `PrivacyPage.tsx` section "On the way to the page" |
 | Retention | Only the cookie's one-year life; nothing for the host's request data | `PrivacyPage.tsx` |
 | Data protection officer, children | Not mentioned | `[owner must supply]` |
-| Which text controls | No clause; `docs/i18n.md` policy conflict, see the PR body | `docs/i18n.md` "Legal pages" |
+| Which text controls | No clause; `docs/i18n.md` only sets which text is maintained first | `docs/i18n.md` "legal pages" |
 | Last-updated date | The English pages show none | `TermsPage.tsx`, `PrivacyPage.tsx` |
 | Warranty | The summary row says "warranty: none — things may break" but no section carries a warranty clause | `TermsPage.tsx` `inShort` vs `sections` |
 | Content licence | Docs content is CC BY 4.0 (`src/content/docs/LICENSE`) while the Terms say only "Code shown here follows the license of the repository it comes from" | `apps/docs/src/content/docs/LICENSE` |

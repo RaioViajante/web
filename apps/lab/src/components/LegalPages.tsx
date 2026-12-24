@@ -8,8 +8,8 @@ import { routePath } from "../lib/routes";
 
 // Terms and Privacy, one authored version per locale. The Portuguese text is a
 // translation of the English one with the same sections, facts and (absent)
-// update date. It adds and removes no clause. Which text controls is not
-// decided here (see apps/lab/docs/i18n.md, "Legal pages"). Legal facts come
+// update date. It adds and removes no clause. The English text
+// is the source (see apps/lab/docs/i18n.md, "legal pages"). Legal facts come
 // from `site/` in both languages.
 
 interface LegalContent {

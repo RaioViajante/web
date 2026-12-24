@@ -95,8 +95,9 @@ code comments. Follow the vocabulary in existing `pt/` pages and
 `docs/i18n.md`.
 
 Published Portuguese is written by hand, with no machine translation
-(`docs/i18n.md`). Draft Portuguese for the owner's review, say plainly in the report that it is a draft needing a
-Brazilian Portuguese reader, and never touch legal texts without owner review.
+(`docs/i18n.md`). Draft Portuguese for the owner's review, say plainly in the
+report that it is a draft needing a Brazilian Portuguese reader, and never touch
+legal texts without owner review.
 
 ## 6. Integration
 

@@ -39,8 +39,9 @@ The contract is [i18n.md](../../../docs/i18n.md).
 - **Copy.** Portuguese editorial copy is root's own, in `lib/pt.ts`. Shared UI strings come from the
   `packages/design` catalog. English-only destinations are named as such in words and carry
   `hreflang="en"`.
-- **Legal.** Terms and Privacy are translations of the English pages. The unresolved legal
-  reservations are in [i18n.md](../../../docs/i18n.md#legal-pages).
+- **Legal.** Terms and Privacy are translations of the English pages. No review by a lawyer is
+  recorded and no page says which language prevails. The shared rules are in
+  [i18n.md](../../../docs/i18n.md#legal-pages).
 - **Locale.** The proxy sets `x-locale` from the URL, overwriting any client value. The one root
   layout renders `<html lang>` from it.
 - **404.** `app/not-found.tsx` answers every miss in the language of the URL, with a real 404 and
