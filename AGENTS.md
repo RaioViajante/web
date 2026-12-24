@@ -11,6 +11,8 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
 | `apps/dump`       | `@raioviajante/dump`   | Technical writing                   |
 | `apps/docs`       | `@raioviajante/docs`   | Curated technical documentation     |
 | `apps/lab`        | `@raioviajante/lab`    | Interactive experiments             |
+| `apps/roll`       | `@raioviajante/roll`   | Photo hobby, with its own design    |
+| `apps/go`         | `@raioviajante/go`     | Short links: redirects only         |
 | `packages/design` | `@raioviajante/design` | Shared design, behavior and artwork |
 
 - Apps deploy independently and never import one another. Packages never import
@@ -28,7 +30,7 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
   and stable internal ids (`contentId`, route keys) stay English. See
   `docs/i18n.md`.
 - Inspect relevant code and docs before editing. Preserve unrelated owner edits.
-- pnpm 12.8.1 only, Node 24 from `.nvmrc`. One workspace and root lockfile;
+- pnpm 12.30.1 only, Node 24 from `.nvmrc`. One workspace and root lockfile;
   change the lockfile only through pnpm. Prefer named filters from the root.
 - Scope dependency changes to the task. Do not unify intentional version
   differences. Packages with install scripts need workspace `allowBuilds` entries.
@@ -40,6 +42,12 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
 - Every repeated component, style, behavior, sound and artwork has one
   implementation in `packages/design`. Apps own routes, content and unique
   interactions. Play does not automatically inherit this system.
+- `apps/roll` is outside this system: its own design (DM Mono, white page, no
+  sound, search or Portuguese), described in `apps/roll/AGENTS.md`. It takes
+  only the reduced-motion helper from the package. "All four apps" below means
+  root, dump, docs and lab.
+- `apps/go` is outside it too: redirects and one plain 404 page, described in
+  `apps/go/AGENTS.md`.
 - All four apps load `@raioviajante/design/styles.css`. Colors come from
   `styles/tokens.css`; literals belong only there, in the tested Shiki mirror
   and in `styles/project-art.css` (Root's project-sketch palettes, loaded only
@@ -102,9 +110,11 @@ uncommitted edits, including playground edits.
 | dump    | `format:check`, `lint`, `typecheck`, `test`, `build` |
 | docs    | `typecheck`, `test`, `build`                         |
 | lab     | `format:check`, `lint`, `typecheck`, `test`, `build` |
+| roll    | `format:check`, `lint`, `typecheck`, `test`, `build` |
+| go      | `test`                                               |
 | design  | `format:check`, `typecheck`, `test`                  |
 
-Docs has no lint or format scripts. Shared/workspace changes require:
+Docs has no lint or format scripts; go has nothing to build. Shared/workspace changes require:
 
 ```sh
 NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm validate
@@ -119,7 +129,7 @@ Never push without explicit authorization or rewrite imported history/tags
 
 ## Production and generated files
 
-- See `docs/deployment.md`: four Vercel projects, Root Directory `apps/<app>`.
+- See `docs/deployment.md`: six Vercel projects, Root Directory `apps/<app>`.
   Each app's `vercel.json` holds its framework and Ignored Build Step
   (`security/vercel-ignore.mjs`), which must keep watching the shared paths
   listed there. Dashboard settings, domains and environment (dump
@@ -127,5 +137,5 @@ Never push without explicit authorization or rewrite imported history/tags
   requested. Do not claim an unverified rollout. See `docs/operations.md`.
 - Never edit generated `node_modules/`, `.next/`, `dist/`, `.astro/`, coverage,
   `*.tsbuildinfo` or framework-generated `next-env.d.ts` by hand.
-- Root/docs/lab have app rules. Dump's framework-generated `AGENTS.md` and
+- Root/docs/lab/roll/go have app rules. Dump's framework-generated `AGENTS.md` and
   `CLAUDE.md` remain intentionally gitignored.

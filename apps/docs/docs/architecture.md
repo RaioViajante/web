@@ -1,29 +1,34 @@
-# Architecture
+# architecture
 
-## The RaioViajante ecosystem
+what this app is, and where each kind of documentation goes.
 
-RaioViajante's internet presence is split across separate subdomains, each with a distinct role:
+`apps/docs` serves only `docs.raioviajante.com`: public technical documentation
+about RaioViajante projects and systems, easy to navigate and search. It is its own
+app and its own deployment in the monorepo. The other sites are described in the
+[repository architecture](../../../docs/architecture.md).
 
-- **`raioviajante.com`** — root / personal internet home
-- **`dump.raioviajante.com`** — writing
-- **`docs.raioviajante.com`** — public technical documentation (this app)
-- **`lab.raioviajante.com`** — experiments
+## three kinds of documentation
 
-Each subdomain is its own app in the `RaioViajante/web` monorepo and its own deployment. This app, `apps/docs`, covers only `docs.raioviajante.com`.
+```text
+docs/ (repository root) ········ the whole monorepo; not published
+apps/docs/docs/ ················ this app; not published
+apps/docs/src/content/docs/ ···· the pages of docs.raioviajante.com
+```
 
-## Role of this site
+Never put public content in either `docs/` folder, and never put maintenance notes
+in `src/content/docs/`.
 
-`docs.raioviajante.com` is the public technical documentation layer of the RaioViajante identity. It exists to make genuinely useful technical documentation about RaioViajante projects and systems navigable and searchable for the public. It is not a portfolio, blog, marketing site, or a wholesale mirror of internal project documentation.
+## how a page is built
 
-## Repository documentation vs. public documentation
+- Pages are a plain Astro content collection, grouped under `projects/` and
+  `raioviajante/`, with Portuguese versions under `pt/`.
+- `src/lib/identity.ts` validates every route and identity at build time.
+- Shared React components render statically. There is no hydration.
+- The output is static files in `dist/`.
 
-This app maintains a strict separation between two kinds of documentation:
+## read next
 
-- **Repository documentation** — lives in `docs/` (this directory, `apps/docs/docs/`). It documents how to develop, maintain, and reason about this app itself: architecture, content philosophy, design system, development workflow, deployment. It is read by contributors and agents, not published to the site. Monorepo-wide documentation lives in the repository root's `docs/`.
-- **Public documentation** — lives in `src/content/docs/`, rendered by Astro, on the shared shell, as the actual pages of docs.raioviajante.com.
-
-Do not place public-facing content in `docs/`, and do not place repository-maintenance notes in `src/content/docs/`.
-
-## Status
-
-The Astro application is initialized. The content collection is rendered from `src/content/docs/`, with the current public routes grouped under `projects/` and `raioviajante/`. The approved visual system, article navigation, table of contents, and heading permalinks are implemented in the application.
+<pre>
+<a href="content.md">content.md</a> ···· what gets published, and its evidence
+<a href="design.md">design.md</a> ····· layout, headings, search, dates
+</pre>

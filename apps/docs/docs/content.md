@@ -1,53 +1,25 @@
-# Content philosophy
+# content
 
-## What belongs here
+what docs publishes, how pages are identified, and the evidence and legal notes behind them.
 
-Public documentation on docs.raioviajante.com should be:
+## what belongs here
 
-- **Factual** — describes what actually exists and how it actually works.
-- **Useful** — helps a reader understand or use something, rather than existing for its own sake.
-- **Maintainable** — worth the ongoing cost of keeping it accurate.
-- **Technical** — about systems, projects, and how they're built, not personal or editorial writing (that belongs on `dump.raioviajante.com`).
-- **Intentionally curated** — each page exists because someone decided it should, not because a script generated it.
+- **Factual:** what exists and how it works.
+- **Useful:** it helps a reader understand or use something.
+- **Maintainable:** worth the cost of keeping it accurate.
+- **Technical:** systems and how they are built. Personal writing goes to
+  `dump.raioviajante.com`.
+- **Curated:** someone decided the page should exist. Internal docs of other
+  repositories are never mirrored automatically.
 
-## What does not belong here
+Add a page or section only when real, stable content is ready, never as a
+placeholder. When unsure whether something belongs here, or in `projects/` or
+`raioviajante/`, ask. Hum or x86 material may come later; neither has a section now.
 
-This site does not automatically mirror every `/docs` file from every project repository. A project having internal documentation does not mean that documentation should be republished here. Content is promoted to `docs.raioviajante.com` deliberately, when it's genuinely useful to a public reader.
+## pages and identities
 
-## Current public information architecture
-
-```
-projects/
-  sweep/
-    cli/
-  mochifile/
-    architecture/
-  orbit/
-    api/
-  ordelis/
-    security/
-  yanawa/
-    design/
-
-raioviajante/
-  design-language/
-  repository-conventions/
-```
-
-Every project has an overview page plus one focused page listed under it:
-Sweep a CLI reference, Mochifile its architecture, Orbit an API reference,
-Ordelis its security architecture and yanawa its language design record. The
-RaioViajante section contains the design language and repository conventions
-pages. `hum` is the one project still shown on the home page without a page of
-its own; it links to its repository and is listed as an external row. A project
-that gains a page with `contentId: projects/<id>` is listed as that page and its
-external row disappears (`HomePage.astro`), so documenting `hum` needs no edit to
-the home page.
-
-Each English page declares its existing collection entry ID as `contentId`, along
-with `locale`, `originalLocale` and its existing public `path`. Every English
-document has a Portuguese version under `src/content/docs/pt/`, sharing its
-`contentId` and declaring its own localized `path`:
+Each project has an overview and one focused page listed under it. Every document
+exists in both languages: 12 of 12.
 
 | `contentId` | English | Portuguese |
 | --- | --- | --- |
@@ -64,26 +36,73 @@ document has a Portuguese version under `src/content/docs/pt/`, sharing its
 | `raioviajante/design-language` | `/raioviajante/design-language/` | `/pt/raioviajante/linguagem-de-design/` |
 | `raioviajante/repository-conventions` | `/raioviajante/repository-conventions/` | `/pt/raioviajante/convencoes-de-repositorio/` |
 
-Terms and Privacy also exist in both languages (`/terms/`, `/pt/terms/`,
-`/privacy/`, `/pt/privacy/`). A Portuguese document must have its own declared
-path and authored body, never an English fallback, and must contain everything
-its original does; `tests/translation-parity.test.mjs` compares headings,
-callouts, tables, lists, paragraphs, code blocks and links. A work with no public
-original retains a nonpublic provenance record before its original is withdrawn.
-`src/lib/identity.ts` validates routes and identities at build time. Portuguese
-participation in `site/` is on, after production verification of the Portuguese
-endpoints. Coverage is complete today (12 of 12 documents), but nothing requires
-it: a future document may exist in one language only, and then it is absent from
-the other language's navigation and its `LANG` offers the other home.
+- Each page declares `contentId`, `locale`, `originalLocale` and its public `path`.
+  An English page's `contentId` is its existing collection entry id. The Portuguese
+  version lives in `src/content/docs/pt/`, shares the `contentId` and has its own path.
+- `src/lib/identity.ts` validates routes and identities at build time.
+- A Portuguese document has its own authored body, never an English fallback, and
+  contains everything its original does. `tests/translation-parity.test.mjs` compares
+  headings, callouts, tables, lists, paragraphs, code blocks and links, and fails when
+  an English document has no Portuguese version.
+- Before an original is withdrawn, keep a nonpublic provenance record of it.
+- The model allows a document in one language only. It is then absent from the other
+  language's navigation, and its `LANG` offers the other home.
+- Terms and Privacy also exist in both languages: `/terms/`, `/pt/terms/`,
+  `/privacy/`, `/pt/privacy/`.
 
-### Portuguese legal pages and cross-site links
+`hum` is the only project on the home page without a page here; its row links to its
+repository. A project that gains a page with `contentId: projects/<id>` is listed as
+that page and its external row disappears (`HomePage.astro`), with no edit to the home
+page.
 
-- `/pt/terms/` and `/pt/privacy/` are translations of the English Terms of Use
-  and Privacy Policy (`src/components/TermsPage.tsx`, `PrivacyPage.tsx`): same
-  sections and facts, no clause added or removed, and no date because the
-  English pages show none. The Portuguese footer links them without the "em
-  inglês" qualifier. Any change to an English legal text needs the Portuguese
-  text reviewed in the same change.
+## project pages and their evidence
+
+Project pages are written from the source repositories, not from their READMEs, and
+say what is implemented, partial or planned.
+
+Mochifile, Orbit, Ordelis and yanawa each keep an unpublished record in
+`apps/docs/docs/sources/<project>.md`: the source commit, a table of claims with status
+and evidence, and how to re-verify. Update the record with the page, and re-check the
+commit before changing a status. Sweep has no record yet.
+
+When editing these pages:
+
+- **Order:** Sweep is 1, Mochifile 1.2, Orbit 1.3, Ordelis 1.4 and yanawa 1.5. The
+  focused page is at +0.01, except the Sweep CLI reference at 1.1. The RaioViajante
+  pages are 2 and 3, so nothing needs renumbering.
+- **Retired posts:** never link the retired Dump articles, such as `building-orbit` and
+  `an-execution-is-more-than-...`. `tests/build.test.mjs` fails on them.
+- **English words:** the parity test rejects standalone words such as `with` or `the`
+  anywhere in Portuguese prose, including link targets. Pick another target if a URL
+  contains them; the Mochifile pages link the ADR index for that reason.
+- **Search:** the Dump search test needs `nenhum resultado publicado` to match nothing,
+  so no Portuguese entry may contain all three words (the Ordelis security page says
+  `divulgado`).
+- **Weight:** the search page loads the whole index, so it grows with the
+  documentation. Its budget, and why it was raised, is in
+  [performance.md](../../../docs/performance.md).
+- **Tests:** the build test and `e2e/docs-locale-navigation.spec.ts` read the page list,
+  sidebar numbers and neighbors from the content files. Adding a page does not mean
+  editing them.
+
+## cross-site links
+
+- The Portuguese Sweep guide links Lab's Portuguese experiment
+  (`https://lab.raioviajante.com/pt/experiments/classificador-de-arquivos/`).
+- Portuguese pages link Dump's Portuguese posts. Re-check the slugs against
+  `apps/dump/content/posts` if a post is renamed.
+- `pnpm links:check` follows both against the local builds. `pendingRoutes` in
+  `links/check.mjs` is empty; add an entry only for a route that another open pull
+  request creates.
+
+## Portuguese legal pages
+
+- `/pt/terms/` and `/pt/privacy/` are translations of the English Terms of Use and
+  Privacy Policy (`src/components/TermsPage.tsx`, `PrivacyPage.tsx`): same sections and
+  facts, no clause added or removed, and no date because the English pages show none.
+  The Portuguese footer links them without the "em inglês" qualifier.
+- Any change to an English legal text needs the Portuguese text reviewed in the same
+  change.
 - **Legal status.** The Portuguese texts are an AI translation checked section
   by section against the English; they are not legal advice, and no page states
   or implies that they or the English text prevail. They need the owner's and
@@ -95,16 +114,14 @@ the other language's navigation and its `LANG` offers the other home.
   read: "operado por … CNPJ", "a fonte de referência", "o provedor de hospedagem
   (Vercel)", "endereço IP, navegador e a página solicitada", the cookie clause,
   and the `starlight-theme` leftover.
-- The Portuguese Sweep guide links Lab's Portuguese experiment
-  (`https://lab.raioviajante.com/pt/experiments/classificador-de-arquivos/`),
-  which is published on the default branch, so no merge order is involved.
-- **Dump links.** The Portuguese pages link Dump's Portuguese posts, now
-  published (the Dump localization landed in #99). `pnpm links:check` follows
-  them against the local builds. `pendingRoutes` in `links/check.mjs` is empty;
-  add an entry there only for a route that another open pull request creates.
-  Re-check the slugs against `apps/dump/content/posts` if a post is renamed.
+- "a fonte de referência" translates "the authority". It replaced "a fonte definitiva",
+  which was stronger than the English.
+- The Search sentence of the Privacy Policy says "what you type is not sent to those
+  sites" / "o que você digita não é enviado a esses sites". It must not say that nothing
+  you type goes anywhere, because the shared `LANG` link can carry `?q=` to the site's
+  own host.
 
-### Proposed legal amendments (require owner/legal approval; not published)
+## proposed legal amendments (require owner/legal approval; not published)
 
 Found by the independent legal-content audit of the Terms and Privacy pages
 (English and Portuguese). None is on any page: they would add a statement,
@@ -125,47 +142,3 @@ are `[owner must supply]`; nothing below is an invented fact.
 | Content licence | Docs content is CC BY 4.0 (`src/content/docs/LICENSE`) while the Terms say only "Code shown here follows the license of the repository it comes from" | `apps/docs/src/content/docs/LICENSE` |
 | Operator wording | "operado por" in Portuguese can be misread against the LGPD term "operador" (a processor) | `TermsPage.tsx` |
 | Legacy storage | The `starlight-theme` leftover is disclosed; no other legacy key is | `PrivacyPage.tsx` |
-
-Wording fixed in the Portuguese text without changing its meaning (round 4):
-"a fonte definitiva" is now "a fonte de referência" for "the authority" (it
-keeps "the source repository decides" without the stronger "definitive"), and
-the Search sentence of the Privacy Policy no longer claims that nothing you type
-goes anywhere ("what you type is not sent to those sites" / "o que você digita
-não é enviado a esses sites"), because the shared `LANG` link can carry `?q=`
-to the site's own host.
-
-### Project pages and their evidence
-
-The project pages were written from the source repositories, not from their
-READMEs, and say what is implemented, partial or planned. Each project keeps an
-unpublished evidence record in `apps/docs/docs/sources/<project>.md`: the source
-commit it was checked at, a table of claims with their status and where the
-evidence is, and how to re-verify. Update the record with the page, and re-check
-the commit before changing a status. Notes that apply to editing these pages:
-
-- Sidebar order: the projects use the `order` values 1.2 (Mochifile), 1.3 (Orbit),
-  1.4 (Ordelis) and 1.5 (yanawa), each with its focused page at +0.01, so they sit
-  between Sweep and the RaioViajante pages without renumbering anything.
-- Do not link the retired Dump articles about Orbit (`building-orbit`,
-  `an-execution-is-more-than-...`); `tests/build.test.mjs` fails on them.
-- The Portuguese parity test rejects standalone English words such as `with` or
-  `the` anywhere in Portuguese prose, including inside link targets, so a link
-  whose URL contains them needs another target (the Mochifile pages link the ADR
-  index for that reason).
-- The Dump search test treats `nenhum resultado publicado` as a query that must
-  match nothing. No single Portuguese entry may contain all three words (the
-  Ordelis security page says `divulgado`).
-- The Docs search page loads the whole index, so its weight grows with the
-  documentation. Its budget and the reason it was raised for these pages are in
-  `docs/performance.md`.
-- The Docs build test and `e2e/docs-locale-navigation.spec.ts` read the page
-  list, sidebar numbers and neighbours from the content files, so adding a page
-  does not mean editing them.
-
-## Potential future information architecture
-
-Other projects may be added when they meet the publication threshold. Possible future project sections include Hum or x86-related material, but neither currently has a public documentation section here. Sections and pages should be created only when there is real, stable content to justify them — never as placeholders.
-
-## Growing this structure
-
-New top-level sections or subsections should be added only when there's concrete content ready to fill them, not speculatively. When in doubt about whether something belongs in `projects/` vs. `raioviajante/`, or whether it belongs here at all, ask rather than guessing.

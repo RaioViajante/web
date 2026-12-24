@@ -10,7 +10,7 @@ export default function Privacy() {
       <LegalPage
         site="root"
         title="Privacy Policy"
-        lastUpdated="October 24, 2026"
+        lastUpdated="December 22, 2026"
         inShort={[
           { label: "registration", value: "none" },
           { label: "email", value: "only what you send" },
@@ -39,11 +39,12 @@ export default function Privacy() {
                 </p>
                 <p>
                   Your sound preference is saved in a small cookie on
-                  .raioviajante.com, so every raioviajante site remembers it.
-                  The cookie is created only when you switch sound on or off,
-                  holds just that choice, and lasts one year. It is not used for
-                  tracking. The home page requests the public RSS feed from
-                  dump.raioviajante.com on the server to display recent posts.
+                  .raioviajante.com, so the raioviajante sites with sound share
+                  it. The cookie is created only when you switch sound on or
+                  off, holds just that choice, and lasts one year. It is not
+                  used for tracking. The home page requests the public RSS feed
+                  from dump.raioviajante.com on the server to display recent
+                  posts.
                 </p>
                 <p>
                   Older versions of the site kept the same sound choice in your
@@ -62,9 +63,9 @@ export default function Privacy() {
             title: "Other sites",
             body: (
               <p>
-                Links to dump, docs, lab, GitHub and other destinations open
-                separate websites. Their data practices may differ from this
-                root site.
+                Links to dump, docs, lab, roll, GitHub and other destinations
+                open separate websites. Their data practices may differ from
+                this root site.
               </p>
             ),
           },
@@ -94,7 +95,7 @@ export default function Privacy() {
                   This page will be updated when the site&apos;s data practices
                   change.
                 </p>
-                <p>Last updated: October 24, 2026.</p>
+                <p>Last updated: December 22, 2026.</p>
               </>
             ),
           },

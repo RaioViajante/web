@@ -11,7 +11,7 @@ group: raioviajante
 status: stable
 meta:
   - standard
-  - applies to every raioviajante site
+  - applies to root, dump, docs and lab
 summary: shared tokens, typography, restraint
 ---
 
@@ -91,8 +91,8 @@ Every page is built from the same parts.
 | Dotted leader | `name ····· value`: lists, metadata, statuses, related links, tags. |
 | Soft block | Code, terminals, notes, tables, benches: one surface, 10px corners, no border, label above. Warnings are the only outlined block. Quotes keep a left rule. |
 | Status word | active, exploring, done, stable, deprecated: plain text at the end of a leader. |
-| Footer | Identical everywhere: the four sites, email, CNPJ, and the Terms of Use and Privacy Policy of that site. No site is marked as current. |
-| Sound | SOUND ON at the top center of the content column, not the page. Same sounds and the same preference on every site. |
+| Footer | Identical everywhere: the four sites, roll (a photo site with its own design), email, CNPJ, and the Terms of Use and Privacy Policy of that site. No site is marked as current. |
+| Sound | SOUND ON at the top center of the content column, not the page. Same sounds and the same preference on all four sites. |
 
 ## Restraint
 

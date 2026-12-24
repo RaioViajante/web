@@ -1,48 +1,61 @@
-# Development
+# development
 
-## Requirements
+how to run lab and what to check by hand. Node 24 and pnpm.
 
-Node.js 24 or newer, pnpm (recorded in `package.json`).
+## commands
 
-## Commands
+From `apps/lab`, or from the root with `pnpm --filter @raioviajante/lab <script>`:
 
-| Command             | Purpose                                                                |
-| ------------------- | ---------------------------------------------------------------------- |
-| `pnpm install`      | Install dependencies from the manifest and lockfile.                   |
-| `pnpm dev`          | Start the local development server.                                    |
-| `pnpm build`        | Type-check (`astro check`) then build for production into `dist/`.     |
-| `pnpm preview`      | Serve the production build locally.                                    |
-| `pnpm check`        | Run Astro/TypeScript diagnostics (`astro check`).                      |
-| `pnpm typecheck`    | Alias for `pnpm check`, used by the monorepo's `pnpm typecheck`.       |
-| `pnpm test`         | Run the Node unit tests for suffixes, state transitions and the count. |
-| `pnpm lint`         | Run ESLint.                                                            |
-| `pnpm format`       | Apply Prettier formatting.                                             |
-| `pnpm format:check` | Check formatting with Prettier without writing.                        |
+```text
+pnpm install ············ install the workspace
+pnpm dev ················ local development server
+pnpm build ·············· astro check, then the production build in dist/
+pnpm preview ············ serve the production build locally
+pnpm check ·············· Astro and TypeScript diagnostics
+pnpm typecheck ·········· the same, under the monorepo's name
+pnpm test ··············· Node tests
+pnpm lint ··············· ESLint
+pnpm format ············· apply Prettier
+pnpm format:check ······· check formatting without writing
+```
 
-## Conventions
+## before a commit
 
-- Astro + TypeScript, static output, shared React rendered statically, no hydration — see [`architecture.md`](architecture.md).
-- Keep local design references untouched and uncommitted.
-- Commits: meaningful, Conventional Commits, one coherent change per commit — see `AGENTS.md`.
-- Validation: run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` before committing application changes (the list in the root `AGENTS.md`).
+- Run `format:check`, `lint`, `typecheck`, `test` and `build`.
+- One coherent change per commit, in Conventional Commits.
+- Leave local design references untouched and uncommitted.
 
-## Manual verification
+## check the pages
 
 For UI changes, run `pnpm build && pnpm preview` and check in a browser:
 
-- Routes return 200: `/`, `/experiments/filename-classifier/`, `/experiments/execution-states/`, `/experiments/boot-sector/`, and their Portuguese counterparts `/pt/`, `/pt/experiments/classificador-de-arquivos/`, `/pt/experiments/estados-de-execucao/`, `/pt/experiments/setor-de-boot/`, plus `/pt/terms/`, `/pt/privacy/` and `/pt/search/`.
+- `/`, `/search/`, `/terms/`, `/privacy/`, every experiment, and their `/pt/` versions
+  return 200. The slugs are in [content.md](content.md).
 - Search, Terms, Privacy and unknown routes use the shared shell.
-- Retired routes return 404 without redirects: `/experiments/parser-playground/`, `/experiments/cron-visualizer/`, `/experiments/filesystem-classifier/`.
-- The dark palette on the homepage and on direct navigation to an experiment route.
-- Responsive widths: 320, 375, 768, 1024, 1152, 1440.
-- No horizontal page overflow, no console errors, no broken links or missing assets.
+- Retired routes are a 404 without redirects: `/experiments/parser-playground/`,
+  `/experiments/cron-visualizer/`, `/experiments/filesystem-classifier/`.
+- The dark palette is there on the home page and when opening an experiment directly.
+- Widths 320, 375, 768, 1024, 1152 and 1440: no horizontal page overflow.
+- No console errors, broken links or missing assets.
+- Document titles, favicon and internal links are right. Every source link opens without
+  signing in; publish one only while its repository is public.
 
-## Experiment verification
+## check the experiments
 
-- Classifier: compare the four initial examples and `PHOTO.PNG`, `README`, `archive.tar.gz`, `.hidden`, and `notes.final.txt` with Sweep's referenced classifier and Python 3.14 `Path.suffix`. Verify long filenames wrap and input is treated as text.
-- Execution states: test all five states against all four operations. Rejections preserve every field. Check nonzero success, zero-code failure, blank failure messages, queued cancellation without a start time, and a fresh example after completion. Browser integer input represents Java's signed `int`; it adds no exit-code success convention.
-- Boot sector: compare displayed instructions with the referenced assembly. Verify the documented-result wording, `dw 0xAA55` explanation, and keyboard section selection, previous/next and copy. Do not generate bytes or claim fresh QEMU verification.
-- Drive every bench in both languages: the same inputs must give the same state, counts and accepted/rejected outcomes, with the live-region text in the page's language. Check the Portuguese counts for 0, 1 and several files or experiments.
-- Check labeled controls, table headers, live feedback, and visible keyboard focus. Exercise long input and expanded code at every responsive width.
-- Verify actual document titles, favicon, internal links, and unauthenticated access to every rendered source link. A source link is published only while its repository is publicly accessible.
-- Keep sibling repositories read-only while verifying provenance; do not build, install dependencies, or generate artifacts there.
+- **Every bench, in both languages:** the same inputs give the same state, counts and
+  outcomes, and the live text is in the page's language. Check Portuguese counts for 0, 1
+  and several.
+- **Every bench:** labeled controls, table headers, live feedback and visible keyboard
+  focus. Try long input and expanded code at every width.
+- **Classifier:** compare the initial examples and `PHOTO.PNG`, `README`,
+  `archive.tar.gz`, `.hidden` and `notes.final.txt` with Sweep's pinned classifier and
+  Python 3.14 `Path.suffix`. Long filenames wrap, and input is treated as text.
+- **Execution states:** try all five states against all four operations. Rejections keep
+  every field. Check nonzero success, zero-code failure, blank failure messages, queued
+  cancellation without a start time, and a fresh example after completion. The exit code
+  is Java's signed `int` and has no success convention.
+- **Boot sector:** compare the instructions with the pinned assembly. Check the
+  documented-result wording, the `dw 0xAA55` explanation, keyboard selection,
+  previous/next and copy. Do not generate bytes or claim a fresh QEMU verification.
+- **Other repositories are read-only evidence:** do not build, install or generate
+  anything there.

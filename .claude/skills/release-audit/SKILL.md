@@ -1,6 +1,6 @@
 ---
 name: release-audit
-description: Verify that an approved, merged change to RaioViajante/web actually reached production on raioviajante.com, dump, docs and lab - main SHA, merge commit, post-merge CI, Vercel deployment per project, live URLs, HTTP status, RSS, search indexes, sitemap, localization and security headers. Read-only; reports observed evidence, pending work and external blockers separately. Use after a merge or when asked "is it live?".
+description: Verify that an approved, merged change to RaioViajante/web actually reached production on raioviajante.com, dump, docs, lab, roll and go - main SHA, merge commit, post-merge CI, Vercel deployment per project, live URLs, HTTP status, RSS, search indexes, sitemap, localization and security headers. Read-only; reports observed evidence, pending work and external blockers separately. Use after a merge or when asked "is it live?".
 argument-hint: "[PR number or commit SHA]"
 ---
 
@@ -29,7 +29,7 @@ git diff --name-only <merge-commit>^1 <merge-commit>
   commits may have landed; say so.
 - From the changed paths derive which projects _should_ rebuild. Vercel decides
   with `security/vercel-ignore.mjs` (see `deployment.md`): shared paths
-  (`packages/design`, `security/`, `seo/`, `site/`) rebuild all four; one app
+  (`packages/design`, `security/`, `seo/`, `site/`) rebuild all six; one app
   directory rebuilds that app; docs-only rebuilds none. "Canceled by Ignored
   Build Step" is the correct outcome for an unaffected project, not a failure.
 
@@ -39,6 +39,8 @@ git diff --name-only <merge-commit>^1 <merge-commit>
 | dump.raioviajante.com | `dump`             | `apps/dump`    |
 | docs.raioviajante.com | `docs`             | `apps/docs`    |
 | lab.raioviajante.com  | `lab`              | `apps/lab`     |
+| roll.raioviajante.com | `roll`             | `apps/roll`    |
+| go.raioviajante.com   | `go`               | `apps/go`      |
 
 (Confirm against `docs/deployment.md`; if it has changed, that doc wins.)
 
@@ -77,10 +79,12 @@ let the owner decide.
 
 ## 4. Verify production URLs
 
-`bash ${CLAUDE_SKILL_DIR}/scripts/probe.sh [root|dump|docs|lab ...]` makes about
+`bash ${CLAUDE_SKILL_DIR}/scripts/probe.sh [root|dump|docs|lab|roll|go ...]` makes about
 one request per URL (statuses, content types, security headers). Keep requests few;
 no loops, no retries against a failing host. Then check, for the hosts the
-change affects:
+change affects (roll is English only and has no search, RSS, sound or
+`llms.txt`, so skip those items there; go only redirects, so check its 307s, its
+404 page, headers and security.txt):
 
 - **Content actually changed**: fetch a page or asset the PR altered and find a
   string unique to it. A 200 from an old build proves nothing. A cached copy

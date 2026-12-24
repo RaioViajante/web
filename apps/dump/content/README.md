@@ -1,23 +1,20 @@
 # content
 
-Posts live in `content/posts/` as `.mdx` files. One file is one article.
+how posts are written, dated, translated and retired.<br>
+one `.mdx` file in `content/posts/` is one version of one post.
 
-## Publishing a post
+## publish a post
 
 1. Create `content/posts/<slug>.mdx`. The filename is the URL:
    `content/posts/booting-512-bytes.mdx` → `/posts/booting-512-bytes`.
-2. Add frontmatter (below) and write the article. Start body headings at `##`
-   — the `#` (h1) is the post title, rendered from frontmatter.
-3. Commit and push. See `docs/production-origin.md` for how this ships.
+2. Add the frontmatter below and write the article. Start body headings at `##`;
+   the `#` (h1) is the title from the frontmatter.
+3. Commit and push. How it ships: [deployment](../../../docs/deployment.md).
 
-No React files need to change.
+No React file needs to change. Filenames use lowercase letters, digits and
+hyphens only (`my-first-boot-sector.mdx`); anything else fails the build.
 
-### Filename rule
-
-Lowercase letters, digits, and hyphens only (e.g. `my-first-boot-sector.mdx`).
-A filename outside that rule fails the build.
-
-## Frontmatter
+## frontmatter
 
 ```yaml
 ---
@@ -36,176 +33,172 @@ draft: false
 ---
 ```
 
-| Field            | Required | Notes                                                                                           |
-| ---------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `contentId`      | yes      | Stable, immutable identity of the work: lowercase letters, digits, hyphens. Declared, never derived. |
-| `locale`         | yes      | The language of this version (`en`, `pt-BR`).                                                   |
-| `originalLocale` | yes      | The language the work was first written in. Identical on every version of the work.             |
-| `title`       | yes      | Non-empty string.                                                     |
-| `description` | yes      | One or two sentences. Used in previews, `<meta>`, and RSS.            |
-| `publishedAt` | yes      | Original publication date, `YYYY-MM-DD`.                              |
-| `updatedAt`   | no       | Meaningful revision date, `YYYY-MM-DD`, later than `publishedAt`.     |
-| `tags`        | no       | Stable tag ids (see Tags). Lowercase letters, digits, hyphens. `[]` is fine. |
-| `draft`       | no       | `true` hides the post everywhere and 404s it in production.           |
+| Field | Required | Notes |
+| --- | --- | --- |
+| `contentId` | yes | Stable identity of the work: lowercase letters, digits, hyphens. Declared, never derived. |
+| `locale` | yes | Language of this version: `en` or `pt-BR`. |
+| `originalLocale` | yes | Language the work was first written in. Same on every version. |
+| `title` | yes | Non-empty string. |
+| `description` | yes | One or two sentences, for previews, `<meta>` and RSS. |
+| `publishedAt` | yes | Original publication date, `YYYY-MM-DD`. Same on every version. |
+| `updatedAt` | no | Meaningful revision date, `YYYY-MM-DD`, later than `publishedAt`. |
+| `tags` | no | Stable tag ids. Lowercase letters, digits, hyphens. `[]` is fine. |
+| `draft` | no | `true` hides the post everywhere; its route is a 404. |
 
 Invalid frontmatter fails the build with a message naming the file and field.
-Dates are explicit content metadata: builds and Git history never supply or
-replace them. `publishedAt` remains the authority for ordering and RSS;
-`updatedAt` is used only for revision-aware article and sitemap metadata.
 
-### Content identity
+## content identity
 
-- `contentId` is the identity of the work, not of a file or URL. All versions
-  of one work (the original and any translations) share it. It never changes,
-  even if the slug, title or filename does, and nothing derives it from them.
-  The current English posts use their original slug as their `contentId`; that
-  is a one-time migration value, not a rule for future posts.
-- `originalLocale` never changes and every version carries the same value.
-  Exactly one version must be in that locale, so provenance is always on
-  record. That version may be `draft: true`: withdrawing or hiding an original
-  keeps its provenance, and a published translation stays valid.
-- A work needs no translation in every locale. English-only and
-  Portuguese-only works are valid. Two versions of one work may not share a
-  `locale`, and the build fails with a message naming the `contentId`, the
-  locale and the files involved.
-- The filename currently determines a version's slug (and so its URL). The
-  slug is route identity only; it is never used to decide that two versions are
-  the same work. A translation has its own filename and slug.
-- `updatedAt` and `draft` belong to each localized version and are never
-  copied between versions or inferred from Git, the filesystem or the build.
-  `publishedAt` is the exception: it is the original's date and identical in
-  every version of the work (see Date authority). Portuguese routes exist under `/pt`; only published Portuguese
-  records enter them.
+- `contentId` identifies the work, not a file or URL. Every version shares it.
+  It never changes, even if the slug, title or filename does, and nothing derives
+  it from them. The first English posts use their original slug as `contentId`:
+  a one-time migration value, not a rule for new posts.
+- `originalLocale` never changes. Exactly one version must be in that locale. It
+  may be `draft: true`, so hiding an original keeps its provenance and its
+  published translation stays valid.
+- Two versions of a work may not share a `locale`. The build fails and names the
+  `contentId`, the locale and the files.
+- The loader accepts a work in one language only. The tests today expect every
+  published post in both (`tests/comment-identity.test.ts`).
+- The filename gives a version its slug and URL, nothing else. It never decides
+  that two versions are the same work.
+- `updatedAt` and `draft` belong to each version and are never copied between
+  versions or inferred. Portuguese routes live under `/pt` and only published
+  Portuguese records enter them.
 
-### Date authority
+## dates
 
-`publishedAt` is the canonical editorial record of when an article was first
-made public. A commit, author, or filesystem timestamp records repository
-activity, which may happen before or after publication, so it is not an
-alternative publication date. Correct `publishedAt` only when independent
-publication evidence supports the change; otherwise preserve the recorded
-date rather than infer or redistribute dates.
+Dates are written by hand. Git, the filesystem and the build never supply or
+replace them: a commit can happen before or after publication.
 
-A translation is not a new publication. Every version of a work, in either
-language, carries the `publishedAt` of the original, also when the original is
-Portuguese and the English version came later. The original's date is the one
-already recorded in its own frontmatter.
+`publishedAt`
 
-Use `updatedAt` for a later meaningful change to the article's facts or prose.
-Metadata cleanup, taxonomy changes, repository migrations, and automated
-changes do not establish a content update on their own.
+- When the work was first made public. It decides ordering and RSS dates.
+- A translation is not a new publication, so every version carries the original's
+  date, also when the original is Portuguese. The build fails if they differ.
+- Correct it only with independent evidence of publication. Otherwise keep the
+  recorded date; do not infer or redistribute dates.
 
-`updatedAt` is explicit: it is written by hand in the frontmatter and is never
-derived automatically from Git, the filesystem or the build. For a real
-material update, the date may be verified from the commit that made the update
-(its author date converted to UTC, the convention `publishedAt` follows) and
-that evidence belongs in the commit or PR that records it. Every version of a
-work that received the update carries the same date, `publishedAt` is never
-touched, and the newest update replaces an earlier `updatedAt` (there is no
-changelog). The work's versions that were not touched keep none.
+`updatedAt`
 
-### Tags
+- For a later meaningful change to facts or prose. Used only for article and
+  sitemap metadata and the "updated" line.
+- Metadata cleanup, tag changes, migrations and automated changes do not count.
+- The date may be verified from the commit that made the update (author date in
+  UTC, the convention `publishedAt` follows). Put that evidence in the commit or
+  PR that records it.
+- Every version that received the update carries the same date; untouched versions
+  keep none. The newest update replaces the earlier one. There is no changelog.
 
-Frontmatter `tags` are stable tag ids defined in `content/tags.json` and read
-through `lib/tags.ts`. Each id has, per locale, a display label and a URL slug.
-English labels and `/tags/<id>` URLs stay unchanged. A post's tags must each
-have a presentation in the post's own locale, or the build fails; there is no
-English fallback. Filtering uses the id; a localized slug only routes to it,
-and no slug identifies a tag. Adding or localizing a tag means editing the JSON
-definition. A declared slug is an NFC-normalized decoded path segment. Unicode
-and reserved characters are encoded exactly once in its URL; path separators,
-percent signs, whitespace and malformed Unicode are not valid slug data.
-English tag lookup remains case-insensitive for historical compatibility.
-Portuguese lookup is exact, and canonical URLs come from the declared
-presentation rather than request text.
+## tags
 
-### Series
+Tags are ids defined in `content/tags.json` and read through `lib/tags.ts`. Each
+id has a display label and a URL slug per locale. To add or localize a tag, edit
+the JSON.
 
-Series (`lib/post-details.ts`) list `contentIds` in reading order, so every
-localized version of a part belongs to its series. Series are not derived from
-tags. The home page shows only the parts that exist in the page's locale and
-omits the section when there are none.
+- Every tag of a post needs a presentation in the post's own locale, or the build
+  fails. There is no English fallback.
+- Filtering uses the id. A slug only routes to it and never identifies a tag.
+- English labels and `/tags/<id>` URLs stay unchanged. English lookup is
+  case-insensitive, for old links; Portuguese lookup is exact.
+- A slug is an NFC-normalized decoded path segment, encoded exactly once in its
+  URL. Path separators, percent signs, whitespace and malformed Unicode are
+  invalid.
+- Canonical URLs come from the declared slug, never from the request.
 
-### Translations
+## series
 
-Every English-original post has a Portuguese version, and the Portuguese
-original has an English version. A new translation gets its own file, its own
-slug in its own language, the work's `contentId`, `originalLocale` unchanged,
-and `publishedAt` copied from the original: a translation is not a new
-publication, so every version of a work has the same `publishedAt` (the build
-fails otherwise), including an English translation of a Portuguese original.
-`updatedAt` stays unset unless there is an explicit material update. Tags are ids, so the translation carries the same list, and each id
-needs a presentation in the translation's locale (`content/tags.json`). The
-translation contains everything its original contains: same headings, code
-blocks, links and directives, in the same order. Code stays verbatim; natural
-language inside code comments and short quoted prose in `text` fences is
-translated. A new English item uses the non-legacy tag GUID in the feed.
+`lib/post-details.ts` lists each series as `contentIds` in reading order, so every
+localized version of a part belongs to it. Series are not derived from tags. The
+home page shows the parts that exist in its locale and omits the section when
+there are none.
 
-### Drafts
+## translations
 
-A `draft: true` post is excluded from every public route and inventory,
-including the homepage, archive, tag pages, RSS, sitemap and search. Its route
-returns 404 until the record is published.
+Today every post exists in both languages. A new translation:
 
-The request proxy checks dynamic membership against the generated published
-inventory; it never scans MDX per request. It compares decoded route segments
-so established English URLs using percent-encoded unreserved characters still
-resolve, and English tag slugs remain case-insensitive. Portuguese tag slugs
-use their exact declared case. Encoded separators, residual percent escapes,
-invalid percent encodings, drafts and unknown slugs are localized 404s. Next.js
-normalizes repeated separators and one trailing slash before the proxy with its
-established 308; a missing normalized destination then returns the localized
-404. No alias or new canonical is introduced.
+- gets its own file, with a slug in its own language;
+- keeps the work's `contentId`, `originalLocale`, `publishedAt` and tag list;
+- leaves `updatedAt` unset unless there is a material update;
+- needs every tag to have a presentation in its locale;
+- contains everything the original does: same headings, code blocks, links and
+  directives, in the same order;
+- keeps code verbatim, but translates natural language in code comments and short
+  quoted prose in `text` fences.
 
-### Retiring a work
+A new English item uses the non-legacy tag GUID in the feed.
 
-A work is retired by deleting every localized `.mdx` file of its `contentId` in
-one commit, regenerating the route manifest with `pnpm content:routes`, and
-removing the work from series, links and fixtures that name it. Git history
-keeps the text. Its old URLs get the existing localized 404: Next.js static
-output and the request proxy do not serve a `410 Gone`, and there is no
-redirect to an unrelated page. Its `contentId` stays in
-`LEGACY_ENGLISH_CONTENT_IDS` (`lib/rss-identity.ts`) so the feed GUID is never
-reassigned; `tests/retired-content.test.ts` lists the retired works and checks
-that none of them reappears in a collection, feed, sitemap or search index.
-Tags that only a retired work used stop appearing in tag indexes but stay in
-`tags.json`.
+## drafts
 
-An article whose truthful first-publication date is not known yet cannot be a
-post record, because `publishedAt` remains required even for a draft. Prepare
-such work in `content/drafts/<locale>/`; that directory is never loaded by the
-site. A draft translation is the exception: it takes the original's
-`publishedAt` and needs no release date. For a new original, on the actual
-release date, add `publishedAt`, move the file into
-`content/posts/`, regenerate the route manifest with `pnpm content:routes`, and
-run the full release checks before merge.
+A `draft: true` post is left out of the home page, archive, tags, RSS, sitemap
+and search. Its route is a 404 until it is published.
 
-## Markdown support
+A work whose first-publication date is unknown cannot be a post record, because
+`publishedAt` is required even for a draft. Keep it in
+`content/drafts/<locale>/`, which the site never loads. On the release date:
 
-Standard Markdown plus GitHub-flavored tables and strikethrough, automatic
-heading IDs, and build-time syntax highlighting for fenced code blocks.
-Fences accept the soft-block options (`title="…"`, `showLineNumbers`,
-`{8-9}`, `terminal`, `group`), and `:::note`-style callouts work; see
-[`docs/blocks.md`](../../../docs/blocks.md). Posts are plain Markdown plus
-these blocks: they are compiled without a components map.
+1. Add `publishedAt` and move the file into `content/posts/`.
+2. Run `pnpm content:routes`.
+3. Run the full release checks before merge.
 
-The one piece of raw markup a post may use is the inline
-`<span lang="en">…</span>`, to mark a title or phrase in English inside a
-Portuguese text so assistive technology reads it in the right language. Use it
-only in prose, never in a heading, and never around code, file names,
-identifiers, commands, project names or loanwords that read as Portuguese
-(deadline, retry, parser). A test enforces this. See
-[`docs/i18n.md`](../docs/i18n.md) for the policy and for how a sentence that
-later became false is corrected without rewriting the post.
+A draft translation is the exception: it takes the original's `publishedAt` and
+needs no release date. See [drafts/README.md](drafts/README.md).
 
-## License
+## routes and 404s
 
-Articles here are Copyright RaioViajante, all rights reserved — not covered
-by the repository's MIT license, which applies only to the source code. See
-the root [`LICENSE`](../LICENSE).
+`pnpm content:routes` writes `lib/published-routes.generated.ts` (it also runs
+before `dev` and `build`). The request proxy checks post and tag URLs against it
+and never scans MDX per request.
 
-## If this directory is ever empty
+- Decoded segments are compared, so old English URLs with percent-encoded
+  unreserved characters still resolve.
+- Encoded separators, leftover or invalid percent escapes, drafts and unknown
+  slugs get the localized 404.
+- Next.js first normalizes repeated separators and one trailing slash with its
+  usual 308; a missing destination then gets the localized 404.
+- No alias or new canonical is introduced.
 
-Posts are read from disk at build time, so an empty directory builds an empty
-site. A placeholder file whose name starts with `_` or `.` is ignored by
-`isPostFile()` in `lib/posts.ts`.
+## retire a work
+
+1. In one commit, delete every localized `.mdx` file of its `contentId`.
+2. Run `pnpm content:routes`.
+3. Remove the work from series, links and fixtures that name it.
+4. Keep its `contentId` in `LEGACY_ENGLISH_CONTENT_IDS` (`lib/rss-identity.ts`) if
+   it is there, so its feed GUID is never reassigned. Never add an entry.
+5. Add it to `tests/retired-content-ids.ts` and `tests/retired-content.test.ts`,
+   which checks that no retired work reappears in a collection, feed, sitemap or
+   search index.
+
+Git history keeps the text. Old URLs get the localized 404: Next.js routes and the
+proxy do not serve `410 Gone`, and nothing redirects to an unrelated page. Tags
+only that work used leave the tag indexes but stay in `tags.json`.
+
+## markdown
+
+Posts are plain Markdown plus the shared blocks, compiled without a components
+map:
+
+- GitHub-flavored tables, strikethrough and footnotes, and automatic heading ids;
+- highlighted code fences with the soft-block options (`title="…"`,
+  `showLineNumbers`, `{8-9}`, `terminal`, `group`);
+- `:::note`-style callouts. See [blocks.md](../../../docs/blocks.md).
+
+The only raw markup allowed is the inline `<span lang="en">…</span>`, around an
+English title or phrase in a Portuguese text, so assistive technology reads it in
+the right language. Use it only in prose. Never put it in a heading, or around
+code, file names, identifiers, commands, project names or loanwords that read as
+Portuguese (deadline, retry, parser). A test enforces the markup and placement.
+[i18n.md](../docs/i18n.md) has the policy, and how to correct a sentence that
+later became false without rewriting the post.
+
+## an empty folder
+
+Posts are read from disk, so an empty `content/posts/` gives an empty site. A
+placeholder whose name starts with `_` or `.` is ignored (`isPostFile()` in
+`lib/posts.ts`).
+
+## license
+
+Articles here are Copyright RaioViajante, all rights reserved — not covered by
+the repository's MIT license, which applies only to the source code. See the root
+[`LICENSE`](../../../LICENSE).

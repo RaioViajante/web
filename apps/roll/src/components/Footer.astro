@@ -1,0 +1,26 @@
+---
+import { CONTACT, ROLL, SITES } from "../../../../site/sites";
+---
+
+<footer class="footer">
+  <nav aria-label="raioviajante sites">
+    {SITES.map((site) => (
+      <>
+        <a href={site.href} class:list={{ home: site.id === "root" }}>
+          {site.label}
+        </a>
+        <span aria-hidden="true">·</span>
+      </>
+    ))}
+    <a href="/">{ROLL.label}</a>
+  </nav>
+  <div>
+    <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+  </div>
+  <div>CNPJ: {CONTACT.cnpj}</div>
+  <nav aria-label="legal">
+    <a href="/terms/">terms</a>
+    <span aria-hidden="true">·</span>
+    <a href="/privacy/">privacy</a>
+  </nav>
+</footer>

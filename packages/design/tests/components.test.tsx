@@ -89,9 +89,10 @@ describe("Shell", () => {
     expect(html).not.toMatch(/SITES/);
   });
 
-  it("renders the four sites, email, CNPJ and this site's legal pages", () => {
+  it("renders the sites, email, CNPJ and this site's legal pages", () => {
     expect(html).toContain('href="https://raioviajante.com"');
     expect(html).toContain('href="https://dump.raioviajante.com"');
+    expect(html).toContain('href="https://roll.raioviajante.com"');
     // No site is marked as current in the footer, on any site.
     expect(
       html.slice(html.indexOf('aria-label="RaioViajante sites"')),

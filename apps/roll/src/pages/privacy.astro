@@ -1,0 +1,72 @@
+---
+import { CONTACT, siteById } from "../../../../site/sites";
+import Text from "../layouts/Text.astro";
+import { LEGAL_UPDATED } from "../lib/site";
+---
+
+<Text
+  title="privacy"
+  description="no accounts, no tracking, no analytics, and no location in the photos."
+  updated={LEGAL_UPDATED}
+  other={{ href: "/terms/", label: "terms" }}
+>
+  <dl>
+    <dt>accounts</dt>
+    <dd>none</dd>
+    <dt>location in photos</dt>
+    <dd>removed</dd>
+    <dt>tracking</dt>
+    <dd>none</dd>
+    <dt>analytics</dt>
+    <dd>none</dd>
+    <dt>stored in your browser</dt>
+    <dd>nothing</dd>
+  </dl>
+  <section>
+    <h2>the photo files</h2>
+    <p>
+      every photo has its location removed before it goes up. the only details
+      shown are the phone and the edit, such as a crop or a filter.
+    </p>
+  </section>
+  <section>
+    <h2>people in the photos</h2>
+    <p>
+      if you appear in a photo and want it taken down, write to
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> with the link. it
+      comes down within 7 days, no explanation needed.
+    </p>
+  </section>
+  <section>
+    <h2>in your browser</h2>
+    <p>
+      this site saves nothing in your browser. the other{" "}
+      {siteById("root").label}
+      sites have a sound button, and if you used it there, your browser keeps
+      that choice in a cookie and sends it here too. this site doesn't read it.
+    </p>
+  </section>
+  <section>
+    <h2>on the way to the page</h2>
+    <p>
+      the site is hosted on Vercel. like any host, Vercel receives standard
+      request data, such as IP address, browser and the page asked for, to
+      deliver it, and keeps it in its logs for a limited time, as Vercel's own
+      privacy policy describes. I don't add analytics or tracking on top of
+      that. photos and font come from this same site, so no one else is asked
+      for anything.
+    </p>
+  </section>
+  <section>
+    <h2>your rights</h2>
+    <p>
+      under Brazil's LGPD you can ask what data about you exists here, and ask
+      to correct or delete it. write to
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>; a person replies.
+    </p>
+  </section>
+  <section>
+    <h2>changes</h2>
+    <p>if this page changes, the date at the top changes with it.</p>
+  </section>
+</Text>

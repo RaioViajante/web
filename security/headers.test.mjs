@@ -12,7 +12,7 @@ import {
 } from "./headers.ts";
 import { isJsonLd, scriptElements, scriptOpenTags } from "./html-scripts.mjs";
 
-for (const site of ["root", "dump", "docs", "lab"]) {
+for (const site of ["root", "dump", "docs", "lab", "roll"]) {
   test(`${site}: restrictive production policy and scoped origins`, () => {
     const csp = contentSecurityPolicy(
       site,
@@ -37,6 +37,18 @@ for (const site of ["root", "dump", "docs", "lab"]) {
   });
 }
 
+test("go: exactly the policy its one static page needs", () => {
+  assert.equal(
+    contentSecurityPolicy("go"),
+    "default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  );
+  // Every other header is the same as on the other static apps.
+  assert.deepEqual(
+    staticHeaders("go").slice(0, -1),
+    staticHeaders("roll").slice(0, -1),
+  );
+});
+
 test("reject nonce header injection", () => {
   assert.throws(() => contentSecurityPolicy("root", "bad'; script-src *"));
 });
@@ -52,7 +64,7 @@ async function* htmlFiles(directory) {
   }
 }
 
-for (const site of ["docs", "lab"]) {
+for (const site of ["docs", "lab", "roll"]) {
   test(`${site}: every built page works without inline scripts or unlisted styles`, async () => {
     let pages = 0;
     for await (const file of htmlFiles(

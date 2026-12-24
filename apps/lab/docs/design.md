@@ -1,57 +1,52 @@
-# Design
+# design
 
-Lab uses `@raioviajante/design`: one shared shell, Noto Sans Mono, a fixed gray
-palette, numbered sections, dotted leaders and soft benches. The rules are in
-`docs/design-system.md` and the block contract in `docs/blocks.md` at the
-repository root.
+what lab adds to the [shared design system](../../../docs/design-system.md) and its [blocks](../../../docs/blocks.md).
 
-## Structure
+## structure
 
-- `BaseLayout.astro` loads shared `styles.css`, self-hosted Noto Sans Mono and
+- `BaseLayout.astro` loads the shared `styles.css`, self-hosted Noto Sans Mono and
   `startBehavior()`. `LabFrame.tsx` renders the shared shell statically: PAGES,
-  EXPERIMENTS, sound toggle, 739.2px content column and footer. No React hydrates.
-- `LabIndex.tsx` uses the shared animated avatar and index header, all/active/done
-  filters, descending permanent IDs, fidelity explanations and dated notebook.
-  The notebook is an index anchor, not a separate route.
-- `ExperimentLayout.astro` uses the shared header and numbered Question, Bench,
-  Fidelity and Related sections. Previous/next follows ascending permanent IDs.
-  Execution's transition table sits with its bench so section numbers stay
-  consistent across the three experiments.
-- Shared `LabBench`, `BenchBand`, `StateMark`, `ActionButton`, `ToggleButton`,
-  `CodeBlock`, `Callout` and `TableBlock` supply every bench's frame and blocks.
-  Assembly is highlighted at build time with the shared syntax theme.
-- Search, Terms, Privacy and the host `404.html` use shared templates. Search
-  shortcuts and the requested 404 path use shared browser behavior.
-- `src/styles/lab.css` contains only the index list and experiment-specific
-  arrangements. General bench helpers live in the design package. There are no
-  local color literals, shell duplicates, Google Fonts or second typeface.
+  EXPERIMENTS, sound toggle, 739.2px content column, footer.
+- `LabIndex.tsx` has the animated avatar and header, the all/active/done filters,
+  descending permanent ids, what each fidelity means, and a dated notebook. The notebook
+  is an anchor on the index, not a route.
+- `ExperimentLayout.astro` gives every experiment the same numbered sections: Question,
+  Bench, Fidelity, Related. Previous and next follow ascending ids. The execution states
+  table sits with its bench so the numbers stay the same everywhere.
+- Benches are made of the shared `LabBench`, `BenchBand`, `StateMark`, `ActionButton`,
+  `ToggleButton`, `CodeBlock`, `Callout` and `TableBlock`.
+- Search, Terms, Privacy and `404.html` use the shared templates.
+- `src/styles/lab.css` holds only the index list and experiment layouts; the larger
+  experiments have a file of their own. General bench helpers live in the design package.
+  No local color literals, shell copies, Google Fonts or second typeface.
 
-## Interactivity
+## interaction
 
-Small Astro scripts enhance static React output. The classifier updates suffix,
-category, destination preview and counts; reset and samples restore or append
-input. Filename spaces are preserved, and Python 3.14 treats `image.` as suffix
-`.` (category Other). This differs from the older design logic.
+- Accepted actions play success, rejected ones play reject. The preference is the shared
+  `rv-sound` cookie, and nothing plays on load.
+- Results and history use words, with live feedback that does not depend on color or
+  sound.
 
-Execution actions show available state transitions with solid controls and
-rejections with dotted controls that remain clickable. The state and every
-field survive a rejection unchanged. Java's nonblank error-message requirement
-and signed integer input restrictions apply; zero does not imply success.
-Results and history use words, with live feedback independent of color or sound.
+**Filename classifier.** Updates suffix, category, destination preview and counts. Reset
+restores the samples; sample buttons append input. Spaces in filenames are kept.
+`image.` has suffix `.` and category Other, as in Python 3.14.
 
-Boot's five sections have source, explanatory notes, selection, previous/next
-and live progress. Section buttons support arrows, Home and End as well as Tab
-and Enter/Space. The actual source excerpts and documented QEMU result are
-preserved; the browser does not run an emulator. Without JavaScript the initial
-section and a link to complete assembly remain available.
+**Execution states.** Available transitions are solid controls. Rejected ones are dotted
+but stay clickable, and a rejection leaves the state and every field unchanged. A failure
+needs a nonblank message, by Java's rule. The exit code is a signed `int`, and zero does
+not imply success.
 
-Sound comes from the shared map: accepted actions use success, rejected actions
-use reject. Preference is the shared `rv-sound` cookie; nothing plays on load.
+**Boot sector.** Five sections with source, notes, selection, previous/next and live
+progress. Section buttons take arrows, Home and End as well as Tab and Enter/Space. The
+excerpts are the real source and the QEMU result is the documented one; the browser runs
+no emulator. Without JavaScript, the first section and a link to the complete assembly
+remain.
 
-## Unknown facts
+The newer experiments are described in their own pages, linked from
+[content.md](content.md).
 
-Public legal pages omit an update date, log retention, analytics assertions,
-quoting/artwork permissions, snippet licensing and governing law until those
-facts are confirmed. Every experiment's project repository is public, so each
-renders a source link. The migration plan records omissions and reference
-differences.
+## unknown facts
+
+The legal pages leave out an update date, log retention, analytics statements,
+quoting and artwork permissions, and governing law until those facts are confirmed. The
+[migration plan](../../../docs/design-migration-plan.md) records the omissions.

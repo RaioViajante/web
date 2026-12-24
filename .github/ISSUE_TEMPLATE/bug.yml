@@ -14,6 +14,8 @@ body:
         - dump.raioviajante.com
         - docs.raioviajante.com
         - lab.raioviajante.com
+        - roll.raioviajante.com
+        - go.raioviajante.com
         - Shared design or tooling
         - Not sure
     validations:

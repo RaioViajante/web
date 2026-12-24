@@ -1,150 +1,152 @@
-# Architecture
+# architecture
 
-## Monorepo model
+how the pieces fit: six apps, one shared design package, three neutral folders.
 
-RaioViajante/web holds independently deployable web applications that share
-repository infrastructure: one pnpm workspace, one lockfile, one CI workflow,
-and common conventions. It is not a single application split into parts; each
-app has its own purpose, framework, and production deployment.
+RaioViajante/web is not one application split into parts. Each app has its own purpose,
+framework and production deployment. They share one pnpm workspace, one lockfile, one CI
+workflow and common conventions.
 
-## Applications
+## apps
 
-- **`apps/root`** — the personal home of the ecosystem at `raioviajante.com`:
-  a small index of who, what is being built, and where the other sites are. Its
-  client case pages (`/projects/stucco`, `/pt/projects/stucco`) show a static
-  demo served from `public/` at `/work/stucco/`. Only those two pages may frame
-  it and only `/work/*` may be framed, both same-origin (`security/headers.ts`);
-  a link into a case page must be a full navigation, because the CSP belongs to
-  the document. `/work/*` answers `noindex` and stays out of the sitemap and
-  search.
-- **`apps/dump`** — personal technical writing: posts authored as MDX, with an
-  archive, tags, RSS feed, and comments.
-- **`apps/docs`** — curated public technical documentation for projects and
-  systems, with search.
-- **`apps/lab`** — interactive experiments and prototypes inside a consistent
-  site shell.
+<pre>
+root ····· <a href="https://raioviajante.com">raioviajante.com</a>, the personal home and index
+dump ····· <a href="https://dump.raioviajante.com">dump</a>, personal technical writing in MDX
+docs ····· <a href="https://docs.raioviajante.com">docs</a>, curated public technical documentation
+lab ······ <a href="https://lab.raioviajante.com">lab</a>, interactive experiments and prototypes
+roll ····· <a href="https://roll.raioviajante.com">roll</a>, a photo hobby with its own design
+go ······· <a href="https://go.raioviajante.com">go</a>, personal short links: redirects only
+</pre>
 
-The sites link to one another by their full URLs. None of them implements
-another site as a local route.
+The sites link to one another by full URL. None implements another site as a local route.
 
-## Isolation
+### root's cases
 
-- Apps do not import from one another.
-- Each app owns its framework configuration, linting, formatting, TypeScript
-  settings, and build output.
-- Each app is built and deployed on its own; a change to one app does not
-  require changes to another.
-- Code moves out of an app only when there is a real shared responsibility
-  with more than one consumer.
+- The case pages `/projects/stucco`, `/projects/quadra` and `/projects/order-up` (and their
+  `/pt` counterparts) show static demos served from `public/` at `/work/<case>/`.
+- Only those pages may frame a demo, and only `/work/*` may be framed, both same-origin
+  (`security/headers.ts`).
+- A link into a case page must be a full navigation, because the CSP belongs to the document.
+- `/work/*` answers `noindex` and stays out of the sitemap and search.
 
-## Frameworks
+### roll and go
 
-| App  | Framework                        |
-| ---- | -------------------------------- |
-| root | Next.js (App Router)             |
-| dump | Next.js (App Router) with MDX    |
-| docs | Astro (plain content collection) |
-| lab  | Astro                            |
+- **roll** has 22 photos on a table, one page each, and notes. It is English only and has no
+  search, so it is not in `SITES`: `site/sites.ts` describes it as `ROLL`, and the shared footer
+  of the four sites lists it last.
+- **go** is temporary redirects in `vercel.json`, generated from `apps/go/links.json`, and one
+  static 404 page. It is `GO` in `site/sites.ts`, not in `SITES`, and no site lists it.
 
-The split follows what each site needs. There is no goal of converging on one
-framework.
+## isolation
 
-## Where code belongs
+- Apps never import one another.
+- Each app owns its framework configuration, linting, formatting, TypeScript settings and
+  build output.
+- Each app builds and deploys on its own; changing one does not require changing another.
+- Code moves out of an app only when there is a real shared responsibility with more than one
+  consumer.
+
+## frameworks
+
+```
+root ····· Next.js (App Router)
+dump ····· Next.js (App Router) with MDX
+docs ····· Astro (plain content collection)
+lab ······ Astro
+roll ····· Astro, no UI framework
+go ······· none: Vercel redirects
+```
+
+The split follows what each site needs. There is no goal of converging on one framework.
+
+## where code belongs
 
 Four shared locations sit beside the apps. Each answers one question.
 
-| Location          | Holds                                                                                                                                                         |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `site/`           | Neutral site identity: the four production origins, contact/company constants, and the locale registry with per-app locale participation ([i18n.md](i18n.md)) |
-| `packages/design` | Visual language and shared user-facing behavior: tokens, styles, artwork, components, sound, search UI, the social-image renderer, theme color                |
-| `seo/`            | Metadata, sitemap, robots and manifest helpers, `SeoHead.astro`, JSON-LD, SEO checks                                                                          |
-| `security/`       | HTTP security policy (CSP, headers), network-origin and `security.txt` tooling                                                                                |
+| location          | holds                                                                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site/`           | Neutral site identity: production origins, contact and company constants, owner location, the locale registry and participation ([i18n.md](i18n.md)) |
+| `packages/design` | Visual language and shared visitor-facing behavior: tokens, styles, artwork, components, sound, search UI, social-image renderer, theme color        |
+| `seo/`            | Metadata, sitemap, robots and manifest helpers, `SeoHead.astro`, JSON-LD, SEO checks                                                                 |
+| `security/`       | HTTP security policy (CSP, headers), network-origin and `security.txt` tooling, the Ignored Build Step                                               |
 
-Dependency direction (enforced by `security/boundaries.test.mjs`):
+Rules of thumb:
+
+- A fact about a site (its origin, an email, a company number) is written once in `site/`.
+- How a page looks or behaves for a visitor belongs in `packages/design`.
+- What only crawlers, the browser's network layer or deployment read belongs in `seo/` or
+  `security/`.
+- No re-export shims: import from the canonical location.
+- Each app's Ignored Build Step watches the shared paths ([deployment.md](deployment.md)).
+
+### dependency direction
+
+Enforced by `security/boundaries.test.mjs`:
 
 ```text
 site/ ◀── packages/design, seo/, security/, links/, apps/*
-seo/, security/ ──▶ site/ (seo/ may also read design's theme color)
+seo/, security/ ──▶ site/ (and design's theme color, nothing else from it)
 packages/design ──▶ site/
 apps/* ──▶ packages/design, seo/, security/, site/
-site/ imports nothing; nothing shared imports an app; apps never import one another
+site/ imports nothing; security/ never imports seo/
+nothing shared imports an app; apps never import one another
 ```
 
-Rules of thumb: a fact about a site (its origin, an email, a company number)
-is written once in `site/`. Anything that describes how a page looks or behaves
-for a visitor belongs in `packages/design`. Anything that only crawlers,
-browsers' network layer or deployment read belongs in `seo/` or `security/`.
-There are no re-export shims: import from the canonical location. The shared
-top-level paths are watched by each app's Ignored Build Step (see
-[deployment.md](deployment.md)).
+## shared packages
 
-## Shared packages
+`packages/design` (`@raioviajante/design`) is the only package. Apps depend on packages;
+packages never depend on apps.
 
-Shared code lives in `packages/`, with one allowed direction:
+An app declares a package with `workspace:*` and imports it through the package's `exports`, not
+by a relative path into `packages/`. Two exceptions read a file, because the tool needs a path:
 
-```text
-apps/* ──depends on──▶ packages/*
-packages/* never depend on apps/*
-```
+- Root and Dump pass the shared font file to `next/font/local`
+  (`../../../packages/design/fonts/…`).
+- Dump's `/giscus.css` route reads `packages/design/styles/tokens.css` at build time to theme the
+  comments frame.
 
-```text
-packages/
-└── design/    @raioviajante/design — design system: tokens, styles, artwork, sound, blocks, components
-```
+## shared design policy
 
-An app depends on a package through `workspace:*` and imports it through the
-package's `exports`, not by a relative path into `packages/`. Two exceptions
-read a file rather than import a module, because the tool needs a path: Root and
-Dump pass the shared font file to `next/font/local`
-(`../../../packages/design/fonts/…`), and Dump's `/giscus.css` route reads
-`packages/design/styles/tokens.css` at build time to theme the comments frame.
+- Root, Dump, Docs and Lab consume the shared system. Every shared piece has one implementation.
+- Apps own their font loading, routes, content and experiment-specific behavior.
+- Next.js apps render the components on the server. Astro apps render them through
+  `@astrojs/react` at build time, with no hydration.
+- Shared `behavior` handles sound, search, avatar animation, block controls and page motion. Lab
+  enhances its benches with small plain TypeScript Astro scripts and shares pure logic with Node
+  tests.
+- **roll** keeps its own identity ([its rules](../apps/roll/AGENTS.md)). It imports only the
+  reduced-motion helper, and `security/boundaries.test.mjs` holds it to that.
+- **go** has no design to share: its 404 page is plain HTML with a few lines of CSS.
+- **Play** may have its own visual identity. When it joins the repository, it must not
+  automatically inherit the shared design package.
 
-## Shared design policy
+## workspace
 
-All four apps consume the shared design system in `@raioviajante/design`.
-The package contains tokens and styles, artwork, Web Audio sound, static React
-components, soft-block highlighting and markup, and browser behavior. Every
-shared piece has one implementation. Apps own their font loading, routes,
-content and experiment-specific behavior.
+- One pnpm workspace (`pnpm-workspace.yaml`) covers `apps/*` and `packages/*`.
+- One root `pnpm-lock.yaml` serves every app.
+- Each app is its own package (`@raioviajante/<app>`) with its own dependency declarations.
+  Versions of the same dependency may intentionally differ between apps.
 
-Next.js apps render the components on the server; Astro apps render through
-`@astrojs/react` at build time with no hydration. Shared `behavior` handles
-sound, search, avatar animation and block controls. Lab enhances its benches
-with small plain TypeScript Astro scripts and shares pure logic with Node tests.
+## deployment topology
 
-`styles.css` replaced the legacy color primitives and editorial shell entries;
-the old exports have been removed and the cleanup is complete. The migration
-history is kept in [design-migration-plan](design-migration-plan.md); rules are
-in [design-system](design-system.md) and [blocks](blocks.md).
-
-Each consumer documents its own mapping: see root's
-[design notes](../apps/root/docs/design.md) and lab's
-[design notes](../apps/lab/docs/design.md).
-
-Play is intentionally allowed its own visual identity. When it joins the
-repository, it must not automatically inherit the shared RaioViajante design
-package.
-
-## Workspace
-
-- One pnpm workspace (`pnpm-workspace.yaml`) covering `apps/*` and
-  `packages/*`.
-- One root `pnpm-lock.yaml` for every app.
-- Each app remains a separate package (`@raioviajante/<app>`) with its own
-  dependency declarations. Versions of the same dependency may intentionally
-  differ between apps.
-
-## Deployment topology
-
-One Git repository feeds four Vercel projects. Each project builds only its own
-app directory:
+One Git repository feeds six Vercel projects. Each builds only its own app directory:
 
 ```text
 RaioViajante/web (main)
 ├── apps/root ──▶ Vercel project raioviajante.com ──▶ raioviajante.com
 ├── apps/dump ──▶ Vercel project dump             ──▶ dump.raioviajante.com
 ├── apps/docs ──▶ Vercel project docs             ──▶ docs.raioviajante.com
-└── apps/lab  ──▶ Vercel project lab              ──▶ lab.raioviajante.com
+├── apps/lab  ──▶ Vercel project lab              ──▶ lab.raioviajante.com
+├── apps/roll ──▶ Vercel project roll             ──▶ roll.raioviajante.com
+└── apps/go   ──▶ Vercel project go               ──▶ go.raioviajante.com
 ```
 
-See [deployment](deployment.md) for the operational details.
+## read next
+
+<pre>
+<a href="deployment.md">deployment.md</a> ················ how it ships
+<a href="design-system.md">design-system.md</a> ············· how it looks and sounds
+<a href="blocks.md">blocks.md</a> ···················· code and content blocks
+<a href="../apps/root/docs/design.md">root design</a> ·················· how root uses the system
+<a href="../apps/lab/docs/design.md">lab design</a> ··················· how lab uses the system
+<a href="design-migration-plan.md">design-migration-plan.md</a> ····· the finished migration, history only
+</pre>

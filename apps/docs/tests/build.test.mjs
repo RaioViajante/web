@@ -109,11 +109,13 @@ test("a cold-cache production build keeps semantic headings in the search index"
 		assert.ok(ptHtml.includes(`<meta property="og:image" content="https://docs.raioviajante.com/og/${ptPath}.png">`), `${ptPath} og:image is its own card`);
 	}
 
-	// No English control, label or footer qualifier on a Portuguese page.
+	// No English control or label, and no other footer qualifier, on a Portuguese page.
 	const ptPages = pairs.map(([, ptPath]) => [ptPath, read(join(ptPath, "index.html"))]);
 	for (const [path, html] of ptPages) {
 		assert.doesNotMatch(html, />copy<|>copy commands<|aria-label="Files"|show all \d+ lines|aria-label="Footnotes"|>(?:Note|Important|Warning|Deprecated|Careful)</, `${path}: English block UI`);
-		assert.doesNotMatch(html, /\(em inglês\)|\(in English\)/, `${path}: legal links need no qualifier`);
+		// roll, in the footer, is the only link of a Portuguese page that needs one.
+		assert.equal(html.match(/\(em inglês\)|\(in English\)/g)?.length, 1, `${path}: only roll needs a qualifier`);
+		assert.match(html, /href="https:\/\/roll\.raioviajante\.com"[^>]*>roll(?:<!-- -->)? \(em inglês\)</, `${path}: roll says it is in English`);
 		assert.match(html, /href="\/pt\/terms\/"[^>]*>Termos de Uso</, `${path}: Portuguese Terms in the footer`);
 		assert.match(html, /href="\/pt\/privacy\/"[^>]*>Política de Privacidade</, `${path}: Portuguese Privacy in the footer`);
 	}

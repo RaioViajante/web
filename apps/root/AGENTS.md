@@ -18,7 +18,7 @@ Its routes are `/`, `/about`, `/projects`, `/projects/all`, `/projects/stucco`,
 `/pt/setup`, `/pt/terms`, `/pt/privacy`, `/pt/search`, `/pt/search-index.json`)
 declared in `lib/routes.ts`, and the static demos `/work/stucco/`,
 `/work/quadra/` and `/work/order-up/` served from `public/` (noindex, outside the sitemap and search);
-see `docs/architecture.md`. dump, docs, and lab are separate
+see `docs/architecture.md`. dump, docs, lab and roll are separate
 apps with their own domains; link to their full URLs and never implement them as
 routes here.
 

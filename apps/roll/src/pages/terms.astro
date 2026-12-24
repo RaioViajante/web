@@ -1,0 +1,67 @@
+---
+import { CONTACT, ROLL, siteById } from "../../../../site/sites";
+import Text from "../layouts/Text.astro";
+import { LEGAL_UPDATED } from "../lib/site";
+
+const host = new URL(ROLL.href).host;
+---
+
+<Text
+  title="terms"
+  description="looking is free, sharing a link is welcome, and the photos are all rights reserved."
+  updated={LEGAL_UPDATED}
+  other={{ href: "/privacy/", label: "privacy" }}
+>
+  <dl>
+    <dt>looking</dt>
+    <dd>free</dd>
+    <dt>sharing a link</dt>
+    <dd>welcome</dd>
+    <dt>the photos</dt>
+    <dd>all rights reserved</dd>
+    <dt>downloading or reusing</dt>
+    <dd>not allowed</dd>
+    <dt>warranty</dt>
+    <dd>none</dd>
+  </dl>
+  <section>
+    <h2>who runs this</h2>
+    <p>
+      {host} is a hobby page, run by RaioViajante, CNPJ {CONTACT.cnpj}, as part
+      of {siteById("root").label}. questions go to
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+    </p>
+  </section>
+  <section>
+    <h2>the photos</h2>
+    <p>
+      every photo on this site is mine, all rights reserved, protected by
+      Brazilian copyright law (Lei 9.610/98). you can look at them here and
+      share the link to this page. you cannot download, save, copy, repost,
+      edit, print, sell, use them in other work or use them to train AI. none of
+      that is allowed without my written permission, which you can ask for at
+      <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>.
+    </p>
+  </section>
+  <section>
+    <h2>people in the photos</h2>
+    <p>
+      some photos show people. anyone who wants a photo of themselves removed
+      can ask, as the privacy page explains.
+    </p>
+  </section>
+  <section>
+    <h2>no warranty</h2>
+    <p>
+      this is a hobby, provided as is: no promise that it stays online or stays
+      the same. links to other sites are not endorsements.
+    </p>
+  </section>
+  <section>
+    <h2>changes and law</h2>
+    <p>
+      these terms can change; the date at the top changes with them. they are
+      governed by the laws of Brazil.
+    </p>
+  </section>
+</Text>

@@ -1,22 +1,32 @@
-# Content blocks (soft)
+# blocks
 
-The soft blocks shared by dump, docs and lab. They live in `packages/design`:
-styles in `styles/blocks.css`, markup and highlighting in `blocks/`, behavior in
-`blocks/client.ts`, React components in `components/blocks.tsx`. This file is the maintained markup and behavior contract.
+the soft blocks shared by dump, docs and lab: code, callouts, tables and friends.<br>
+this is the maintained markup and behavior contract.
 
-## Appearance
+```
+packages/design/styles/blocks.css ········· styles
+packages/design/blocks/ ··················· markup and highlighting
+packages/design/blocks/client.ts ·········· behavior
+packages/design/components/blocks.tsx ····· React components
+```
 
-- No border and no header bar on code blocks. The block is a soft surface: `#212121`, `border-radius: 10px`.
-- File name and language move **above** the block, outside it (`.block__meta`).
-- Copy button floats in the top-right corner and appears on hover or keyboard focus (always visible on touch screens). Copy, tabs and expand controls have a 44px minimum target.
-- Code is tighter: `13.5px / line-height 1.6` (was 1.75). Padding `18px 20px`.
-- Line numbers are **off by default**; turn them on only when the post refers to specific lines.
-- Same soft surface for callouts, tables, figures and file trees. Only the "careful" and "warning" callouts have an outline ("deprecated" is dotted).
+## appearance
+
+- A code block is a soft surface: `#212121`, 10px corners, no border, no header bar.
+- File name and language sit **above** the block, outside it (`.block__meta`).
+- The copy button floats in the top-right corner and appears on hover or keyboard focus. It is
+  always visible on touch screens and on file tabs.
+- Copy, tabs and expand controls have a 44px minimum target.
+- Code is `13.5px / 1.6`, padding `18px 20px`.
+- Line numbers are **off by default**. Turn them on only when the post refers to specific lines.
+- Callouts, tables, figures and file trees use the same soft language. Only "careful" and
+  "warning" callouts have an outline ("deprecated" is dotted).
 - 28px between prose and any block.
 
-## Markup contract
+## markup contract
 
-Every source line is one `<span class="line">` inside `<pre><code>`, with **no newline characters between lines** (numbered and diff lines are flex rows; newlines would add blank lines).
+Every source line is one `<span class="line">` inside `<pre><code>`, with **no newline characters
+between lines**: numbered and diff lines are flex rows, so newlines would add blank lines.
 
 ```html
 <div class="block [block--numbered] [block--collapsible is-collapsed]">
@@ -46,42 +56,34 @@ Every source line is one `<span class="line">` inside `<pre><code>`, with **no n
 | file tree             | `.block` with `.tree-branch` `.tree-dir`                                                               |                                                            |
 | footnotes             | `sup a` + `ol.footnotes`                                                                               |                                                            |
 
-Syntax tokens use `.tok-keyword .tok-type .tok-function .tok-string .tok-number .tok-comment .tok-punct` (colors in `blocks.css`).
+Syntax tokens are `.tok-keyword .tok-type .tok-function .tok-string .tok-number .tok-comment
+.tok-punct`. Their colors are the `--syn-*` tokens.
 
-## Localization
+## localization
 
-The words of the controls and labels come from the `blocks` section of the
-shared catalog (`packages/design/catalog.ts`), one complete set per registry
-locale: `copy`, `copy commands`, `copied`, `show all N lines`, `show less`, the
-`Files` tab list name, `file N` tab labels, the highlighted-line meta
-(`lines 2–3`), the callout labels (Note, Important, Warning, Deprecated, TIL,
-Careful), the footnote list and back-reference names, and the names of
-sideways-scrolling regions. Nothing is hard-coded in the markup builders.
+Nothing is hard-coded in the markup builders. The words come from the `blocks` section of the
+shared catalog (`packages/design/catalog.ts`), one complete set per registry locale: `copy`,
+`copy commands`, `copied`, `show all N lines`, `show less`, the `Files` tab list name, `file N` tab
+labels, the highlighted-line meta (`lines 2–3`), callout labels, footnote list and back-reference
+names, and the names of sideways-scrolling regions.
 
-- `buildBlock(model, locale?)`, `buildCallout(kind, children, label?, locale?)`
-  and the React `CodeBlock`, `Callout` and `Footnotes` take an optional
-  `locale`. Without one they render English, exactly as before.
-- `rehypeSoftBlocks({ locale })` builds the markup for that locale. Without the
-  option it uses the `locale` of the document's frontmatter when the pipeline
-  exposes it (`vfile.data.astro.frontmatter.locale` in Astro content
+- `buildBlock(model, locale?)`, `buildCallout(kind, children, label?, locale?)` and the React
+  `CodeBlock`, `Callout` and `Footnotes` take an optional `locale`. Without one they render English.
+- `rehypeSoftBlocks({ locale })` builds the markup for that locale. Without the option it uses the
+  document's frontmatter `locale` (`vfile.data.astro.frontmatter.locale` in Astro content
   collections, `vfile.data.matter.locale`, `vfile.data.locale`), then English.
-  An unsupported value throws; nothing falls back silently.
-- An explicit callout label (`:::til[Fun fact]`) is the author's text and is not
-  translated.
-- `attachBlocks` repaints any control still in the default language from the
-  catalog selected by `<html lang>`, so a page built without a locale is right
-  in the browser too. It only rewrites the default locale's own words as built;
-  it never touches author text. After copying it shows "copied" in the page's
-  language, announces it through a polite `role="status"` region, and restores
-  the label from the catalog.
+- An unsupported value throws; nothing falls back silently.
+- An explicit callout label (`:::til[Fun fact]`) is the author's text and is not translated.
+- `attachBlocks` repaints any control still in the default language from the catalog selected by
+  `<html lang>`, so a page built without a locale is right in the browser too. It rewrites only the
+  default locale's own words as built, never author text.
 
-## Markdown and MDX
+## markdown and mdx
 
 Use `remark-directive`, then `remarkSoftCallouts` and `rehypeSoftBlocks` from
-`@raioviajante/design/blocks`. Fenced code, callouts, tables and footnotes
-become the markup above; there is no second implementation. Code is
-highlighted at build time with Shiki and a custom theme (`blocks/theme.ts`)
-whose colors are the `--syn-*` tokens, rendered as `.tok-*` classes.
+`@raioviajante/design/blocks`. Fenced code, callouts, tables and footnotes become the markup above;
+there is no second implementation. Shiki highlights code at build time with a custom theme
+(`blocks/theme.ts`) mapped to the `--syn-*` tokens and rendered as `.tok-*` classes.
 
 ````md
 ```python title="sweep/classify.py"
@@ -133,36 +135,45 @@ project/
 :::
 ````
 
-| fence meta          | effect                                                                    |
-| ------------------- | ------------------------------------------------------------------------- |
-| `title="…"`         | file name above the block                                                 |
-| `label="…"`         | language label above the block (default: the fence language)              |
-| `showLineNumbers`   | numbered lines (off by default)                                           |
-| `{8-9,12}`          | highlighted lines                                                         |
-| `terminal`          | terminal block; lines starting with `$ ` are commands, the rest is output |
-| `group="…"`         | adjacent fences with the same group become file tabs                      |
-| `note="…"` (repeat) | annotated code: notes under the block; mark lines with a trailing `[!n]`  |
-| `expanded`          | opt out of auto-collapse                                                  |
+Fence meta:
 
-- A fence with language `diff` is a diff (`+`/`-` lines), `tree` is a file tree.
-- Callout kinds: `note`, `important`, `warning`, `deprecated`, `til`, `careful`. A directive label (`:::til[Fun fact]`) replaces the default label.
+```
+title="…" ············· file name above the block
+label="…" ············· language label above the block (default: the fence language)
+showLineNumbers ······· numbered lines (off by default)
+{8-9,12} ·············· highlighted lines
+terminal ·············· lines starting with "$ " are commands, the rest is output
+group="…" ············· adjacent fences with the same group become file tabs
+note="…" (repeat) ····· notes under the block; mark lines with a trailing [!n]
+expanded ·············· opt out of auto-collapse
+```
+
+- A fence with language `diff` is a diff (`+`/`-` lines); `tree` is a file tree.
+- Callout kinds: `note`, `important`, `warning`, `deprecated`, `til`, `careful`. A directive label
+  replaces the default label.
 - Blocks over 20 lines collapse automatically to 6.
-- Outside markdown (Astro pages, React), `highlightBlock()` returns a model and
-  `<CodeBlock model={…} />`, `<Callout>`, `<TableBlock>`, `<Figure>` and
-  `<Footnotes>` render the same markup.
+- Outside Markdown (Astro pages, React), `highlightBlock()` returns a model and
+  `<CodeBlock model={…} />`, `<Callout>`, `<TableBlock>`, `<Figure>` and `<Footnotes>` render the
+  same markup.
 
-## Behavior (`blocks/client.ts`)
+## behavior
 
-- **copy** — copies the visible panel's lines; on terminals only the commands. Label turns to `copied` for 1.5s.
-- **tabs** — switches `aria-selected` and the matching `hidden` panel; arrow keys, Home and End move between tabs.
-- **show all / show less** — toggles `.is-collapsed`, updates the label and `aria-expanded`.
+- **copy** takes the visible panel's lines; on terminals, only the commands. The label reads
+  `copied` for 1.5s in the page's language, a polite `role="status"` region announces it, and the
+  label comes back from the catalog.
+- **tabs** switch `aria-selected` and the matching `hidden` panel. Arrow keys, Home and End move
+  between tabs.
+- **show all / show less** toggles `.is-collapsed` and updates the label and `aria-expanded`.
 
-## Regression checklist
+## regression checklist
 
 - [ ] No code block on the app has a border or a header bar.
 - [ ] Code line height is 1.6 and blocks have a 10px radius.
 - [ ] File/language row sits above the block.
 - [ ] Copy works for code, tabs and terminals (terminal copies commands only).
 - [ ] Numbers only appear when requested; highlighted lines work.
-- [ ] Callouts, quotes, tables, figures and footnotes match `blocks-demo.html`.
+- [ ] Callouts, quotes, tables, figures and footnotes match this contract.
 - [ ] Wide code scrolls inside the block; the page never scrolls sideways on a phone.
+
+The package's playground (`pnpm --filter @raioviajante/design playground`) shows the blocks
+outside an app.

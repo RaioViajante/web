@@ -1,70 +1,67 @@
-# Architecture
+# architecture
 
-Lab is the experiments app in the RaioViajante monorepo. Each app has its own
-deployment; shared code belongs in packages, never in another app.
+how lab is built: static pages, with small scripts for the experiments.
 
-Astro builds static pages. React is a build-time renderer for the shared design
-components and app-specific compositions; there is no React hydration. Small
-plain TypeScript Astro scripts enhance experiments and the index filter.
+Lab has its own deployment. Shared code belongs in packages, never in another app.
+There is no server, database, CMS or experiment persistence.
+
+## layout
 
 ```text
 src/
-  components/     LabFrame, LabIndex, experiment page parts and legal content
-    surfaces/     static React bench markup and Astro browser scripts
-  data/           experiments.ts (originals and translations), experiment-content.ts
-                  (fidelity and related rows per locale), boot-sector.ts (source
-                  excerpts plus per-locale section text)
+  components/     LabFrame, LabIndex, experiment page parts, legal content
+    surfaces/     static React bench markup and the Astro scripts that run it
+  data/           experiments.ts (originals and translations)
+                  experiment-content.ts (fidelity and related rows per locale)
+                  boot-sector.ts (source excerpts and per-locale text)
   layouts/        BaseLayout.astro, ExperimentLayout.astro
-  lib/            pure filename and execution logic, copy.ts and bench-copy.ts
-                  (typed catalogs), routes.ts (route registry), search.ts,
-                  plural.ts, date.ts, template.ts, filter count, title convention
+  lib/            pure experiment logic, typed copy, routes, search, plurals, dates
   pages/          index, search, search-index.json, terms, privacy, 404, and the
-                  same tree under pt/ (no pt/404: Lab's 404 stays English)
-    experiments/  [slug].astro — three static experiment routes per locale
-  styles/         lab.css — index and experiment-specific layout
- tests/            Node unit tests for classifier, lifecycle rules, catalogs,
-                   plurals, dates, routes and search suggestions
+                  same tree under pt/ (no pt/404: the 404 stays English)
+    experiments/  [slug].astro, one static page per experiment and locale
+  styles/         lab.css for the site, one file per larger experiment
+tests/            Node tests for logic, catalogs, plurals, routes and search
 ```
 
-`BaseLayout.astro` owns metadata (the shared `SeoHead`, fed by `src/lib/seo.ts`,
-which also lists the pages for `/og/` cards and `sitemap.xml`) and font loading. `LabFrame` configures the
-package's shell, navigation and footer. Shared behavior handles search, sound,
-avatar animation and block interactions. No copied shared markup, assets or
-styles live in lab. Every experiment stays inside the shared content column;
-wide code and classification output scroll within their blocks.
+## rendering
 
-Experiment IDs, status, fidelity and provenance come from
-`src/data/experiments.ts`. Each published version declares a stable `contentId`,
-locale, original locale and independent slug. The English route keeps its
-original path; `/pt/experiments/[slug]` builds only authored Portuguese
-versions. Validation rejects duplicate versions, changed shared facts and
-missing originals (unless a withdrawn original has an explicit nonpublic
-provenance record). `created` and `revision` are experiment facts, not document
-publication or modification dates. The locale inventory supplies counterpart
-metadata; no missing version is inferred from an English slug.
+- React only renders the shared components and lab's compositions at build time.
+  There is no hydration. Plain TypeScript Astro scripts run the benches and the index
+  filter.
+- `BaseLayout.astro` owns fonts and metadata: the shared `SeoHead`, fed by
+  `src/lib/seo.ts`, which also lists the pages for `/og/` cards and `sitemap.xml`.
+- `LabFrame` configures the shared shell, navigation and footer. Shared behavior runs
+  search, sound, avatar and blocks. Lab keeps no copy of shared markup, assets or styles.
+- Every experiment stays inside the shared content column. Wide code and results scroll
+  within their blocks.
+- The browser and the Node tests run the same logic from `src/lib`. Boot's assembly is
+  highlighted at build time and its five panels switch locally.
+- Search filters a static JSON index in the browser.
 
-`src/lib/copy.ts` and `src/lib/bench-copy.ts` are Lab's app-local typed
-catalogs: `Record<LocaleId, ...>` with `satisfies`, so a missing locale or key
-fails type checking and nothing falls back to English. Code that depends on the
-locale reads its strings from them (or from the registry); there are no
-`locale === ...` ternaries over user-facing text. Counts use
-`src/lib/plural.ts` (CLDR categories from `Intl.PluralRules`, plus an explicit
-zero wording where CLDR would say "one"; see [i18n.md](i18n.md)), and dates use
-`src/lib/date.ts` (`Intl` with the registry locale, UTC, ISO in
-`<time datetime>`). Each bench renders its locale's strings into the page at
-build time (a `data-copy` attribute plus `data-locale`); the plain TypeScript
-scripts only fill `{placeholders}` (the classifier also gets its `Intl` locale string; the index filter gets its result sentences, one per filter, already worded), and never consult
-the browser's language or storage. `src/lib/routes.ts` is the route registry for
-home, search, Terms and Privacy; the experiments are content records.
-Portuguese search has its own static index (`src/lib/search.ts` builds both
-indexes) and explicit suggestions, each of which finds a published Portuguese
-experiment (tested). The Portuguese Terms and Privacy pages are
-translations of the English texts, pending owner and legal review (see
-[i18n.md](i18n.md)). Lab participation
-is declared in `site/locales.ts`.
+## experiment records
 
-The dynamic routes statically render each surface.
-The classifier and execution functions are shared by the browser and Node tests.
-Boot models are highlighted at build time and its five panels switch locally.
-No server, database, CMS, sibling build dependency or experiment persistence is
-needed. Search uses the shared static JSON index and client-side filtering.
+`src/data/experiments.ts` holds ids, status, fidelity and provenance. Each version
+declares a stable `contentId`, its locale, the original locale and its own slug.
+
+- English keeps its original path. `/pt/experiments/[slug]` builds only authored
+  Portuguese versions. Counterparts come from the records, never from a slug.
+- `validateExperiments` rejects duplicate versions, changed shared facts and a missing
+  original, unless a withdrawn original has an explicit nonpublic provenance record.
+- `created` and `revision` are facts about the experiment, not document dates.
+
+## words and languages
+
+- `src/lib/copy.ts`, `bench-copy.ts` and the per-experiment `*-copy.ts` files are typed
+  `Record<LocaleId, …>` catalogs. A missing locale or key fails type checking, and nothing
+  falls back to English. There are no `locale === ...` ternaries over user-facing text.
+- Counts use `src/lib/plural.ts`: `Intl.PluralRules` categories, plus an explicit zero
+  wording where CLDR would say "one".
+- Dates use `src/lib/date.ts`: the registry's `Intl` locale, UTC, ISO in `<time datetime>`.
+- Each bench gets its strings at build time, in the page. Scripts fill `{placeholders}`
+  and never read the browser's language or storage.
+- `src/lib/routes.ts` registers home, search, Terms and Privacy. Experiments are content
+  records. Lab's locales are declared in `site/locales.ts`.
+- `src/lib/search.ts` builds one index per locale. Portuguese has its own suggestions; a
+  test checks that each finds a published Portuguese experiment.
+- The Portuguese Terms and Privacy pages are translations of the English texts, pending
+  owner and legal review. See [i18n.md](i18n.md).

@@ -2,7 +2,7 @@
   "name": "@raioviajante/web",
   "private": true,
   "license": "MIT",
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": "24.x"
   },
@@ -19,7 +19,8 @@
     "audit:check": "node security/audit-check.mjs",
     "perf:check": "node perf/check.mjs",
     "perf:lighthouse": "node --test perf/*.test.mjs && node perf/check-lighthouse.mjs",
-    "links:check": "node --test links/*.test.mjs && node links/check.mjs",
+    "links:test": "node --test links/*.test.mjs",
+    "links:check": "pnpm links:test && node links/check.mjs",
     "commits:check": "node commits/check.mjs",
     "commits:test": "node --test commits/*.test.mjs",
     "hooks:install": "git config core.hooksPath .githooks",
@@ -28,7 +29,7 @@
     "seo:verify": "node seo/verify-metadata.mjs",
     "seo:baseline": "node seo/english-baseline.mjs",
     "security:check": "node --test security/*.test.mjs && node security/sync-vercel.mjs --check",
-    "validate": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm site:check && pnpm security:check && pnpm seo:check && pnpm commits:test"
+    "validate": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm site:check && pnpm security:check && pnpm seo:check && pnpm links:test && pnpm commits:test"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.13.0",
