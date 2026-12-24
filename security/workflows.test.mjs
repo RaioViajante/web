@@ -172,6 +172,18 @@ test("scheduled and security workflows read only, no secrets, and no audit suppr
   );
 });
 
+test("the production check runs on schedule or by hand, and its failures are visible", () => {
+  const code = uncomment(
+    workflows.find((f) => f.name === "workflows/production-check.yml").text,
+  );
+  assert.ok(code.includes("run: node security/verify-production.mjs\n"));
+  assert.ok(!/continue-on-error|\|\|/.test(code));
+  assert.match(
+    code,
+    /^on:\n {2}schedule:\n(?: {4}.*\n)+ {2}workflow_dispatch:/m,
+  );
+});
+
 test("ci.yml: workflow-level read-only permissions, concurrency, timeouts and no secrets", () => {
   const code = uncomment(ci.text);
   assert.ok(
