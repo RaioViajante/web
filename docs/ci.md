@@ -6,6 +6,7 @@ CI only validates. Vercel alone deploys.
 <pre>
 ci.yml ······················ quality, dependency-audit, observational: this page
 codeql.yml ·················· static analysis, <a href="security-maintenance.md#codeql">security-maintenance.md</a>
+production-check.yml ········ weekly check of the live hosts, <a href="operations.md#production-check">operations.md</a>
 security-maintenance.yml ···· weekly expiry and audit checks, <a href="security-maintenance.md">security-maintenance.md</a>
 </pre>
 

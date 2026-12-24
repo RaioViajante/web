@@ -19,6 +19,7 @@ four small sites, one design system, a photo roll with its own, and short links.
 ```
 apps/              one folder per site, and go
 packages/design/   shared visual language and behavior
+packages/observability/   server logs of root and dump
 site/ seo/ security/   neutral config, SEO helpers, HTTP policy
 e2e/ perf/ links/ commits/   browser, speed, link and commit checks
 docs/              the long version of everything
