@@ -1,0 +1,12 @@
+# Copy to terraform.tfvars, which git ignores. Placeholders only in this file.
+project_id         = "<project id>"
+billing_account_id = "<XXXXXX-XXXXXX-XXXXXX>"
+
+monthly_budget = {
+  amount   = 10
+  currency = "<the billing account's currency>"
+}
+
+# Once the matching secrets have values (README.md).
+# otlp_endpoint  = "https://<host>/otlp"
+# sentry_enabled = true

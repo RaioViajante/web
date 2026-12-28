@@ -1,19 +1,21 @@
 # continuous integration
 
 what GitHub Actions checks, what blocks a merge, and the rules the workflows follow.<br>
-CI only validates. Vercel alone deploys.
+CI only validates. Vercel deploys the sites, and one workflow deploys the listen API.
 
 <pre>
-ci.yml ······················ quality, dependency-audit, observational: this page
+ci.yml ······················ quality, dependency-audit, api, infra, observational: this page
 codeql.yml ·················· static analysis, <a href="security-maintenance.md#codeql">security-maintenance.md</a>
 production-check.yml ········ weekly check of the live hosts, <a href="operations.md#production-check">operations.md</a>
 security-maintenance.yml ···· weekly expiry and audit checks, <a href="security-maintenance.md">security-maintenance.md</a>
+listen-api-deploy.yml ······· the listen API, <a href="deployment.md#listen-api">deployment.md</a>
 </pre>
 
 ## required checks
 
 A ruleset on `main` requires the checks named **`quality`** and
-**`dependency-audit`**. `observational (non-blocking)` and CodeQL are not
+**`dependency-audit`**. `api` and `infra` are meant to be required too, once
+they have run on `main`. `observational (non-blocking)` and CodeQL are not
 required. The settings checklist and the current state are in
 [operations.md](operations.md).
 
@@ -23,7 +25,9 @@ required. The settings checklist and the current state are in
   `pull_request_target`.
 - **No path filters.** Shared folders (`packages/design`, `site/`, `security/`,
   `seo/`, `perf/`, `links/`, `e2e/`) feed the apps, and wrongly skipping a run
-  costs more than the minutes it saves.
+  costs more than the minutes it saves. `api` and `infra` depend on their own
+  folders alone, so on a pull request that touches neither they stop at their
+  first step, green. They always report, which a path filter would not.
 - **Concurrency:** a newer push to a pull request cancels its older run. Runs for
   `main` and manual runs are grouped by commit, so a newer `main` commit never
   cancels an older one's validation.
@@ -58,6 +62,23 @@ Deterministic, 30-minute timeout, no retries. In order:
 package registry about advisories, so it can start failing with no commit: a new
 advisory, a fix for an accepted one, or an exception reaching its date
 ([security-maintenance.md](security-maintenance.md)).
+
+### api (blocking)
+
+The listen API, 30-minute timeout, with Java from Temurin and no pnpm. It runs on `main`, by hand,
+and on pull requests that change `apps/listen/api` or `ci.yml`:
+
+1. `./mvnw -B verify`: every test. The database ones start PostgreSQL in Docker.
+2. Build the image for `linux/amd64`, the platform Cloud Run runs, and start it (`smoke.sh`).
+3. Trivy scans it, and fails on a high or critical vulnerability that has a fix. Like the dependency
+   audit, it can start failing with no commit. It sees the system packages and the jars, not the
+   Java runtime, which is built from the base image: Dependabot keeps that one current.
+4. Upload the list of what the image contains (SBOM, CycloneDX), kept 30 days.
+
+### infra (blocking)
+
+`terraform fmt -check`, `init` without a backend and with the committed lock file, and `validate`, for
+`infra/listen`. No credentials, no state and no plan. Same rule for skipping.
 
 ### observational (never required)
 
@@ -133,15 +154,18 @@ commit it points to. The workflow files hold the current versions;
 fails when a workflow or action:
 
 - uses an action without a 40-character SHA and a version comment;
-- uses `pull_request_target`, `write-all`, `id-token`, a secret, or any `write`
-  permission (CodeQL's `security-events: write` is the one exception);
+- uses `pull_request_target`, `write-all`, a secret, or any `write` permission. Two jobs are
+  excepted, with one each: CodeQL (`security-events`) and the listen deploy (`id-token`);
 - drops the concurrency cancellation, a job timeout or the frozen install;
 - keeps checkout credentials, or puts an expression in a `run:` block;
 - tolerates failures in `quality`, drops one of its checks, or lets it run
   `perf:lighthouse`, `links:external` or the origin check with third parties;
-- stops the dependency audit from blocking;
+- stops the dependency audit, `api` or `infra` from blocking, or lets the last two skip for any
+  reason but an empty diff;
+- lets the listen deploy run off `main`, outside its environment, with a key, with the repository's
+  code in the job that signs in, or in another order;
 - schedules a run daily or on a busy minute;
-- removes CodeQL's fork guard, or loosens the Dependabot rules (actions weekly, majors
+- removes CodeQL's fork guard, or loosens the Dependabot rules (weekly, majors
   ungrouped, no auto-merge).
 
 ## read next

@@ -1,0 +1,3 @@
+# Copy to backend.hcl, which git ignores: terraform init -backend-config=backend.hcl
+bucket = "<private state bucket>"
+prefix = "listen"

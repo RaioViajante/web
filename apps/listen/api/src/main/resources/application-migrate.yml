@@ -1,0 +1,6 @@
+# Runs the migrations and ends (ListenApplication). Give it the URL of
+# listen_migrator, on a direct connection: Flyway's lock does not survive a
+# transaction pooler.
+spring:
+  main.web-application-type: none
+  flyway.enabled: true

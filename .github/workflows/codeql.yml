@@ -1,9 +1,9 @@
 name: CodeQL
 
-# Static analysis of the JavaScript and TypeScript in this repository. It is the
-# one workflow allowed to write security events (the SARIF upload); everything
-# else stays read-only. `build-mode: none` analyses the source without building
-# the monorepo. No secrets. See docs/security-maintenance.md.
+# Static analysis of this repository: JavaScript and TypeScript from the source
+# alone (`build-mode: none`), and the listen API, which CodeQL watches Maven
+# compile. It is the one workflow allowed to write security events (the SARIF
+# upload). No secrets. See docs/security-maintenance.md.
 on:
   pull_request:
   push:
@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   analyze:
-    name: analyze (javascript-typescript)
+    name: analyze (${{ matrix.language }})
     # Pull requests from forks get a read-only token, and GitHub does not document
     # that the results upload works for them, so they are skipped rather than
     # given more access; their code is analysed once it lands on main. Same-repo
@@ -30,6 +30,14 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: javascript-typescript
+            build-mode: none
+          - language: java-kotlin
+            build-mode: manual
     permissions:
       # Required to upload the results. `contents: read` is for the checkout
       # (GitHub's template lists the packs/actions permissions only for private
@@ -41,13 +49,24 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: matrix.language == 'java-kotlin'
+        with:
+          distribution: temurin
+          java-version: "25"
+
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          languages: javascript-typescript
-          build-mode: none
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
           # The default suite plus lower-severity and lower-precision security queries.
           queries: security-extended
 
+      - name: Compile the listen API
+        if: matrix.language == 'java-kotlin'
+        run: ./mvnw -B compile
+        working-directory: apps/listen/api
+
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          category: "/language:javascript-typescript"
+          category: "/language:${{ matrix.language }}"

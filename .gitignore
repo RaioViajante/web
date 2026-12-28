@@ -1,8 +1,15 @@
 node_modules/
 .env*
+!.env.example
 .vercel/
 .DS_Store
 *.tsbuildinfo
 /e2e/.results/
 /perf/.results/
 /perf/.scratch/
+target/
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+/infra/listen/backend.hcl

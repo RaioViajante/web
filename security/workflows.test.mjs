@@ -24,6 +24,17 @@ const all = await Promise.all(
 );
 const workflows = all.filter((f) => f.name.startsWith("workflows/"));
 const ci = workflows.find((f) => f.name === "workflows/ci.yml");
+// The one workflow that signs in to a cloud. What the general rules forbid and
+// it needs is excepted by name below, and its own test says exactly what it may.
+const DEPLOY = "workflows/listen-api-deploy.yml";
+const jobsOf = (code) =>
+  Object.fromEntries(
+    code
+      .split(/^jobs:\n/m)[1]
+      .split(/^ {2}(?=[\w-]+:$)/m)
+      .filter((job) => job.trim())
+      .map((job) => [job.slice(0, job.indexOf(":")), job]),
+  );
 const uncomment = (text) => text.replace(/^\s*#.*$/gm, "");
 
 test("there is a CI workflow and nothing else is hiding in .github", () => {
@@ -49,7 +60,7 @@ test("every external action is pinned to a full commit SHA with a version commen
     }
 });
 
-test("no pull_request_target, write-all or id-token anywhere", () => {
+test("no pull_request_target or write-all anywhere, and id-token only to deploy", () => {
   for (const { name, text } of all) {
     const code = uncomment(text);
     assert.ok(
@@ -57,14 +68,16 @@ test("no pull_request_target, write-all or id-token anywhere", () => {
       `${name}: pull_request_target`,
     );
     assert.ok(!/write-all/.test(code), `${name}: permissions: write-all`);
-    assert.ok(!/id-token/.test(code), `${name}: id-token permission`);
+    if (name !== DEPLOY)
+      assert.ok(!/id-token/.test(code), `${name}: id-token permission`);
   }
 });
 
-// Write access is allowed in exactly one place: CodeQL's job may upload its
-// results (`security-events: write`). Everything else is contents: read, with no
+// Write access is allowed in two places: CodeQL's job may upload its results
+// (`security-events: write`), and the deploy job may ask for its identity token
+// (`id-token: write`), which grants nothing on GitHub. Everything else is contents: read, with no
 // job-level widening, so a new write permission anywhere fails here.
-test("only the CodeQL job may write, and only security events", () => {
+test("only CodeQL and the deploy job have a write permission, one each", () => {
   for (const { name, text } of all) {
     const code = uncomment(text);
     const writes = [...code.matchAll(/^\s*([\w-]+):\s*write\b/gm)].map(
@@ -72,6 +85,7 @@ test("only the CodeQL job may write, and only security events", () => {
     );
     if (name === "workflows/codeql.yml")
       assert.deepEqual(writes, ["security-events"], name);
+    else if (name === DEPLOY) assert.deepEqual(writes, ["id-token"], name);
     else assert.deepEqual(writes, [], `${name}: write permission`);
   }
   for (const { name, text } of workflows) {
@@ -80,7 +94,7 @@ test("only the CodeQL job may write, and only security events", () => {
       topLevelPermissionsAreReadOnly(code),
       `${name}: top-level permissions must be exactly contents: read`,
     );
-    if (name !== "workflows/codeql.yml")
+    if (name !== "workflows/codeql.yml" && name !== DEPLOY)
       assert.ok(
         !/^ {2,}permissions:/m.test(code),
         `${name}: jobs must not widen permissions`,
@@ -115,11 +129,13 @@ test("composite actions are inside the pinning guard", () => {
 test("every workflow cancels stale runs, bounds its jobs, and uses an off-peak schedule", () => {
   for (const { name, text } of workflows) {
     const code = uncomment(text);
-    assert.match(
-      code,
-      /^concurrency:\n(?:(?: {2}.*)?\n)*? {2}cancel-in-progress: true$/m,
-      `${name}: concurrency`,
-    );
+    // A deploy is never stopped halfway; its own test checks that.
+    if (name !== DEPLOY)
+      assert.match(
+        code,
+        /^concurrency:\n(?:(?: {2}.*)?\n)*? {2}cancel-in-progress: true$/m,
+        `${name}: concurrency`,
+      );
     const jobs = code
       .split(/^jobs:\n/m)[1]
       .split(/^ {2}(?=[\w-]+:$)/m)
@@ -363,4 +379,202 @@ test("CodeQL skips external fork pull requests instead of widening access", () =
   assert.ok(!/pull_request_target/.test(code));
   // Event data stays in `if:`, never in a shell command (the run-block test also checks this).
   assert.ok(!/run:[^\n]*\$\{\{/.test(code));
+});
+
+test("the API and its Terraform are checked, or skipped only when git proves nothing changed", () => {
+  const jobs = jobsOf(uncomment(ci.text));
+  for (const [name, path, gates] of [
+    [
+      "api",
+      "apps/listen/api",
+      [
+        "./mvnw -B verify",
+        "docker build --platform linux/amd64 ",
+        "smoke.sh",
+        'exit-code: "1"',
+        "cyclonedx",
+      ],
+    ],
+    [
+      "infra",
+      "infra",
+      ["terraform fmt -check", "-backend=false", "terraform validate"],
+    ],
+  ]) {
+    const job = jobs[name];
+    assert.ok(job, `ci.yml has no ${name} job`);
+    assert.ok(!/continue-on-error|^ {4}(if|needs):/m.test(job), name);
+    for (const gate of gates) assert.ok(job.includes(gate), `${name}: ${gate}`);
+    // Only a pull request with an empty diff skips; an error of git's does not.
+    assert.ok(
+      job.includes(
+        `run=true\n          if [ "$EVENT" = pull_request ] && git diff --quiet "$BASE...HEAD" -- ${path} .github/workflows/ci.yml; then\n            run=false`,
+      ),
+      `${name}: the change check`,
+    );
+    const [, , ...work] = job.split(/^ {6}- /m).slice(1);
+    assert.ok(work.length > 0);
+    for (const step of work)
+      assert.match(step, /if: steps\.changes\.outputs\.run == 'true'/, name);
+  }
+  assert.ok(
+    !/terraform (plan|apply|destroy)/.test(uncomment(ci.text)),
+    "CI only validates Terraform",
+  );
+});
+
+test("the deploy signs in only from main, in the protected environment, after a build that cannot", () => {
+  const code = uncomment(workflows.find((f) => f.name === DEPLOY).text);
+  assert.match(
+    code,
+    /^on:\n {2}push:\n {4}branches: \[main\]\n {4}paths:\n {6}- "apps\/listen\/api\/\*\*"\n {2}workflow_dispatch:\n\n/m,
+  );
+  assert.match(
+    code,
+    /^concurrency:\n\s*group: listen-api-deploy\n {2}cancel-in-progress: false$/m,
+  );
+  const jobs = jobsOf(code);
+  assert.deepEqual(Object.keys(jobs), ["build", "deploy"]);
+
+  // Tests, Maven plugins and the Dockerfile run where no token can be asked for.
+  assert.ok(!/permissions:|environment:|google/.test(jobs.build));
+  assert.match(
+    jobs.build,
+    /^ {4}if: vars\.LISTEN_API_DEPLOY_ENABLED == 'true' && github\.ref == 'refs\/heads\/main'$/m,
+  );
+  assert.ok(jobs.build.includes("./mvnw -B verify"));
+  assert.ok(jobs.build.includes("docker build --platform linux/amd64 "));
+  assert.ok(jobs.build.includes('exit-code: "1"'), "the image scan must block");
+
+  assert.match(jobs.deploy, /^ {4}needs: build$/m);
+  assert.match(jobs.deploy, /^ {4}environment: listen-production$/m);
+  assert.match(
+    jobs.deploy,
+    /^ {4}permissions:\n {6}id-token: write\n {4}env:/m,
+  );
+  assert.ok(
+    !/actions\/checkout|mvnw|docker build|credentials_json/.test(jobs.deploy),
+    "the deploy job must not run the repository's code or use a key",
+  );
+  assert.ok(
+    !/continue-on-error|\|\||always\(\)|^ {4}if:/m.test(
+      code.replace(jobs.build, ""),
+    ),
+  );
+
+  const order = [
+    "docker push",
+    "gcloud run jobs execute",
+    "--no-traffic --tag candidate",
+    "/api/health/ready",
+    "update-traffic",
+  ].map((step) => jobs.deploy.indexOf(step));
+  assert.ok(!order.includes(-1), "a deploy step is missing");
+  assert.deepEqual(
+    order,
+    order.toSorted((a, b) => a - b),
+  );
+  assert.ok(jobs.deploy.includes('jobs execute "$JOB" --wait'));
+
+  // The probe key: read once, masked on the next line, then only given to curl's
+  // standard input. It never becomes an output or a variable of another step.
+  const uses = jobs.deploy.split("\n").filter((l) => /\bkey\b|\$key/.test(l));
+  assert.deepEqual(
+    uses.map((line) => line.trim()),
+    [
+      "key=$(gcloud secrets versions access latest --secret listen-probe-key)",
+      'echo "::add-mask::$key"',
+      `printf 'X-Listen-Probe: %s' "$key" |`,
+    ],
+  );
+  assert.equal(jobs.deploy.match(/gcloud secrets/g).length, 1);
+  assert.ok(!/set -x|GITHUB_ENV/.test(jobs.deploy));
+});
+
+test("Google accepts only the run this repository describes", async () => {
+  const terraform = await readFile(
+    new URL("../infra/listen/deploy.tf", import.meta.url),
+    "utf8",
+  ).then(uncomment);
+  // The whole condition: every claim, joined with "and".
+  const condition = `  attribute_condition = join(" && ", [
+    "assertion.repository_id == '\${var.github.repository_id}'",
+    "assertion.ref == 'refs/heads/main'",
+    "assertion.environment == '\${var.github.environment}'",
+    "assertion.workflow_ref == '\${var.github.workflow}@refs/heads/main'",
+  ])\n`;
+  assert.ok(terraform.includes(condition), "the condition changed");
+  assert.ok(!terraform.includes("google_service_account_key"));
+
+  // Everything granted to GitHub's identity, in any file. A new line here is a
+  // decision to review, above all one about secrets.
+  const directory = new URL("../infra/listen/", import.meta.url);
+  const blocks = [];
+  for (const name of await readdir(directory))
+    if (name.endsWith(".tf"))
+      blocks.push(
+        ...uncomment(await readFile(new URL(name, directory), "utf8")).split(
+          /^(?=(?:resource|data|module|variable|output|locals) ?)/m,
+        ),
+      );
+  const grants = blocks
+    .filter((block) => block.includes("google_service_account.deploy."))
+    .filter((block) => /^\s*member\s*=/m.test(block))
+    .map((block) => [
+      /^resource "([^"]+)"/.exec(block)[1],
+      /^\s*role\s*=\s*(.+)$/m.exec(block)[1].replaceAll('"', ""),
+    ]);
+  assert.deepEqual(grants.sort(), [
+    [
+      "google_artifact_registry_repository_iam_member",
+      "roles/artifactregistry.writer",
+    ],
+    [
+      "google_cloud_run_v2_job_iam_member",
+      "google_project_iam_custom_role.deploy_job.name",
+    ],
+    [
+      "google_cloud_run_v2_service_iam_member",
+      "google_project_iam_custom_role.deploy_service.name",
+    ],
+    [
+      "google_project_iam_member",
+      "google_project_iam_custom_role.deploy_progress.name",
+    ],
+    [
+      "google_secret_manager_secret_iam_member",
+      "roles/secretmanager.secretAccessor",
+    ],
+    ["google_service_account_iam_member", "roles/iam.serviceAccountUser"],
+    ["google_service_account_iam_member", "roles/iam.workloadIdentityUser"],
+  ]);
+  const secretGrant = blocks.filter(
+    (block) =>
+      block.startsWith('resource "google_secret_manager_secret_iam_') &&
+      block.includes("google_service_account.deploy."),
+  );
+  assert.equal(secretGrant.length, 1);
+  assert.ok(
+    secretGrant[0].includes(
+      'google_secret_manager_secret.listen["probe_key"].id',
+    ),
+  );
+  // Custom roles only name what they do to Cloud Run.
+  const roles = blocks.filter((block) => block.includes("permissions"));
+  assert.equal(roles.length, 3);
+  for (const role of roles)
+    for (const [, permission] of role
+      .split("permissions")[1]
+      .matchAll(/"([^"]+)"/g))
+      assert.match(permission, /^run\.\w+\.(get|run|update)$/);
+  // No other way to grant: whole policies, or lists of members.
+  assert.ok(!/_iam_(policy|binding)"/.test(blocks.join("")));
+
+  const variables = await readFile(
+    new URL("../infra/listen/variables.tf", import.meta.url),
+    "utf8",
+  ).then(uncomment);
+  assert.ok(variables.includes(`RaioViajante/web/.github/${DEPLOY}`));
+  assert.ok(variables.includes('environment   = "listen-production"'));
+  assert.ok(variables.includes('repository_id = "1391405152"'));
 });

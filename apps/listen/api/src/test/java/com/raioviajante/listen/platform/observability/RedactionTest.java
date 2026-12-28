@@ -1,0 +1,211 @@
+package com.raioviajante.listen.platform.observability;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.raioviajante.listen.Http;
+import com.raioviajante.listen.ListenApplication;
+import com.raioviajante.listen.platform.security.TestEndpoints;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+import java.util.zip.GZIPInputStream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.boot.SpringApplication;
+
+/**
+ * Runs the API as its own process, configured by environment variables as in production, sends it a
+ * request full of what must never be recorded, and reads everything that comes out: the logs, and
+ * what it sends to the trace and error services.
+ */
+class RedactionTest {
+
+  private static final List<String> PRIVATE =
+      List.of(
+          "203.0.113.7",
+          "2001:db8::7",
+          "mary@example.com",
+          "mary%40example.com",
+          "query-secret",
+          "cookie-secret",
+          "bearer-secret",
+          "agent-secret",
+          "state-secret",
+          "path-secret",
+          "probe-secret",
+          "It was on a dreary night of November");
+
+  /** The application with the test endpoints. */
+  static class Main {
+    public static void main(String[] args) {
+      SpringApplication.run(new Class<?>[] {ListenApplication.class, TestEndpoints.class}, args);
+    }
+  }
+
+  @TempDir private Path directory;
+  private final Map<String, String> received = new ConcurrentHashMap<>();
+
+  @Test
+  void nothingPrivateLeavesTheProcess() throws Exception {
+    var services = services();
+    try {
+      var endpoint = "http://127.0.0.1:" + services.getAddress().getPort();
+      var logs =
+          run(
+              Map.of(
+                  "LISTEN_ENV", "production",
+                  "LISTEN_PROBE_KEY", "probe-secret",
+                  "LISTEN_RELEASE", "0123456789abcdef0123456789abcdef01234567",
+                  "OTEL_EXPORTER_OTLP_ENDPOINT", endpoint,
+                  "SENTRY_DSN", endpoint.replace("//", "//key@") + "/1"));
+
+      assertThat(logs).contains("\"request_failed\"", "\"route\":\"/test/notes/{id}\"");
+      assertThat(logs).contains("\"msg\":\"org.example.Library logged a message that may quote a request\"");
+      assertThat(logs.lines()).allMatch(line -> line.startsWith("{") && line.endsWith("}"));
+      assertThat(received.get("/v1/traces")).contains("/test/notes/{id}", "IllegalStateException");
+      assertThat(logs)
+          .contains("org.apache.tomcat.util.http.parser.Cookie logged", "org.apache.coyote.http11")
+          .doesNotContain("0af7651916cd43dd8448eb211c80319c");
+      assertThat(received.get("/v1/metrics")).contains("http.server.requests");
+      assertThat(received.get("/api/1/envelope/"))
+          .contains("IllegalStateException", "0123456789abcdef", "\"request_id\"")
+          .doesNotContain("\"request\"", "\"user\"", "\"breadcrumbs\"", "\"server_name\"");
+
+      for (var secret : PRIVATE) {
+        assertThat(logs).as("logs").doesNotContain(secret);
+        received.forEach((path, body) -> assertThat(body).as(path).doesNotContain(secret));
+      }
+    } finally {
+      services.stop(0);
+    }
+  }
+
+  @Test
+  void withoutTheirVariablesNothingIsSent() throws Exception {
+    var services = services();
+    try {
+      // Unset, the exporters would otherwise default to a collector on localhost.
+      var logs = run(Map.of("LISTEN_ENV", "production"));
+
+      assertThat(logs).contains("\"request_failed\"").doesNotContain("4318", "OtlpMeterRegistry");
+      assertThat(received).isEmpty();
+    } finally {
+      services.stop(0);
+    }
+  }
+
+  private String run(Map<String, String> environment) throws Exception {
+    var output = directory.resolve("output.log");
+    var builder =
+        new ProcessBuilder(
+                Path.of(System.getProperty("java.home"), "bin", "java").toString(),
+                "-cp",
+                System.getProperty("java.class.path"),
+                Main.class.getName(),
+                "--server.port=0",
+                "--management.server.port=0",
+                "--logging.level.org.springframework.boot.tomcat=info")
+            .redirectErrorStream(true)
+            .redirectOutput(output.toFile());
+    builder.environment().keySet().removeIf(name -> name.matches("(OTEL|SENTRY|LISTEN)_.*"));
+    builder.environment().putAll(environment);
+
+    var process = builder.start();
+    try {
+      var port = port(process, output);
+      var response =
+          new Http(port)
+              .post(
+                  "/test/notes/mary@example.com?token=query-secret&e=mary%40example.com",
+                  "{\"text\":\"It was on a dreary night of November\"}",
+                  "X-Forwarded-For",
+                  "2001:db8::7, 203.0.113.7",
+                  "Cookie",
+                  "other=cookie-secret",
+                  "Authorization",
+                  "Bearer bearer-secret",
+                  "User-Agent",
+                  "agent-secret",
+                  "traceparent",
+                  "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+                  "X-Listen-Probe",
+                  "probe-secret",
+                  "tracestate",
+                  "vendor=state-secret");
+      assertThat(response.statusCode()).isEqualTo(500);
+      malformed(port, "GET /api/path-secret<x> HTTP/1.1\r\nHost: x\r\n\r\n");
+      malformed(
+          port,
+          "GET /api/health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"
+              + "Cookie: __Host-listen=cookie-secret x;\r\n\r\n");
+      malformed(
+          port,
+          "GET /api/health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"
+              + "Bad Header mary@example.com: query-secret\r\n\r\n");
+    } finally {
+      // SIGTERM, as Cloud Run sends: what is still in memory must leave before the end.
+      process.destroy();
+      if (!process.waitFor(20, TimeUnit.SECONDS)) {
+        process.destroyForcibly();
+      }
+    }
+    return Files.readString(output);
+  }
+
+  /** What Tomcat reads, and may complain about, before any filter of ours. */
+  private static void malformed(int port, String request) throws IOException {
+    try (var socket = new Socket(InetAddress.getLoopbackAddress(), port)) {
+      socket.setSoTimeout(5000);
+      socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+      assertThat(new String(socket.getInputStream().readAllBytes(), StandardCharsets.UTF_8))
+          .startsWith("HTTP/1.1 ");
+    }
+  }
+
+  private static int port(Process process, Path output) throws Exception {
+    var started = Pattern.compile("Tomcat started on port (\\d+)");
+    for (int i = 0; i < 300 && process.isAlive(); i++) {
+      var match = started.matcher(Files.readString(output));
+      if (match.find()) {
+        return Integer.parseInt(match.group(1));
+      }
+      Thread.sleep(100);
+    }
+    throw new AssertionError("the API did not start:\n" + Files.readString(output));
+  }
+
+  /** Stands in for the OTLP collector and for Sentry. */
+  private HttpServer services() throws IOException {
+    var server =
+        HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+    server.createContext("/", this::receive);
+    server.start();
+    return server;
+  }
+
+  private void receive(HttpExchange exchange) throws IOException {
+    var body = exchange.getRequestBody().readAllBytes();
+    if ("gzip".equals(exchange.getRequestHeaders().getFirst("Content-Encoding"))) {
+      body = new GZIPInputStream(new ByteArrayInputStream(body)).readAllBytes();
+    }
+    // Protobuf keeps strings as they are, so they can be searched for in the bytes.
+    received.merge(
+        exchange.getRequestURI().getPath(),
+        new String(body, StandardCharsets.UTF_8),
+        String::concat);
+    exchange.sendResponseHeaders(200, -1);
+    exchange.close();
+  }
+}

@@ -1,6 +1,7 @@
 version: 2
 
-# Version updates for GitHub Actions. Every action here is pinned to a full
+# Version updates for GitHub Actions and for the listen API (Maven and its
+# Dockerfile, whose images are pinned by digest). Every action here is pinned to a full
 # commit SHA with a `# vX.Y.Z` comment; Dependabot rewrites both. It also looks
 # inside the local composite actions. Minor and patch updates share one pull
 # request; majors stay separate so they get their own review. No auto-merge,
@@ -20,6 +21,30 @@ updates:
     open-pull-requests-limit: 5
     groups:
       actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: maven
+    directory: "/apps/listen/api"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      maven-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: "/apps/listen/api"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      docker-minor-and-patch:
         update-types:
           - minor
           - patch

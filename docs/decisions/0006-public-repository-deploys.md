@@ -26,22 +26,39 @@ that can change production, in a repository that anyone can read and open a pull
   repository (by its numeric id), the `main` ref and that environment. There are no service account
   keys.
 - Tests and the image build run in a job that cannot sign in. Only the deploy job can.
-- Secrets live in Google Secret Manager and in Vercel's environment variables. The repository has their
-  names, in `*.example` files.
+- Secrets live in Google Secret Manager and in Vercel's environment variables. The repository has
+  their names, in `*.example` files. GitHub has none.
 
 **Order of a deploy**
 
 1. Push the image.
 2. Run the migrations as a Cloud Run job, from the same image. If they fail, stop.
 3. Create the new revision with no traffic.
-4. Check `/api/health/ready` on that revision's own address.
+4. Check `/api/health/ready` on that revision's own address, with the probe key (below).
 5. Move the traffic.
 
 - The API **never migrates when it starts**. With zero minimum instances, every cold start would pay
   for the check and wake the database.
+- **Two database roles.** `listen_migrator` owns the schema, and only the job connects as it.
+  `listen_app`, the API's, reads and writes rows and cannot change a table, so a hole in the API,
+  which anyone can call, stops short of the schema. Each has its own secret.
 - **Every migration must work with the revision already running**, because that revision serves until
   step 5, and again after a rollback. Expand first (add, and fill in), and contract (rename, drop) only
   in a later deploy, when nothing uses the old shape.
+
+**The probe key**
+
+- `/api/health/ready` asks the database, which wakes it, and Neon is billed while awake. If anyone
+  could ask, a call every few minutes would keep it awake all day.
+- So it answers only a request whose `X-Listen-Probe` header holds the key, compared in constant time.
+  Without it the answer is the same 404 as for any address where nothing is open. With no key
+  configured, nobody can ask.
+- The key is in Secret Manager only. The API reads it, and so does the deploy job, through its
+  federated sign-in: it is the one secret that identity may read directly. GitHub stores no copy, and the
+  job masks it before using it. Whoever had it could only wake the database.
+- Whoever can deploy can still ship an image that reads the API's other secrets. What prevents that is
+  the owner's approval and the condition on the sign-in, not this grant.
+- `/api/health` stays public, for Cloud Run's probes, and never touches the database.
 
 **Terraform**
 

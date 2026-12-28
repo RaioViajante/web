@@ -1,12 +1,13 @@
 # observability
 
-what root and dump log on the server, how to read it, and what never goes in.<br>
+what root, dump and the listen API log on the server, how to read it, and what never goes in.<br>
 no analytics, nothing in the browser, no new network origin.
 
 ```
 packages/observability ············ the logger and the onRequestError helper
 apps/{root,dump}/instrumentation.ts  Next hands every server error to it
 apps/root/lib/writing.ts ·········· warns when dump's feed is not usable
+apps/listen/api ··················· the same line from Java: see listen API below
 ```
 
 Docs, lab, roll and go are static, so they have nothing to log. The deployed hosts are checked
@@ -83,6 +84,53 @@ whatever the `level` field says, so search the text: `"level":"error"`, or an ev
 Next also prints an unhandled error to stderr by itself, with its stack and **without** our
 redaction, another reason to keep visitor input out of error messages. Vercel
 [keeps runtime logs](https://vercel.com/docs/logs/runtime) for an hour on Hobby and a day on Pro.
+
+## listen API
+
+Not deployed yet. `apps/listen/api` cannot use the package, so it follows the same rules in Java
+([0005](decisions/0005-java-observability.md)).
+
+**The line** has the fields above, with `app` as `listen-api`, `env` from `LISTEN_ENV` and `release`
+from the image, plus:
+
+| Field        | Holds                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------- |
+| `severity`   | the level, by the name Google Cloud Logging reads                                      |
+| `request_id` | the `X-Request-Id` of the response, also in the error the client saw                   |
+| `trace_id`   | the trace of the request                                                               |
+| `route`      | the pattern, such as `/api/texts/{id}`, not the path: a path can hold an id or a token |
+
+| Event            | Level | Means                                                     |
+| ---------------- | ----- | --------------------------------------------------------- |
+| `request_failed` | error | a request answered 5xx                                    |
+| `request_slow`   | warn  | it took `listen.slow-request` (2 s) or longer             |
+| `app_log`        | any   | our own code, without an event name; startup, for example |
+| `library_log`    | any   | a library's own line                                      |
+
+A request that succeeds, or is refused with a 4xx, leaves no line. The metrics count it.
+
+**Stricter than the package**, because libraries quote what they were given: while a request is being
+served, a library's message and every exception's message are dropped, and only class names are kept.
+Tomcat's are dropped at any time, because it quotes request lines and cookies before our code runs.
+
+**Where it goes**
+
+| What               | Where                                                 | On when                              |
+| ------------------ | ----------------------------------------------------- | ------------------------------------ |
+| logs               | stdout, which Cloud Run sends to Google Cloud Logging | always                               |
+| traces and metrics | Grafana Cloud, over OTLP                              | `OTEL_EXPORTER_OTLP_ENDPOINT` is set |
+| errors             | Sentry                                                | `SENTRY_DSN` is set                  |
+
+- **A span** holds the method, route pattern, status and exception class. No path, no message.
+- **A Sentry event** is built from a list: exception classes and stack frames, release, environment
+  and request id. No request, user, breadcrumb or message.
+- **Cloud Run's own request log** holds addresses, user agents and query strings, and the API cannot
+  change it. `infra/listen/logging.tf` keeps it from being stored.
+- **Limit:** Cloud Run slows the CPU between requests, so traces and metrics can arrive late. They are
+  sent on shutdown, and can still be lost. The logs are the record to trust.
+
+`RedactionTest` runs the API as its own process, sends it a request full of private values, and looks
+for them in the logs and in everything it sends.
 
 ## log drain (optional)
 
