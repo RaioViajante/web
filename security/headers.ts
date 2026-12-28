@@ -75,10 +75,12 @@ export function contentSecurityPolicy(
     `style-src-attr ${framing.styleAttributes ? "'unsafe-inline'" : styles ? `'unsafe-hashes' ${styles.map(styleHash).join(" ")}` : "'none'"}`,
     "img-src 'self'",
     "font-src 'self'",
-    // The four sites read each other's search index; roll has no search.
+    // The four sites read each other's search index. roll and listen have no
+    // search, and listen's API answers on listen's own origin
+    // (docs/decisions/0002-api-on-cloud-run.md).
     [
       "connect-src 'self'",
-      ...(site === "roll"
+      ...(site === "roll" || site === "listen"
         ? []
         : Object.entries(siteOrigins)
             .filter(([id]) => id !== site)

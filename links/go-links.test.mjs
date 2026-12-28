@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { profileLinks } from "../apps/root/lib/links.ts";
-import { hostOrigins } from "../site/sites.ts";
+import { hostOrigins, UNPUBLISHED_HOSTS } from "../site/sites.ts";
 
 // go's shortcuts (apps/go/links.json) against the places that own the same
 // facts. It lives here because site/ imports nothing and an app never imports
@@ -65,6 +65,7 @@ test("every shortcut to a page of ours has a route file", () => {
     if (!/(^|\.)raioviajante\.com$/.test(hostname)) continue;
     const site = Object.keys(hostOrigins).find((id) => hostOrigins[id] === origin);
     assert.ok(site, `${slug}: ${origin} is not a host of this repository`);
+    assert.ok(!UNPUBLISHED_HOSTS.includes(site), `${slug}: ${origin} is not deployed yet`);
     if (pathname === "/") continue;
     // Only the Next.js apps map a path straight to a file.
     assert.ok(

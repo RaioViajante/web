@@ -21,8 +21,8 @@ export const SITES: readonly Site[] = [
 ];
 
 // `siteOrigins` and `hostOrigins` are computed, and a bundler keeps a computed
-// value unless it is marked pure. The marks let it drop both tables, with roll
-// and go, from the script every page loads, which reads `SITES` only.
+// value unless it is marked pure. The marks let it drop both tables, with roll,
+// go and listen, from the script every page loads, which reads `SITES` only.
 
 /** Production origin by site id. */
 export const siteOrigins = /* @__PURE__ */ Object.fromEntries(
@@ -51,13 +51,32 @@ export const GO = {
   href: "https://go.raioviajante.com",
 } as const;
 
-/** Every host deployed from this repository, for per-host HTTP policy. */
-export type HostId = SiteId | typeof ROLL.id | typeof GO.id;
+/**
+ * listen, the owner's read-aloud tool. It uses the shared design but only its
+ * owner can sign in, so it is not in `SITES` and no footer, search or sitemap
+ * lists it (docs/decisions/0001-personal-only-access.md).
+ */
+export const LISTEN = {
+  id: "listen",
+  label: "listen",
+  href: "https://listen.raioviajante.com",
+} as const;
+
+/** Every host of this repository, for per-host HTTP policy. */
+export type HostId = SiteId | typeof ROLL.id | typeof GO.id | typeof LISTEN.id;
 export const hostOrigins: Record<HostId, string> = /* @__PURE__ */ (() => ({
   ...siteOrigins,
   [ROLL.id]: ROLL.href,
   [GO.id]: GO.href,
+  [LISTEN.id]: LISTEN.href,
 }))();
+
+/**
+ * Hosts that are defined but not deployed yet. They have no security.txt, and
+ * the production check does not visit them. Remove a host here in the change
+ * that publishes its app.
+ */
+export const UNPUBLISHED_HOSTS: readonly HostId[] = ["listen"];
 
 export const CONTACT = {
   email: "mail@raioviajante.com",
@@ -75,4 +94,11 @@ export const HOST_ALIASES: readonly string[] = ["www.raioviajante.com"];
 
 export function siteById(id: SiteId) {
   return SITES.find((site) => site.id === id)!;
+}
+
+/** The hosts that use the shared page templates, which print the host's name. */
+export type LabelledHostId = SiteId | typeof LISTEN.id;
+
+export function hostLabel(id: LabelledHostId) {
+  return id === LISTEN.id ? LISTEN.label : siteById(id).label;
 }

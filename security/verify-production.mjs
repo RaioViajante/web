@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { connect } from "node:tls";
 import { fileURLToPath } from "node:url";
-import { hostOrigins } from "../site/sites.ts";
+import { hostOrigins, UNPUBLISHED_HOSTS } from "../site/sites.ts";
 import { contentSecurityPolicy, securityHeaders } from "./headers.ts";
 import { checkSecurityTxt, securityTxtPath } from "./security-txt.ts";
 
@@ -220,9 +220,14 @@ async function checksFor(site) {
   return checks;
 }
 
+/** Every host of this repository that is deployed. */
+export const deployedHosts = Object.keys(hostOrigins).filter(
+  (host) => !UNPUBLISHED_HOSTS.includes(host),
+);
+
 async function main() {
   const results = await Promise.all(
-    Object.keys(hostOrigins).map(async (site) => {
+    deployedHosts.map(async (site) => {
       const checks = Object.entries(await checksFor(site)).sort();
       return Promise.all(
         checks.map(async ([name, run]) => {

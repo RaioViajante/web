@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { hostOrigins } from "../site/sites.ts";
+import { hostOrigins, UNPUBLISHED_HOSTS } from "../site/sites.ts";
 import {
   checkSecurityTxt,
   renderSecurityTxt,
@@ -11,8 +12,20 @@ import {
 
 const sites = ["root", "dump", "docs", "lab", "roll", "go"];
 
-test("every host is covered", () => {
-  assert.deepEqual(Object.keys(hostOrigins).sort(), [...sites].sort());
+test("every published host is covered", () => {
+  assert.deepEqual(
+    Object.keys(hostOrigins).sort(),
+    [...sites, ...UNPUBLISHED_HOSTS].sort(),
+  );
+});
+
+test("a host leaves the unpublished list once its app can be deployed", () => {
+  for (const host of UNPUBLISHED_HOSTS)
+    for (const app of [host, `${host}/web`])
+      assert.ok(
+        !existsSync(new URL(`../apps/${app}/vercel.json`, import.meta.url)),
+        `apps/${app} deploys: remove ${host} from UNPUBLISHED_HOSTS in site/sites.ts`,
+      );
 });
 
 for (const site of sites) {
