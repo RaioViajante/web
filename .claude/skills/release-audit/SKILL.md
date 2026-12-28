@@ -29,7 +29,7 @@ git diff --name-only <merge-commit>^1 <merge-commit>
   commits may have landed; say so.
 - From the changed paths derive which projects _should_ rebuild. Vercel decides
   with `security/vercel-ignore.mjs` (see `deployment.md`): shared paths
-  (`packages/design`, `security/`, `seo/`, `site/`) rebuild all six; one app
+  (`packages/design`, `packages/observability`, `security/`, `seo/`, `site/`) rebuild all six; one app
   directory rebuilds that app; docs-only rebuilds none. "Canceled by Ignored
   Build Step" is the correct outcome for an unaffected project, not a failure.
 

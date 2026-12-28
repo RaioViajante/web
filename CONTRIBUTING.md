@@ -19,12 +19,12 @@ Node.js comes from [`.nvmrc`](.nvmrc) and pnpm from `packageManager` in
 
 Run what is relevant, and say in the pull request what you ran.
 
-| Change                                                                              | Run                                                                                              |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Documentation or content                                                            | `pnpm format:check` and `pnpm links:test`; for site links, `pnpm links:check` after `pnpm build` |
-| Code in one app                                                                     | that app's own scripts, for example `pnpm --filter @raioviajante/dump test`                      |
-| `packages/design`, `site/`, `seo/`, `security/`, or workspace or dependency changes | `NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm validate`                               |
-| Anything visual                                                                     | also desktop and mobile widths, keyboard focus and `pnpm browser:check`                          |
+| Change                                                                         | Run                                                                                              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Documentation or content                                                       | `pnpm format:check` and `pnpm links:test`; for site links, `pnpm links:check` after `pnpm build` |
+| Code in one app                                                                | that app's own scripts, for example `pnpm --filter @raioviajante/dump test`                      |
+| `packages/*`, `site/`, `seo/`, `security/`, or workspace or dependency changes | `NEXT_PUBLIC_SITE_URL=https://dump.raioviajante.com pnpm validate`                               |
+| Anything visual                                                                | also desktop and mobile widths, keyboard focus and `pnpm browser:check`                          |
 
 Which packages have which scripts is in [AGENTS.md](AGENTS.md#validation-and-git). CI runs
 the full blocking set on every pull request. Lighthouse runs there as a non-blocking signal,

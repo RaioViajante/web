@@ -41,6 +41,7 @@ function fixture() {
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
     "packages/design/a.ts",
+    "packages/observability/a.ts",
     "packages/other/a.ts",
     "security/headers.ts",
     "seo/metadata.ts",
@@ -97,6 +98,7 @@ test("a change inside an app rebuilds that app and only that app", () =>
 test("shared inputs rebuild every app", () => {
   for (const path of [
     "packages/design/a.ts",
+    "packages/observability/a.ts",
     "security/headers.ts",
     "seo/metadata.ts",
     "site/sites.ts",
