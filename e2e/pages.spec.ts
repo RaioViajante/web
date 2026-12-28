@@ -1,10 +1,13 @@
 import { test, expect } from "@playwright/test";
-import { audit } from "./audit";
+import { audit, targetSize } from "./audit";
 import {
+  base,
   expectedDocumentLocale,
   inventory,
+  isolate,
   missingPath,
-  searchPath,
+  narrow,
+  settleMotion,
   sites,
   viewports,
 } from "./support";
@@ -49,4 +52,31 @@ test.describe("page audits", () => {
         );
         expect(problems.join("\n"), `${problems.length} problems`).toBe("");
       });
+
+  // Links that share a line at 390px wrap onto neighbouring lines at 320px.
+  for (const site of sites)
+    test(`${site} targets keep their space at ${narrow.width}px`, async ({
+      browser,
+    }) => {
+      const { paths, search, searches, missing } = await inventory(site);
+      const context = await browser.newContext({ viewport: narrow });
+      const page = await context.newPage();
+      await isolate(page, []);
+      const problems: string[] = [];
+      for (const path of [
+        ...paths,
+        search,
+        missingPath,
+        ...searches,
+        ...missing,
+      ]) {
+        await page.goto(base(site) + path);
+        await settleMotion(page);
+        problems.push(
+          ...(await targetSize(page, `[${site}] ${path} [${narrow.width}px]`)),
+        );
+      }
+      await context.close();
+      expect(problems.join("\n"), `${problems.length} problems`).toBe("");
+    });
 });

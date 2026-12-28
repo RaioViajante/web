@@ -138,6 +138,37 @@ for (const [size, viewport] of Object.entries(viewports))
       });
   });
 
+// Lighthouse's phone, where the input opens below the fold. Chromium records no
+// LCP while a smooth scroll runs, so the opening focus must jump, and only it.
+test("docs: search opens on its input in one jump and keeps smooth scrolling", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 412, height: 823 },
+  });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const seen = { scrolls: [] as number[], lcp: 0 };
+    Object.assign(window, { seen });
+    addEventListener("scroll", () => seen.scrolls.push(Math.round(scrollY)));
+    new PerformanceObserver((list) => {
+      seen.lcp += list.getEntries().length;
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+  });
+  await open(page, "docs", searchPath.docs);
+  await expect(page.locator("[data-search-input]")).toBeFocused();
+  await page.waitForTimeout(500);
+  const { scrolls, lcp, behavior } = await page.evaluate(() => ({
+    ...(window as unknown as { seen: { scrolls: number[]; lcp: number } }).seen,
+    behavior: getComputedStyle(document.documentElement).scrollBehavior,
+  }));
+  expect(scrolls[0]).toBeGreaterThan(0);
+  expect(new Set(scrolls).size, scrolls.join(" ")).toBe(1);
+  expect(lcp).toBeGreaterThan(0);
+  expect(behavior).toBe("smooth");
+  await context.close();
+});
+
 test.describe("search", () => {
   test.use({ viewport: desktop });
 

@@ -168,7 +168,7 @@ The root site's original values are the reference for the system. Sizes are in p
 | code, tables | 13.5 / 1.6                                                       | everywhere                       |
 | caps label   | 13.73, uppercase, +0.08em                                        | page label, sidebar groups       |
 | sound toggle | 14.08 / 500                                                      | top center of the content column |
-| footer       | 12.32 / 1.9                                                      | everywhere                       |
+| footer       | 12.32 / 24px                                                     | everywhere                       |
 
 Layout:
 

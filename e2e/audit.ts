@@ -11,6 +11,47 @@ import {
   type Host,
 } from "./support";
 
+/**
+ * WCAG 2.5.8 on a settled page: a target is 24px, or has 24px to itself. axe
+ * measures the element's box, so a target it reports is probed for the area that
+ * really answers a press (roll's header links reach 44px through `::after`). The
+ * one exemption is roll's pile, where photos overlap on purpose ("essential")
+ * and can be dragged apart and zoomed. No other rule skips it.
+ */
+export async function targetSize(page: Page, at: string) {
+  const { violations } = await new AxeBuilder({ page })
+    .withRules(["target-size"])
+    .analyze();
+  const problems: string[] = [];
+  for (const node of violations.flatMap((violation) => violation.nodes)) {
+    const target = node.target.join(" ");
+    const fine = await page
+      .locator(target)
+      .first()
+      .evaluate((el) => {
+        if (el.closest("[data-pile]")) return true;
+        el.scrollIntoView({ block: "center", behavior: "instant" });
+        const { x, y, width, height } = el.getBoundingClientRect();
+        // Just inside the edges of a 24px square around the center.
+        return [
+          [0, -11.5],
+          [0, 11.5],
+          [-11.5, 0],
+          [11.5, 0],
+        ].every(([dx, dy]) =>
+          el.contains(
+            document.elementFromPoint(
+              x + width / 2 + dx!,
+              y + height / 2 + dy!,
+            ),
+          ),
+        );
+      });
+    if (!fine) problems.push(`${at}: axe target-size: ${target}`);
+  }
+  return problems;
+}
+
 export async function audit(
   page: Page,
   site: Host,
@@ -41,6 +82,7 @@ export async function audit(
   // Accessibility first, before anything scrolls and triggers lazy third-party UI.
   // `label-content-name-mismatch` (WCAG 2.5.3) is experimental in axe, so it is
   // off by default; enable it so every page in both locales is checked.
+  // `target-size` (WCAG 2.5.8) is off by default too; see targetSize above.
   await settleMotion(page);
   const axe = await new AxeBuilder({ page })
     .options({ rules: { "label-content-name-mismatch": { enabled: true } } })
@@ -50,6 +92,7 @@ export async function audit(
       problems.push(
         `${at}: axe ${violation.id} (${violation.impact}): ${node.target.join(" ")} — ${violation.help}`,
       );
+  problems.push(...(await targetSize(page, at)));
 
   // Root and Dump localize Portuguese misses. Docs and Lab intentionally serve
   // their English static 404 until their own locale work ships.

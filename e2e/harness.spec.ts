@@ -21,6 +21,14 @@ test("the page audit reports injected defects", async ({ browser }) => {
         wide.textContent = "wide";
         wide.style.width = "900px";
         document.body.append(wide);
+        // Two links on lines 12px apart.
+        for (const text of ["tight one", "tight two"]) {
+          const link = document.createElement("a");
+          link.href = "/";
+          link.textContent = text;
+          link.style.cssText = "display:block;width:80px;font:10px/12px serif";
+          document.body.append(link);
+        }
         console.error("injected console error");
         setTimeout(() => {
           throw new Error("injected page error");
@@ -32,6 +40,7 @@ test("the page audit reports injected defects", async ({ browser }) => {
   for (const expected of [
     /axe image-alt/,
     /axe button-name/,
+    /axe target-size/,
     /horizontal document overflow/,
     /content outside the viewport/,
     /broken image .*does-not-exist/,

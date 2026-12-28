@@ -246,7 +246,14 @@ function mountPage(page: HTMLElement) {
   const urlQuery = new URLSearchParams(location.search).get("q");
   if (urlQuery) input.value = urlQuery;
   render();
-  requestAnimationFrame(() => input.focus());
+  // Jump to the input where `html` scrolls smoothly (docs, dump): Chromium
+  // records no LCP while that animation runs. Later scrolls keep it.
+  requestAnimationFrame(() => {
+    const root = document.documentElement;
+    root.style.scrollBehavior = "auto";
+    input.focus();
+    root.style.scrollBehavior = "";
+  });
 }
 
 /**

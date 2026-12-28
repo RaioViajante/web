@@ -97,6 +97,7 @@ jobs:
           path: |
             e2e/.results
             perf/.results
+          include-hidden-files: true # .results is a dot directory
           if-no-files-found: ignore
           retention-days: 7
 
@@ -162,6 +163,7 @@ jobs:
         with:
           name: observational-reports
           path: perf/.results
+          include-hidden-files: true # .results is a dot directory
           if-no-files-found: ignore
           retention-days: 7
 

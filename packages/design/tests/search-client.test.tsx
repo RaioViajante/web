@@ -340,3 +340,18 @@ it("opens the selected result with Enter", async () => {
   press(input, "Enter");
   expect(location.hash).toBe("#two");
 });
+
+it("focuses the input on opening without a smooth scroll, then restores the page's own", async () => {
+  const root = document.documentElement;
+  const during: string[] = [];
+  const focus = vi
+    .spyOn(HTMLInputElement.prototype, "focus")
+    .mockImplementation(() => void during.push(root.style.scrollBehavior));
+  await mount(
+    [{ site: "docs", locale: "en", title: "a", href: "/a", description: "" }],
+    "a",
+  );
+  await vi.waitFor(() => expect(during).toEqual(["auto"]));
+  expect(root.style.scrollBehavior).toBe("");
+  focus.mockRestore();
+});
