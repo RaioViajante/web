@@ -172,6 +172,20 @@ test("scheduled and security workflows read only, no secrets, and no audit suppr
   );
 });
 
+// upload-artifact skips dot directories by default and only prints a notice, so
+// reports under .results would silently never arrive.
+test("artifact uploads from dot directories include hidden files", () => {
+  let checked = 0;
+  for (const { name, text } of all)
+    for (const step of uncomment(text).split(/^\s*- (?=\w+:)/m)) {
+      if (!/uses: actions\/upload-artifact@/.test(step)) continue;
+      if (!/(^|[\s/])\.\w/m.test(step.split(/^\s*path:/m)[1] ?? "")) continue;
+      checked++;
+      assert.match(step, /^\s*include-hidden-files: true\b/m, name);
+    }
+  assert.equal(checked, 2);
+});
+
 test("ci.yml: workflow-level read-only permissions, concurrency, timeouts and no secrets", () => {
   const code = uncomment(ci.text);
   assert.ok(
