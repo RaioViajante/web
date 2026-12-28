@@ -5,6 +5,8 @@ import {
   type LocaleId,
 } from "../../../site/locales";
 import { siteOrigins } from "../../../site/sites";
+import { log } from "@raioviajante/observability";
+
 const DUMP_ORIGIN = siteOrigins.dump;
 
 /**
@@ -119,16 +121,46 @@ export function parseRecentPosts(
     .slice(0, 3);
 }
 
+/**
+ * Why a page shows its fallback instead of Dump's feed (docs/observability.md).
+ * While Next still holds a cached feed it serves that and nothing fails here.
+ */
+function warnFeed(
+  locale: LocaleId,
+  reason: "http_error" | "timeout" | "network_error" | "empty",
+  detail: { status?: number; error?: unknown } = {},
+) {
+  log({
+    app: "root",
+    level: "warn",
+    event: `writing_feed_${reason}`,
+    msg: `Dump feed ${new URL(feedUrl(locale)).pathname} is not usable; the page shows its fallback`,
+    ...detail,
+  });
+}
+
+function warnFeedFailure(locale: LocaleId, error: unknown) {
+  // AbortSignal.timeout rejects with a DOMException of this name.
+  const timeout = error instanceof Error && error.name === "TimeoutError";
+  warnFeed(locale, timeout ? "timeout" : "network_error", { error });
+}
+
 export async function getRecentPosts(): Promise<RecentPost[]> {
   try {
     const response = await fetch(feedUrl("en", feedSourceOrigin()), {
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return fallbackPosts;
+    if (!response.ok) {
+      warnFeed("en", "http_error", { status: response.status });
+      return fallbackPosts;
+    }
     const posts = parseRecentPosts(await response.text());
-    return posts.length > 0 ? posts : fallbackPosts;
-  } catch {
+    if (posts.length > 0) return posts;
+    warnFeed("en", "empty");
+    return fallbackPosts;
+  } catch (error) {
+    warnFeedFailure("en", error);
     return fallbackPosts;
   }
 }
@@ -159,10 +191,16 @@ export async function getLatestWriting(
       next: { revalidate: 60 },
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return { state: "unavailable" };
+    if (!response.ok) {
+      warnFeed(locale, "http_error", { status: response.status });
+      return { state: "unavailable" };
+    }
     const posts = parseRecentPosts(await response.text(), locale);
-    return posts.length ? { state: "ready", posts } : { state: "unavailable" };
-  } catch {
+    if (posts.length) return { state: "ready", posts };
+    warnFeed(locale, "empty");
+    return { state: "unavailable" };
+  } catch (error) {
+    warnFeedFailure(locale, error);
     return { state: "unavailable" };
   }
 }

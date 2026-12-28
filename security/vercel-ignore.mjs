@@ -20,6 +20,7 @@ export const sharedPaths = [
   "package.json",
   "pnpm-*",
   "packages/design",
+  "packages/observability",
   "security",
   "seo",
   "site",
