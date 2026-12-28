@@ -16,6 +16,7 @@ blocks/ ···················· Shiki theme, markup, remark/reh
 components/ ················ shell, page parts, blocks, lab bench, legal and 404 pages
 search/ ···················· shared search engine, client and locale rules
 catalog.ts ················· the package's own words, one complete set per locale
+catalog-browser.ts ········· the few of them that scripts read, sent to every page
 behavior.ts ················ the one client script: sound, blocks, search, avatar, motion
 social-image.tsx ··········· the social-card renderer (metadata rules live in seo/)
 scripts/ ··················· generators for derived artwork

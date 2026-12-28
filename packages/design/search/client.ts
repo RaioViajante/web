@@ -1,4 +1,4 @@
-import { catalogFor } from "../catalog";
+import { browserCatalogFor } from "../catalog-browser";
 import { isLocaleId, type LocaleId } from "../../../site/locales";
 import { SITES, type SiteId } from "../../../site/sites";
 import { playSound } from "../sound/player";
@@ -109,7 +109,7 @@ function mountPage(page: HTMLElement) {
   const stated = page.dataset.searchLocale;
   if (!isLocaleId(stated)) throw new Error("Search page states no locale");
   const locale: LocaleId = stated;
-  const text = catalogFor(locale).search;
+  const text = browserCatalogFor(locale).search;
   const input = page.querySelector<HTMLInputElement>("[data-search-input]")!;
   const bubble = page.querySelector<HTMLElement>("[data-search-bubble]")!;
   const results = page.querySelector<HTMLElement>("[data-search-results]")!;

@@ -62,7 +62,7 @@ Syntax tokens are `.tok-keyword .tok-type .tok-function .tok-string .tok-number 
 ## localization
 
 Nothing is hard-coded in the markup builders. The words come from the `blocks` section of the
-shared catalog (`packages/design/catalog.ts`), one complete set per registry locale: `copy`,
+shared catalog (`packages/design/catalog-browser.ts`), one complete set per registry locale: `copy`,
 `copy commands`, `copied`, `show all N lines`, `show less`, the `Files` tab list name, `file N` tab
 labels, the highlighted-line meta (`lines 2–3`), callout labels, footnote list and back-reference
 names, and the names of sideways-scrolling regions.
