@@ -149,13 +149,14 @@ The CSS was first cut from 80 per-character rules to 20 to keep the growth this 
 That is a collection failure, not a score, and it must not hide a page that really has no LCP.
 
 - **Anywhere unexpected it fails**, and a run is never dropped from the counts.
-- **One exception** (`knownNoLcp` in `perf/budgets.json`): docs `/search/` on mobile. It is
-  accepted only while Chromium itself observes a real LCP entry (`perf/browser-lcp.mjs`), and the
-  page has visible content, answers 200, and has no page error or failed first-party request. The
-  proof is existence only, with no numeric threshold.
-- Valid runs of that page still count, and the output states how many were valid and how many were
-  `NO_LCP`. If every run is `NO_LCP`, the page passes on the browser proof alone and **no
-  Lighthouse score is reported** for it.
+- **No page is exempt today.** An entry in `knownNoLcp` (`perf/budgets.json`) is accepted only
+  while Chromium itself observes a real LCP entry (`perf/browser-lcp.mjs`), and the page has
+  visible content, answers 200, and has no page error or failed first-party request. If every run
+  is `NO_LCP`, the page passes on that proof alone and **no Lighthouse score is reported**;
+  otherwise the valid runs count.
+- **Look for a scroll first.** Docs `/search/` on mobile was exempt until December 2026. The page
+  focused its input on opening, `scroll-behavior: smooth` animated the way there, and Chromium
+  records no LCP during that scroll. The opening focus now jumps (`packages/design/search/client.ts`).
 - `perf/lighthouse-policy.test.mjs` covers these rules with fixtures, so they do not depend on the
   live quirk.
 
@@ -165,7 +166,7 @@ Three runs each, on 14 pages; four lab experiments were added later. This is the
 measurement. Current per-page weights are in `perf/budgets.json`.
 
 - **Performance 95-100** on every page and profile where Lighthouse produced a score. The
-  exception is docs search on mobile: `NO_LCP` in 11 of 13 baseline runs with Lighthouse 13.
+  exception was docs search on mobile: `NO_LCP` in 11 of 13 baseline runs (fixed since, above).
 - Accessibility and best practices 100 everywhere. SEO 100, except 69 on the four `/search` pages.
 - CLS 0 and TBT under 40 ms on every page. Mobile LCP 1.2-3.0 s in the simulation, highest where
   the LCP is the search character or the gallery sheet; the unthrottled browser reported 0.1-0.2 s.

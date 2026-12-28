@@ -27,10 +27,15 @@ run prints how many pages it audited.
 
 **Viewports:** 1440×900 and 390×844 CSS pixels, asserted from `window.innerWidth`.
 
+`target-size` also runs on every page at 320px, where the footer's links wrap onto neighbouring
+lines.
+
 **Per page** (`e2e/audit.ts`):
 
 - zero axe violations, with the default rules plus the experimental
-  `label-content-name-mismatch` (WCAG 2.5.3, Label in Name); nothing is suppressed;
+  `label-content-name-mismatch` (WCAG 2.5.3, Label in Name) and `target-size` (WCAG 2.5.8),
+  which is off by default. A target axe calls small passes only if a 24px square around its
+  center answers a press. One exemption: roll's pile, where photos overlap on purpose;
 - the right `<html lang>`, exactly one `h1` and one `main`;
 - no horizontal overflow, and nothing outside the viewport unless a scrollable container
   clips it (code blocks);
@@ -43,9 +48,9 @@ into view ([design-system.md](design-system.md), "Motion"). Before each axe run
 and waits for finite animations, so axe skips nothing as transparent. The cascade itself is
 covered by `packages/design/tests/motion.test.ts`.
 
-**Controls:** `e2e/harness.spec.ts` injects a missing alt, an unnamed button, an overflowing
-element, a broken image, a console error and a page error into a real page, and requires the
-audit to name each. A green run means something.
+**Controls:** `e2e/harness.spec.ts` injects a missing alt, an unnamed button, two links too
+close together, an overflowing element, a broken image, a console error and a page error into a
+real page, and requires the audit to name each. A green run means something.
 
 ## interactions
 
