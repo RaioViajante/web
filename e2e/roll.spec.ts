@@ -1,8 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { staticHeaders } from "../security/headers";
 import { ROLL } from "../site/sites";
-import { audit } from "./audit";
-import { base, missingPath, viewports, watchHealth } from "./support";
+import { audit, targetSize } from "./audit";
+import {
+  base,
+  isolate,
+  missingPath,
+  narrow,
+  settleMotion,
+  viewports,
+  watchHealth,
+} from "./support";
 
 const origin = base("roll");
 const sitemap = async () =>
@@ -32,6 +40,22 @@ for (const [name, viewport] of Object.entries(viewports))
     await context.close();
     expect(problems.join("\n")).toBe("");
   });
+
+test(`roll targets keep their space at ${narrow.width}px`, async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: narrow });
+  const page = await context.newPage();
+  await isolate(page, []);
+  const problems: string[] = [];
+  for (const path of [...(await sitemap()), missingPath]) {
+    await page.goto(origin + path);
+    await settleMotion(page);
+    problems.push(...(await targetSize(page, `[roll] ${path} [320px]`)));
+  }
+  await context.close();
+  expect(problems.join("\n")).toBe("");
+});
 
 test("roll: headers, and every internal link and file resolves", async () => {
   const seen = new Set<string>();

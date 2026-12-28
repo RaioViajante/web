@@ -10,6 +10,8 @@ export const viewports = {
   desktop: { width: 1440, height: 900 },
   mobile: { width: 390, height: 844 },
 } as const;
+/** The narrowest phone (and WCAG's reflow width): footers and menus wrap most here. */
+export const narrow = { width: 320, height: 568 } as const;
 
 export const base = (site: Host) =>
   `http://127.0.0.1:${site === "roll" ? rollPort : ports[site]}`;
