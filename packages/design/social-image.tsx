@@ -3,13 +3,18 @@ import { resolve } from "node:path";
 import { ImageResponse } from "@vercel/og";
 import type { LocaleId } from "../../site/locales";
 import { catalogFor } from "./catalog";
+import { levelsToRoot } from "./package-directory.ts";
 
 export const socialImageSize = { width: 1200, height: 630 } as const;
 
-/** Build-time only. All app builds run from apps/<site>, including on Vercel. */
-const directory = resolve(process.cwd(), "../../packages/design");
+/** Build-time only, from the app's directory (package-directory.ts). */
+const packageDirectory = () =>
+  levelsToRoot() === 2
+    ? resolve(process.cwd(), "../../packages/design")
+    : resolve(process.cwd(), "../../../packages/design");
 let assets: ReturnType<typeof loadAssets> | undefined;
 async function loadAssets() {
+  const directory = packageDirectory();
   const [regular, bold, avatar, css, projectCss] = await Promise.all([
     readFile(resolve(directory, "fonts/NotoSansMono-400.ttf")),
     readFile(resolve(directory, "fonts/NotoSansMono-700.ttf")),
@@ -316,6 +321,7 @@ export async function createSiteSocialImage(
 export type SocialCase = "stucco" | "quadra" | "order-up";
 
 async function caseArt(id: SocialCase) {
+  const directory = packageDirectory();
   const file = (name: string) =>
     readFile(resolve(directory, "assets/social", name)).then(
       (buffer) => `data:image/jpeg;base64,${buffer.toString("base64")}`,

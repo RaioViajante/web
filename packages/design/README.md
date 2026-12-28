@@ -19,6 +19,7 @@ catalog.ts ················· the package's own words, one compl
 catalog-browser.ts ········· the few of them that scripts read, sent to every page
 behavior.ts ················ the one client script: sound, blocks, search, avatar, motion
 social-image.tsx ··········· the social-card renderer (metadata rules live in seo/)
+package-directory.ts ······· finds this package from an app, for the files read on the server
 scripts/ ··················· generators for derived artwork
 ```
 
