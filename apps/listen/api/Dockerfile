@@ -2,7 +2,7 @@
 # migrate profile as the job that migrates the database before each deploy.
 # Measurements and the choices behind this file are in README.md.
 
-FROM eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1 AS build
+FROM eclipse-temurin:26.0.2.1_1-jdk-noble@sha256:9c0e8eddecccc0d5679b317b0c90fa7103ad25cae33df1c00280675eb681c7f8 AS build
 WORKDIR /src
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
