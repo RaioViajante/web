@@ -1,0 +1,147 @@
+name: listen API deploy
+
+# The only workflow that can change production, and the only one that signs in
+# to a cloud. It holds no key to it: Google accepts the run itself, and only from this
+# file, on main, in the protected environment (infra/listen/deploy.tf).
+#
+#   build    tests, builds and scans the image. It cannot sign in.
+#   deploy   waits for the owner's approval, then migrates and deploys. It runs
+#            none of the repository's code.
+#
+# Off until the repository variable LISTEN_API_DEPLOY_ENABLED is `true`.
+# See docs/deployment.md and docs/decisions/0006-public-repository-deploys.md.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/listen/api/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One deploy at a time, and never one stopped halfway.
+  group: listen-api-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build
+    if: vars.LISTEN_API_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No cache: what ships is built from the registries alone.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Verify
+        run: ./mvnw -B verify
+        working-directory: apps/listen/api
+
+      - name: Build the image
+        # The platform Cloud Run runs, whatever builds it.
+        run: docker build --platform linux/amd64 --build-arg "LISTEN_RELEASE=$GITHUB_SHA" --tag listen-api:release apps/listen/api
+
+      - name: Start the image
+        run: apps/listen/api/smoke.sh listen-api:release
+
+      - name: Image vulnerabilities (high and critical, with a fix)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: listen-api:release
+          scanners: vuln
+          # The first run downloads the Java database, which can take minutes.
+          timeout: 15m
+          severity: HIGH,CRITICAL
+          ignore-unfixed: "true"
+          exit-code: "1"
+
+      - name: Save the image
+        run: docker save listen-api:release | gzip > listen-api.tar.gz
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: listen-api-image
+          path: listen-api.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    name: deploy
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: listen-production
+    permissions:
+      id-token: write
+    env:
+      IMAGE: ${{ vars.GCP_IMAGE }}
+      SERVICE: listen-api
+      JOB: listen-api-migration
+      CLOUDSDK_CORE_PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      CLOUDSDK_RUN_REGION: ${{ vars.GCP_REGION }}
+      CLOUDSDK_CORE_DISABLE_PROMPTS: "1"
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: listen-api-image
+
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      # By digest from here on, so every step below means the same image.
+      - id: push
+        name: Push the image
+        run: |
+          gcloud auth configure-docker "${IMAGE%%/*}" --quiet
+          docker load --input listen-api.tar.gz
+          docker tag listen-api:release "$IMAGE:$GITHUB_SHA"
+          docker push "$IMAGE:$GITHUB_SHA"
+          digest=$(docker inspect --format '{{join .RepoDigests "\n"}}' "$IMAGE:$GITHUB_SHA" | grep -m1 -F "$IMAGE@")
+          echo "image=$digest" >> "$GITHUB_OUTPUT"
+
+      # If this fails the deploy stops, and the current revision keeps serving:
+      # every migration works with it (expand first, contract later).
+      - name: Migrate the database
+        run: |
+          gcloud run jobs update "$JOB" --image "$DIGEST"
+          gcloud run jobs execute "$JOB" --wait
+        env:
+          DIGEST: ${{ steps.push.outputs.image }}
+
+      - name: Create the revision, with no traffic
+        run: gcloud run services update "$SERVICE" --image "$DIGEST" --no-traffic --tag candidate
+        env:
+          DIGEST: ${{ steps.push.outputs.image }}
+
+      - id: candidate
+        name: Check the revision on its own address
+        # Readiness is closed without the probe key, because asking wakes the
+        # database. The key stays in this step: masked before anything uses it, and
+        # given to curl on standard input, not as an argument.
+        run: |
+          key=$(gcloud secrets versions access latest --secret listen-probe-key)
+          echo "::add-mask::$key"
+          candidate=$(gcloud run services describe "$SERVICE" --format json | jq -ec '.status.traffic[] | select(.tag == "candidate")')
+          url=$(jq -er .url <<< "$candidate")
+          printf 'X-Listen-Probe: %s' "$key" |
+            curl --fail --silent --show-error --max-time 30 --retry 5 --retry-delay 5 --retry-all-errors \
+              --header @- "$url/api/health/ready"
+          echo "revision=$(jq -er .revisionName <<< "$candidate")" >> "$GITHUB_OUTPUT"
+
+      - name: Move the traffic
+        run: gcloud run services update-traffic "$SERVICE" --to-revisions "$REVISION=100"
+        env:
+          REVISION: ${{ steps.candidate.outputs.revision }}
