@@ -724,7 +724,7 @@ kbd {
   margin-top: 112.64px; /* root: section gap 2.4rem + 4rem, which no longer collapse */
   padding-bottom: 70.4px;
   font-size: 12.32px;
-  line-height: 1.9;
+  line-height: 24px; /* WCAG 2.5.8: links on neighbouring lines sit 24px apart */
   color: var(--fg-3);
   text-align: center;
 }
