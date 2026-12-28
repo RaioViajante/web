@@ -1,6 +1,6 @@
 # deployment
 
-how the six Vercel projects are set up, and when each one rebuilds.<br>
+how the six Vercel projects are set up, when each one rebuilds, and how the listen API will deploy.<br>
 what is live, and what was checked, is in [operations.md](operations.md).
 
 ## projects
@@ -13,6 +13,9 @@ what is live, and what was checked, is in [operations.md](operations.md).
 | `lab.raioviajante.com`  | `lab`              | `apps/lab`     | Astro     |
 | `roll.raioviajante.com` | `roll`             | `apps/roll`    | Astro     |
 | `go.raioviajante.com`   | `go`               | `apps/go`      | none      |
+
+`listen.raioviajante.com` is planned: its web app on Vercel, from `apps/listen/web`, and its
+[API](#listen-api) on Google Cloud Run. Neither is deployed.
 
 - Every project deploys from `RaioViajante/web`, production branch `main`.
 - `www.raioviajante.com` redirects (308) to `raioviajante.com`.
@@ -99,6 +102,31 @@ site ··············· canonical origins and contact constants
 `security/vercel-ignore.test.mjs` runs the real script in throwaway git repositories and
 covers each rule above. It proves the script, not how Vercel evaluates the setting; that is
 confirmed on real deployments ([operations.md](operations.md)).
+
+## listen API
+
+The one thing here that Vercel does not deploy. **Written and not yet run:** no cloud project exists,
+and the workflow is off. The steps that turn it on are in
+[infra/listen](../infra/listen/README.md#first-time); the reasons, in
+[0006](decisions/0006-public-repository-deploys.md).
+
+`.github/workflows/listen-api-deploy.yml` starts on a push to `main` that changes `apps/listen/api`,
+or by hand, and only while the repository variable `LISTEN_API_DEPLOY_ENABLED` is `true`:
+
+1. **build:** run the tests, build the image and scan it. This job cannot sign in to Google.
+2. **deploy** waits for the owner's approval of the `listen-production` environment, then:
+   1. pushes the image;
+   2. runs the migration job, from that image, and waits for it;
+   3. creates the revision with no traffic, tagged `candidate`;
+   4. asks `/api/health/ready` on the candidate's own address, with the
+      [probe key](decisions/0006-public-repository-deploys.md);
+   5. moves the traffic.
+
+- **If a step fails, the current revision keeps serving.** A failure after step 2 leaves the database
+  migrated, so every migration must work with the revision before it
+  ([migrations](../apps/listen/api/README.md#migrations)).
+- One deploy runs at a time, and a new one waits instead of cancelling it.
+- Going back: [infra/listen](../infra/listen/README.md#afterwards).
 
 ## environment
 

@@ -58,7 +58,8 @@ Manual; no commit does this.
 
 **Settings > Rules or Branches, for `main`**
 
-- Require the checks **`quality`** and **`dependency-audit`**. Leave
+- Require the checks **`quality`** and **`dependency-audit`**, and **`api`** and **`infra`** once
+  they have run on `main`. Leave
   `observational (non-blocking)` optional.
 - Consider CodeQL as a required check only after its first successful run, once the
   check name it actually emits is known.

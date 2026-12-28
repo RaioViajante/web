@@ -30,9 +30,13 @@ The sites link to one another by full URL. None implements another site as a loc
 
 ### listen (planned)
 
-listen is a personal read-aloud tool with one user, its owner. Nothing of it is deployed, and its
-two apps do not exist yet: `apps/listen/web` (Astro, on Vercel) and `apps/listen/api` (Java, on
+listen is a personal read-aloud tool with one user, its owner. Nothing of it is deployed. It has two
+parts: `apps/listen/web` (Astro, on Vercel), which does not exist yet, and `apps/listen/api` (Java, on
 Google Cloud Run). What exists is the groundwork:
+
+- The [API](../apps/listen/api/README.md) starts, reports its health and refuses everything else. Its
+  modules are Java packages, and a test keeps them apart. [infra/listen](../infra/listen/README.md)
+  describes its cloud, and nobody has applied it.
 
 - `LISTEN` in `site/sites.ts`, outside `SITES`: no search, locales, footer or sitemap lists it.
   `UNPUBLISHED_HOSTS` keeps it out of the production check and security.txt until it ships.
@@ -137,7 +141,7 @@ by a relative path into `packages/`. Two exceptions read a file, because the too
 ## workspace
 
 - One pnpm workspace (`pnpm-workspace.yaml`) covers `apps/*`, `packages/*` and `apps/listen/web`.
-  listen's API will be a Maven project beside it, outside the workspace.
+  listen's API is a Maven project beside it, outside the workspace.
 - One root `pnpm-lock.yaml` serves every app.
 - Each app is its own package (`@raioviajante/<app>`) with its own dependency declarations.
   Versions of the same dependency may intentionally differ between apps.

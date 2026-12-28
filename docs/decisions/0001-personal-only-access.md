@@ -36,3 +36,7 @@ for other people. The code is public, so anyone can read how access works.
 - Access is as strong as the owner's GitHub account, which must have two-factor sign-in on.
 - If GitHub is down, a new sign-in fails; an open session keeps working.
 - Each authenticated request reads the session from the database.
+- **To do with the sign-in (phase 2): sign the session cookie.** Spring Session looks up whatever id
+  the cookie holds, so a request with a random one would reach Postgres and wake Neon, which is billed
+  while awake. The cookie will carry an HMAC of the id, and one with a bad signature will be refused
+  before any database lookup. The key will be a secret in Secret Manager.

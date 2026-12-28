@@ -5,7 +5,8 @@ what runs without anyone asking, what blocks a merge, and what stays manual.
 ```
 pnpm audit:check ············ dependency advisories: every pull request, main, weekly
 pnpm security:check ········· headers, security.txt, storage, origins, workflow rules
-dependabot ·················· weekly updates for GitHub Actions only
+dependabot ·················· weekly updates for GitHub Actions and the listen API
+api job (ci.yml) ············ vulnerabilities in the listen API's image
 CodeQL ······················ pull requests, main and weekly; not a required check
 security-maintenance.yml ···· weekly security.txt expiry and audit
 ```
@@ -168,10 +169,14 @@ No exception, override or follow-up is left for these.
 
 ## dependabot
 
-`.github/dependabot.yml` updates **GitHub Actions** weekly, in the workflows and the local
+`.github/dependabot.yml` updates three things weekly: GitHub Actions, the listen API's Maven
+dependencies, and the images in its `Dockerfile`, which are pinned by digest. The `postgres` image of
+its tests and `compose.yaml` is updated by hand, in both places.
+
+**GitHub Actions** are updated in the workflows and the local
 composite action. Pins are full SHAs with a `# vX.Y.Z` comment, and Dependabot rewrites both.
-Minor and patch updates share one pull request; majors stay separate. At most five are open,
-with no auto-merge, labels or reviewers.
+For each of the three, minor and patch updates share one pull request and majors stay separate. At
+most five are open, with no auto-merge, labels or reviewers.
 
 The `/.github/actions/*` entry is needed because the default for `/` covers only
 `.github/workflows` and a root `action.yml`. Dependabot's first run (2026-10-07) updated
@@ -188,11 +193,12 @@ enabled, security updates disabled.
 
 ## codeql
 
-`.github/workflows/codeql.yml` analyses `javascript-typescript` with `build-mode: none` and the
-default queries plus `security-extended`. It runs on pull requests, pushes to `main`, weekly
+`.github/workflows/codeql.yml` analyses `javascript-typescript` with `build-mode: none`, and
+`java-kotlin` by watching Maven compile the listen API. Both use the default queries plus
+`security-extended`. It runs on pull requests, pushes to `main`, weekly
 (Wednesday 04:37 UTC) and manually. It runs on GitHub, not locally.
 
-It is the one workflow with write access: `security-events: write` to upload results, plus
+It is the one workflow that can write to GitHub: `security-events: write` to upload results, plus
 `contents: read`. A test enforces that, and that CI stays read-only. GitHub's template adds
 `packages: read` and `actions: read` only for private or internal repositories.
 
@@ -244,7 +250,9 @@ action. It requires:
 
 - full-SHA pins with version comments;
 - no `pull_request_target`, no secrets, and no event text in shell;
-- read-only top-level permissions, with write access only for CodeQL's `security-events`;
+- read-only top-level permissions, with one more for two jobs: CodeQL's `security-events`, and the
+  listen deploy's `id-token`, which signs in to Google Cloud and changes nothing on GitHub;
+- the listen deploy only from `main`, in its protected environment and in its order;
 - concurrency, timeouts and off-peak weekly schedules;
 - checkout without persisted credentials;
 - no audit suppression.
@@ -254,7 +262,8 @@ action. It requires:
 Manual, on GitHub. This is the intended configuration; [operations.md](operations.md) records
 what has been checked, with the Vercel and live-host checks.
 
-- **`quality`** and **`dependency-audit`** are required checks. `observational (non-blocking)`
+- **`quality`** and **`dependency-audit`** are required checks, and **`api`** and **`infra`** are
+  meant to be. `observational (non-blocking)`
   and CodeQL are not.
 - CodeQL analysis uses the advanced workflow, not default setup.
 - Dependabot **alerts** are enabled and **security updates** disabled, with secret scanning and
