@@ -13,6 +13,8 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
 | `apps/lab`               | `@raioviajante/lab`           | Interactive experiments             |
 | `apps/roll`              | `@raioviajante/roll`          | Photo hobby, with its own design    |
 | `apps/go`                | `@raioviajante/go`            | Short links: redirects only         |
+| `apps/listen/web`        | `@raioviajante/listen`        | Read-aloud tool, web (planned)      |
+| `apps/listen/api`        | none: Maven, not pnpm         | Read-aloud tool, API (planned)      |
 | `packages/design`        | `@raioviajante/design`        | Shared design, behavior and artwork |
 | `packages/observability` | `@raioviajante/observability` | Server logs of root and dump        |
 
@@ -49,6 +51,10 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
   root, dump, docs and lab.
 - `apps/go` is outside it too: redirects and one plain 404 page, described in
   `apps/go/AGENTS.md`.
+- `apps/listen` is the owner's read-aloud tool, in two parts: `web` (Astro, not
+  built yet) and `api` (Java, not built yet). `web` uses the shared tokens,
+  font, parts and templates, but not the four-site shell, sound, search or
+  Portuguese. See `docs/decisions/`. "All four apps" does not include it.
 - All four apps load `@raioviajante/design/styles.css`. Colors come from
   `styles/tokens.css`; literals belong only there, in the tested Shiki mirror
   and in `styles/project-art.css` (Root's project-sketch palettes, loaded only
@@ -94,6 +100,35 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
 - Never publish placeholders or invent dates, versions, permissions or legal
   facts. Omit unknown facts and record them in the report. Preserve source
   placeholders in historical briefs. Document implemented and planned work honestly.
+
+## Java
+
+`apps/listen/api` is the only Java app, and is not built yet. These rules apply
+from its first commit:
+
+- Java 25 and Maven through the wrapper (`./mvnw`), never a global `mvn`. It is
+  not in the pnpm workspace and no pnpm script runs it.
+- Validate from `apps/listen/api` with `./mvnw -B verify`. The integration tests
+  start Postgres with Testcontainers, so Docker must be running.
+- Migrations never run when the API starts. Each one must work with the revision
+  already in production: expand first, contract in a later deploy. See
+  `docs/decisions/0006-public-repository-deploys.md`.
+
+## Public repository
+
+Anyone can read this code and call the deployed API directly, so security never
+depends on either being hidden. Never commit a secret, key, token, DSN,
+connection string, owner e-mail or `.tfvars` with values: commit `*.example`
+files with placeholders, and keep secrets in Google Secret Manager (API) and
+Vercel environment variables (web). The owner's numeric GitHub id is not secret,
+but it is configuration: read it from an environment variable, never a constant.
+`ci.yml` runs on `pull_request` with no
+secrets; never add `pull_request_target` or let fork code reach a secret. Only
+the listen API's deploy workflow may sign in to a cloud, from `main`, through
+the protected `listen-production` environment, with Workload Identity Federation
+and no service account keys. Never post a Terraform plan or state publicly. Pin
+actions by commit SHA, with the least `permissions:` per job. Fixtures use
+public-domain texts and invented data only.
 
 ## Observability
 
