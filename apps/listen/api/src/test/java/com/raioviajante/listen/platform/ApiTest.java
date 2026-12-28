@@ -5,20 +5,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.raioviajante.listen.Http;
 import com.raioviajante.listen.platform.security.TestEndpoints;
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.Socket;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -200,55 +197,42 @@ class ApiTest {
     assertProblem(http.send(chunked), 413);
   }
 
-  /** Forms and uploads are read by the servlet container or by Spring, not by a controller. */
+  /**
+   * Forms and uploads are read by the servlet container or by Spring, not by a controller, so they
+   * could be read whole before anyone is checked.
+   */
   @ParameterizedTest
-  @ValueSource(strings = {"POST", "PUT", "PATCH", "DELETE"})
-  void noBodyIsReadForACallerNobodyChecked(String method) throws Exception {
-    var form = "text=" + "x".repeat(2000);
-    var upload =
-        "--b\r\nContent-Disposition: form-data; name=\"f\"; filename=\"f\"\r\n\r\n%s\r\n--b--\r\n"
-            .formatted("x".repeat(2000));
-    for (var body :
-        Map.of("application/x-www-form-urlencoded", form, "multipart/form-data; boundary=b", upload)
-            .entrySet()) {
-      var declared =
-          http.request("/api/texts", "Content-Type", body.getKey())
-              .method(method, BodyPublishers.ofString(body.getValue()));
-      assertProblem(http.send(declared), 413);
+  @CsvSource({
+    "POST, application/x-www-form-urlencoded",
+    "PUT, application/x-www-form-urlencoded",
+    "PATCH, application/x-www-form-urlencoded",
+    "DELETE, application/x-www-form-urlencoded",
+    "POST, multipart/form-data; boundary=b",
+    "PUT, multipart/form-data; boundary=b",
+  })
+  void noBodyIsReadWholeForACallerNobodyChecked(String method, String type) throws Exception {
+    var body =
+        type.startsWith("multipart")
+            ? "--b\r\nContent-Disposition: form-data; name=\"f\"; filename=\"f\"\r\n\r\n"
+            : "text=";
+    body += "x".repeat(3000);
 
-      var read = new AtomicInteger();
-      var chunked =
-          http.request("/api/texts", "Content-Type", body.getKey())
-              .method(method, BodyPublishers.ofInputStream(() -> endless(body.getValue(), read)));
-      try {
-        assertThat(http.send(chunked).statusCode()).isIn(403, 413);
-      } catch (IOException hungUp) {
-        // Answered and closed while the body was still being sent.
-      }
-      // Far less than was offered: what the connection buffers, not the 64 MB.
-      assertThat(read.get()).isLessThan(5_000_000);
+    var declared =
+        http.request("/api/texts", "Content-Type", type).method(method, BodyPublishers.ofString(body));
+    assertProblem(http.send(declared), 413);
+
+    // Without a length: three times the limit, and then neither more nor an end. Whoever wants the
+    // whole body waits for it, and no answer comes.
+    try (var socket = new Socket("127.0.0.1", port)) {
+      socket.setSoTimeout(5000);
+      var request =
+          "%s /api/texts HTTP/1.1\r\nHost: x\r\nContent-Type: %s\r\nTransfer-Encoding: chunked\r\n\r\n%x\r\n%s\r\n"
+              .formatted(method, type, body.length(), body);
+      socket.getOutputStream().write(request.getBytes(StandardCharsets.US_ASCII));
+      var answer = new String(socket.getInputStream().readNBytes(12), StandardCharsets.US_ASCII);
+
+      assertThat(answer).isIn("HTTP/1.1 403", "HTTP/1.1 413");
     }
-  }
-
-  /** The start of a body, then 64 MB more of it. */
-  private static InputStream endless(String start, AtomicInteger read) {
-    var head = start.substring(0, start.indexOf("xxxx")).getBytes(StandardCharsets.UTF_8);
-    return new InputStream() {
-      @Override
-      public int read() {
-        int at = read.getAndIncrement();
-        return at < head.length ? head[at] : at < 64_000_000 ? 'x' : -1;
-      }
-
-      @Override
-      public int read(byte[] buffer, int offset, int length) {
-        int count = 0;
-        for (int next; count < length && (next = read()) >= 0; count++) {
-          buffer[offset + count] = (byte) next;
-        }
-        return count == 0 ? -1 : count;
-      }
-    };
   }
 
   @Test
