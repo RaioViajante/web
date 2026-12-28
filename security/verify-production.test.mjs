@@ -4,6 +4,7 @@ import { hostOrigins } from "../site/sites.ts";
 import { contentSecurityPolicy, securityHeaders } from "./headers.ts";
 import {
   certificateProblems,
+  deployedHosts,
   headerProblems,
   minCertificateDays,
   readXml,
@@ -25,6 +26,17 @@ const served = (site) =>
       ),
     ],
   ]);
+
+test("the check visits every deployed host, and no host before it ships", () => {
+  assert.deepEqual(deployedHosts, [
+    "root",
+    "dump",
+    "docs",
+    "lab",
+    "roll",
+    "go",
+  ]);
+});
 
 test("a page must answer its status without redirecting", () => {
   assert.deepEqual(responseProblems({ status: 200 }, { status: 200 }), []);

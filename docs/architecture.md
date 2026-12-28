@@ -28,6 +28,19 @@ The sites link to one another by full URL. None implements another site as a loc
 - A link into a case page must be a full navigation, because the CSP belongs to the document.
 - `/work/*` answers `noindex` and stays out of the sitemap and search.
 
+### listen (planned)
+
+listen is a personal read-aloud tool with one user, its owner. Nothing of it is deployed, and its
+two apps do not exist yet: `apps/listen/web` (Astro, on Vercel) and `apps/listen/api` (Java, on
+Google Cloud Run). What exists is the groundwork:
+
+- `LISTEN` in `site/sites.ts`, outside `SITES`: no search, locales, footer or sitemap lists it.
+  `UNPUBLISHED_HOSTS` keeps it out of the production check and security.txt until it ships.
+- The shared legal and 404 templates accept it, and the workspace, boundaries test, CSP and Ignored
+  Build Step know `apps/listen/web`.
+
+The choices behind it are in [decisions/](decisions/README.md).
+
 ### roll and go
 
 - **roll** has 22 photos on a table, one page each, and notes. It is English only and has no
@@ -123,7 +136,8 @@ by a relative path into `packages/`. Two exceptions read a file, because the too
 
 ## workspace
 
-- One pnpm workspace (`pnpm-workspace.yaml`) covers `apps/*` and `packages/*`.
+- One pnpm workspace (`pnpm-workspace.yaml`) covers `apps/*`, `packages/*` and `apps/listen/web`.
+  listen's API will be a Maven project beside it, outside the workspace.
 - One root `pnpm-lock.yaml` serves every app.
 - Each app is its own package (`@raioviajante/<app>`) with its own dependency declarations.
   Versions of the same dependency may intentionally differ between apps.
@@ -146,6 +160,7 @@ RaioViajante/web (main)
 
 <pre>
 <a href="deployment.md">deployment.md</a> ················ how it ships
+<a href="decisions/README.md">decisions/</a> ··················· why it is this way
 <a href="design-system.md">design-system.md</a> ············· how it looks and sounds
 <a href="blocks.md">blocks.md</a> ···················· code and content blocks
 <a href="../apps/root/docs/design.md">root design</a> ·················· how root uses the system

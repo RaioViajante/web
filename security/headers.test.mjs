@@ -12,7 +12,7 @@ import {
 } from "./headers.ts";
 import { isJsonLd, scriptElements, scriptOpenTags } from "./html-scripts.mjs";
 
-for (const site of ["root", "dump", "docs", "lab", "roll"]) {
+for (const site of ["root", "dump", "docs", "lab", "roll", "listen"]) {
   test(`${site}: restrictive production policy and scoped origins`, () => {
     const csp = contentSecurityPolicy(
       site,
@@ -47,6 +47,11 @@ test("go: exactly the policy its one static page needs", () => {
     staticHeaders("go").slice(0, -1),
     staticHeaders("roll").slice(0, -1),
   );
+});
+
+test("listen connects only to itself: its API is behind the same origin", () => {
+  assert.match(contentSecurityPolicy("listen"), /; connect-src 'self'; /);
+  assert.equal(contentSecurityPolicy("listen"), contentSecurityPolicy("roll"));
 });
 
 test("reject nonce header injection", () => {

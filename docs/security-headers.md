@@ -29,6 +29,7 @@ security/headers.test.mjs ·············· policy tests, and an audi
 root, dump ···· nonce CSP, dynamic HTML
 docs, lab ····· static CSP, external scripts and CSS only
 roll ·········· static CSP; connects only to itself, since it reads no other site
+listen ········ not deployed yet; the same policy as roll
 go ············ one 404 page with one stylesheet, so everything else is denied
 ```
 

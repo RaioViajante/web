@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { build, type Rolldown } from "vite";
 import { beforeAll, describe, expect, it } from "vitest";
 import { LOCALE_IDS } from "../../../site/locales";
-import { GO, ROLL, SITES } from "../../../site/sites";
+import { GO, LISTEN, ROLL, SITES } from "../../../site/sites";
 import { catalogs } from "../catalog";
 import { browserCatalogFor, browserCatalogs } from "../catalog-browser";
 
@@ -91,7 +91,7 @@ describe("browser strings", () => {
 
   it("ships no host table: scripts read only the four sites", () => {
     for (const { href } of SITES) expect(code).toContain(href);
-    for (const { href } of [ROLL, GO]) expect(code).not.toContain(href);
+    for (const { href } of [ROLL, GO, LISTEN]) expect(code).not.toContain(href);
   });
 
   // Adding a key here is a decision: every page pays for it, once per locale.

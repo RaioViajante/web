@@ -278,6 +278,22 @@ describe("templates", () => {
     expect(html).toContain("Try instead");
     expect(html).toContain('width="300"');
   });
+
+  it("both templates name listen, which is not one of the four sites", () => {
+    const legal = renderToStaticMarkup(
+      <LegalPage
+        site="listen"
+        title="Privacy Policy"
+        inShort={[{ label: "accounts", value: "one" }]}
+        sections={[]}
+      />,
+    );
+    expect(legal).toContain("listen · the short version first");
+    const missing = renderToStaticMarkup(
+      <NotFoundPage locale="en" site="listen" line="l" tryInstead={[]} />,
+    );
+    expect(missing).toContain('<span class="rv-requested__host">listen</span>');
+  });
 });
 
 describe("styles", () => {

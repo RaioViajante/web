@@ -144,7 +144,8 @@ apply. Check too, with `curl -sI`:
 Thursday (07:23 UTC) and by hand. It only reads, uses no secrets, and compares the live hosts
 with the commit on `main`:
 
-- **every host:** the `security.txt` rules, and a certificate valid for at least 14 days;
+- **every host** that is deployed (`UNPUBLISHED_HOSTS` in `site/sites.ts` lists the others): the
+  `security.txt` rules, and a certificate valid for at least 14 days;
   Vercel [renews 14 to 30 days before expiry](https://vercel.com/docs/domains/working-with-ssl).
 - **root, dump, docs, lab, roll:** `/` answers 200 without a redirect, with the headers and CSP
   of `security/headers.ts`.
