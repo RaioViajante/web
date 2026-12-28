@@ -1,0 +1,116 @@
+# Defaults for every environment, production included. Local development adds
+# application-local.yml. Variables are listed in .env.example.
+
+listen:
+  env: ${LISTEN_ENV:development}
+  # The commit, set by the image build.
+  release: ${LISTEN_RELEASE:}
+  slow-request: 2s
+  max-request-body: 1MB
+  proxy:
+    # True only behind Cloud Run, which appends the caller's address to
+    # X-Forwarded-For. Anywhere else the header is whatever the caller wrote.
+    trust-last-hop: ${LISTEN_TRUST_LAST_HOP:false}
+  # What X-Listen-Probe must hold to ask /api/health/ready. Empty closes it.
+  probe-key: ${LISTEN_PROBE_KEY:}
+  health:
+    keep: 5s
+  rate-limit:
+    max-keys: 10000
+    rules:
+      - path: /api/health/**
+        limit: { requests: 60, period: 1m }
+    fallback: { requests: 300, period: 1m }
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  # Tomcat reads forms itself, past RequestSizeFilter.
+  tomcat.max-http-form-post-size: ${listen.max-request-body}
+  # No X-Forwarded-* header changes what the API believes about a request: a
+  # direct caller can send any of them (docs/decisions/0002-api-on-cloud-run.md).
+  request.header.forwarded.strategy: none
+  servlet:
+    session:
+      timeout: 30d
+      cookie:
+        name: __Host-listen
+        http-only: true
+        secure: true
+        same-site: lax
+        path: /
+
+spring:
+  # Both read a body before any check of ours. Neither is used: the API speaks
+  # JSON, and large files go straight to R2.
+  mvc.formcontent.filter.enabled: false
+  servlet.multipart.enabled: false
+  application.name: listen-api
+  main.banner-mode: off
+  threads.virtual.enabled: true
+  # Cloud Run allows ten seconds after SIGTERM; telemetry is flushed after this.
+  lifecycle.timeout-per-shutdown-phase: 6s
+  autoconfigure.exclude:
+    # Creates a default user and prints its password.
+    - org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  datasource:
+    # With the user and password in it, so that each role is one secret.
+    url: ${LISTEN_DB_URL:jdbc:postgresql://localhost:5432/listen}
+    # The database sleeps when nobody uses it and is billed while awake: open
+    # nothing at startup, keep nothing idle, and never ping. In milliseconds.
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 0
+      idle-timeout: 30000
+      max-lifetime: 300000
+      keepalive-time: 0
+      connection-timeout: 8000
+      validation-timeout: 3000
+      initialization-fail-timeout: -1
+      data-source-properties:
+        connectTimeout: 5
+        socketTimeout: 30
+        # The server's detail quotes the row it refused.
+        logServerErrorDetail: false
+  # Migrations are a step of the deploy, never of a start (the migrate profile).
+  flyway.enabled: false
+
+logging:
+  # A warning for each unknown address or method: the client's error, not ours.
+  level.org.springframework.web.servlet.PageNotFound: error
+  structured.format.console: com.raioviajante.listen.platform.observability.JsonLogFormatter
+
+springdoc:
+  default-produces-media-type: application/json
+  api-docs:
+    # Outside production only (application-local.yml).
+    enabled: false
+    path: /api/openapi.json
+
+management:
+  # Another port, on the loopback address: Cloud Run routes only server.port.
+  server:
+    port: 9090
+    address: 127.0.0.1
+  endpoints.web.exposure.include: health,metrics
+  # It would open a connection on every call; /api/health/ready is the check.
+  health.db.enabled: false
+  # The logs go to stdout and nowhere else.
+  logging.export.otlp.enabled: false
+  observations.enable.spring.security: false
+  tracing:
+    # A caller cannot choose our trace ids, or put text in our traces.
+    propagation.consume: []
+    sampling.probability: 1.0
+
+# Active only when SENTRY_DSN is set. SentryScrubber decides what an event holds.
+sentry:
+  release: ${listen.release}
+  environment: ${listen.env}
+  send-default-pii: false
+  attach-server-name: false
+  max-breadcrumbs: 0
+  logging.enabled: false
+  # After our own handler, which already reports each failure once.
+  exception-resolver-order: 2147483647
+  use-git-commit-id-as-release: false

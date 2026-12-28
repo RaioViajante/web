@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+com.raioviajante.listen.platform.observability.TelemetrySwitch

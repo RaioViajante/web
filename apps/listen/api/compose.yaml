@@ -1,0 +1,16 @@
+# The database for local development only: the password is not a secret, and the
+# port is open to this computer alone. The tests start their own.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: listen
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql
+      # Runs once, when the volume is new.
+      - ./dev/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
+
+volumes:
+  postgres:
