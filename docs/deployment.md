@@ -89,6 +89,10 @@ site ··············· canonical origins and contact constants
 - A shared path rebuilds all six projects, even an app that does not use it: go does not
   use `packages/design`, and roll takes only its reduced-motion helper.
 - Changes only under `docs/`, in the root README or in other apps skip a project.
+- `apps/listen/web` is known to the script but has no Vercel project yet. It is one level deeper, so
+  its command will be `node ../../../security/vercel-ignore.mjs`. It also watches
+  `apps/listen/api/openapi.json`, the contract its client is generated from; nothing else in the
+  API rebuilds it.
 - **When an app starts using a new shared folder, add it to `sharedPaths` in the script
   first**, so a shared change can never skip one of its consumers.
 

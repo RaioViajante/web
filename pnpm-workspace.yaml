@@ -1,5 +1,6 @@
 packages:
   - "apps/*"
+  - "apps/listen/web" # the API beside it is Maven, not a pnpm package
   - "packages/*"
 
 allowBuilds:

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -18,6 +19,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 const script = join(here, "vercel-ignore.mjs");
 const BUILD = 1; // Vercel: exit 1 continues the build
 const SKIP = 0; // Vercel: exit 0 cancels it
+
+// The ignoreCommand of an app's vercel.json, from its Root Directory.
+const command = (app) =>
+  `node ${"../".repeat(app.split("/").length + 1)}security/vercel-ignore.mjs`;
 
 // A throwaway repository shaped like this one. The real history is never touched.
 function fixture() {
@@ -47,6 +52,8 @@ function fixture() {
     "seo/metadata.ts",
     "site/sites.ts",
     "docs/readme.md",
+    "apps/listen/api/openapi.json",
+    "apps/listen/api/pom.xml",
   ]) {
     put(path, "v1");
   }
@@ -67,7 +74,7 @@ function fixture() {
       const env = { ...process.env };
       delete env.VERCEL_GIT_PREVIOUS_SHA;
       if (previousSha !== undefined) env.VERCEL_GIT_PREVIOUS_SHA = previousSha;
-      return spawnSync("node", ["../../security/vercel-ignore.mjs"], {
+      return spawnSync("node", [command(app).slice("node ".length)], {
         cwd: join(dir, "apps", app),
         env,
         encoding: "utf8",
@@ -90,7 +97,7 @@ test("a change inside an app rebuilds that app and only that app", () =>
   withFixture((f) => {
     f.change("apps/docs/index.txt");
     assert.equal(f.run("docs", f.base).status, BUILD);
-    for (const other of ["root", "dump", "lab", "roll", "go"]) {
+    for (const other of apps.filter((app) => app !== "docs")) {
       assert.equal(f.run(other, f.base).status, SKIP, other);
     }
   }));
@@ -115,6 +122,19 @@ test("shared inputs rebuild every app", () => {
     });
   }
 });
+
+test("listen's web rebuilds for itself and the API contract, not for the API", () =>
+  withFixture((f) => {
+    f.change("apps/listen/api/pom.xml");
+    for (const app of apps) assert.equal(f.run(app, f.base).status, SKIP, app);
+    f.change("apps/listen/api/openapi.json");
+    for (const app of apps)
+      assert.equal(
+        f.run(app, f.base).status,
+        app === "listen/web" ? BUILD : SKIP,
+        app,
+      );
+  }));
 
 test("files nothing depends on skip every app", () =>
   withFixture((f) => {
@@ -164,20 +184,28 @@ test("decide() builds when git itself fails", () => {
   );
 });
 
-test("appFromCwd only accepts apps/<name>", () => {
+test("appFromCwd only accepts the directory of a known app", () => {
   assert.equal(appFromCwd("/r", "/r/apps/lab"), "lab");
+  assert.equal(appFromCwd("/r", "/r/apps/listen/web"), "listen/web");
+  assert.equal(appFromCwd("/r", "/r/apps/listen"), undefined);
+  assert.equal(appFromCwd("/r", "/r/apps/listen/api"), undefined);
   assert.equal(appFromCwd("/r", "/r"), undefined);
   assert.equal(appFromCwd("/r", "/r/apps/lab/src"), undefined);
 });
 
 test("every project calls the same short script command", () => {
-  const commands = apps.map(
-    (app) =>
-      JSON.parse(readFileSync(join(here, `../apps/${app}/vercel.json`), "utf8"))
-        .ignoreCommand,
+  for (const app of apps) {
+    const file = join(here, `../apps/${app}/vercel.json`);
+    // listen's web app does not exist yet; its command is checked once it does.
+    if (app === "listen/web" && !existsSync(file)) continue;
+    const { ignoreCommand } = JSON.parse(readFileSync(file, "utf8"));
+    assert.equal(ignoreCommand, command(app), app);
+  }
+  assert.equal(command("lab"), "node ../../security/vercel-ignore.mjs");
+  assert.equal(
+    command("listen/web"),
+    "node ../../../security/vercel-ignore.mjs",
   );
-  assert.equal(new Set(commands).size, 1);
-  assert.equal(commands[0], "node ../../security/vercel-ignore.mjs");
 });
 
 test("the script needs only Node and git, so it can run before install", () => {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -13,8 +13,14 @@ const root = resolve(fileURLToPath(import.meta.url), "../..");
 const skip = new Set(["node_modules", ".next", "dist", ".astro", "coverage", ".git", "test-results"]);
 const exts = /\.(ts|tsx|mjs|astro)$/;
 
+// Directories that are apps. listen's web app does not exist yet: until it does,
+// the synthetic cases below are what test its rules. Its API is Java.
+const apps = ["root", "dump", "docs", "lab", "roll", "go", "listen/web"];
+const planned = ["apps/listen/web"];
+
 function files(dir) {
   const out = [];
+  if (planned.includes(relative(root, dir)) && !existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
     if (skip.has(name)) continue;
     const path = join(dir, name);
@@ -49,8 +55,17 @@ function violations(dirs, forbidden) {
   return bad;
 }
 
-const appPackage = /^@raioviajante\/(root|dump|docs|lab|roll|go)(\/|$)/;
+// Package name -> app directory; every other app's package is named after it.
+const appPackage = /^@raioviajante\/(root|dump|docs|lab|roll|go|listen)(\/|$)/;
+const packageApp = (target) => {
+  const name = appPackage.exec(target)?.[1];
+  return name === "listen" ? "listen/web" : name;
+};
 const isApp = (target) => target.startsWith("apps/") || appPackage.test(target);
+const importsAnotherApp = (app, target) =>
+  target.startsWith("apps/")
+    ? !target.startsWith(`apps/${app}/`)
+    : isApp(target) && packageApp(target) !== app;
 
 test("site/ imports nothing from the repository", () => {
   assert.deepEqual(
@@ -68,10 +83,12 @@ test("packages/design imports neither seo/, security/, links/ nor any app", () =
   );
 });
 
+const usesObservability = (target, spec) =>
+  target.startsWith("packages/observability") ||
+  spec.startsWith("@raioviajante/observability");
+
 test("packages/observability imports nothing from the repository; only root and dump use it, on the server", () => {
   const own = "packages/observability";
-  const uses = (target, spec) =>
-    target.startsWith(own) || spec.startsWith("@raioviajante/observability");
   assert.deepEqual(
     violations([own], (target, spec) =>
       spec.startsWith("@raioviajante/") || (spec.startsWith(".") && !target.startsWith(`${own}/`)),
@@ -80,8 +97,8 @@ test("packages/observability imports nothing from the repository; only root and 
   );
   assert.deepEqual(
     violations(
-      ["apps/docs", "apps/lab", "apps/roll", "apps/go", "packages/design", "seo", "security", "site"],
-      uses,
+      ["apps/docs", "apps/lab", "apps/roll", "apps/go", "apps/listen/web", "packages/design", "seo", "security", "site"],
+      usesObservability,
     ),
     [],
   );
@@ -89,7 +106,7 @@ test("packages/observability imports nothing from the repository; only root and 
   const clients = files(join(root, "apps")).filter(
     (path) =>
       /^\s*["']use client["']/m.test(readFileSync(path, "utf8")) &&
-      imports(path).some((spec) => uses(resolved(path, spec), spec)),
+      imports(path).some((spec) => usesObservability(resolved(path, spec), spec)),
   );
   assert.deepEqual(clients, []);
 });
@@ -110,17 +127,36 @@ test("seo/ and security/ import no app and only the design theme color; security
 });
 
 test("apps never import another app", () => {
-  const bad = [];
-  for (const app of ["root", "dump", "docs", "lab", "roll", "go"]) {
-    bad.push(
-      ...violations([`apps/${app}`], (target) => {
-        if (target.startsWith("apps/")) return !target.startsWith(`apps/${app}/`);
-        const m = appPackage.exec(target);
-        return Boolean(m && m[1] !== app);
-      }),
-    );
-  }
+  const bad = apps.flatMap((app) =>
+    violations([`apps/${app}`], (target) => importsAnotherApp(app, target)),
+  );
   assert.deepEqual(bad, []);
+});
+
+test("listen's web may use the shared folders, but no other app, not its API and not the server logger", () => {
+  const from = join(root, "apps/listen/web/src/pages/index.astro");
+  const crosses = (spec) => importsAnotherApp("listen/web", resolved(from, spec));
+  for (const spec of [
+    "../lib/player",
+    "../../../../../site/sites",
+    "../../../../../security/headers",
+    "@raioviajante/design/parts",
+    "@raioviajante/listen",
+  ])
+    assert.equal(crosses(spec), false, spec);
+  for (const spec of [
+    "../../../api/openapi.json",
+    "../../../../roll/src/lib/site",
+    "@raioviajante/roll",
+  ])
+    assert.equal(crosses(spec), true, spec);
+  for (const spec of [
+    "@raioviajante/observability",
+    "../../../../../packages/observability/index",
+  ])
+    assert.ok(usesObservability(resolved(from, spec), spec), spec);
+  assert.equal(importsAnotherApp("roll", "@raioviajante/listen"), true);
+  assert.equal(importsAnotherApp("roll", "apps/listen/web/src/a.ts"), true);
 });
 
 test("roll keeps its own design: only the reduced-motion helper is shared", () => {
@@ -160,7 +196,7 @@ test("the person identity lives on the root origin", () => {
 });
 
 test("shared code does not hardcode a production origin outside site/", () => {
-  const literal = /["'`]https:\/\/(?:(?:dump|docs|lab|roll|go)\.)?raioviajante\.com/;
+  const literal = /["'`]https:\/\/(?:(?:dump|docs|lab|roll|go|listen)\.)?raioviajante\.com/;
   const bad = [];
   // Shared code only: editorial prose and content links inside apps keep their
   // literal URLs, and the dump app derives its origin from its environment.
