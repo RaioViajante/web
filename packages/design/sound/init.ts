@@ -4,7 +4,7 @@
  * load, and nothing plays until the visitor interacts.
  */
 import { isLocaleId } from "../../../site/locales";
-import { catalogFor } from "../catalog";
+import { browserCatalogFor } from "../catalog-browser";
 import { getSoundPlayer } from "./player";
 
 function paint(button: Element, enabled: boolean) {
@@ -12,7 +12,7 @@ function paint(button: Element, enabled: boolean) {
   // no English fallback and nothing is read from the browser.
   const locale = (button as HTMLElement).dataset.soundLocale;
   if (!isLocaleId(locale)) return;
-  const { sound } = catalogFor(locale);
+  const { sound } = browserCatalogFor(locale);
   const pressed = String(enabled);
   const label = sound.aria(enabled);
   const text = enabled ? sound.on : sound.off;

@@ -1,7 +1,7 @@
 import { participates, type LocaleId } from "../../../site/locales";
 import { SITES, type SiteId } from "../../../site/sites";
 import type { SearchEntry } from "../components/search";
-import { catalogFor } from "../catalog";
+import { browserCatalogFor } from "../catalog-browser";
 import { normalizeSearchText, validateIndex } from "./locale";
 
 /** Every word of the query must appear in the title, description or body. */
@@ -137,7 +137,7 @@ export function unavailableNote(
   locale: LocaleId,
 ) {
   return unavailable.length
-    ? catalogFor(locale).search.unreachable(labelsOf(unavailable))
+    ? browserCatalogFor(locale).search.unreachable(labelsOf(unavailable))
     : "";
 }
 
@@ -147,9 +147,9 @@ export function unavailableNote(
  */
 export function skippedNote(skipped: readonly SiteId[], locale: LocaleId) {
   return skipped.length
-    ? catalogFor(locale).search.notPublished(
+    ? browserCatalogFor(locale).search.notPublished(
         labelsOf(skipped),
-        catalogFor(locale).lang.names[locale],
+        browserCatalogFor(locale).lang.names[locale],
       )
     : "";
 }

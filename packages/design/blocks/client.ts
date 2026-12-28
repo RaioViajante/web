@@ -2,7 +2,7 @@
  * Behavior for the soft blocks: copy, file tabs, collapse. No dependencies
  * beyond the shared sound player. Attach once per page.
  */
-import { catalogFor } from "../catalog";
+import { browserCatalogFor } from "../catalog-browser";
 import { clientLocale, documentLocale } from "../document-locale";
 import { DEFAULT_LOCALE } from "../../../site/locales";
 import { playSound } from "../sound/player";
@@ -10,7 +10,7 @@ import { playSound } from "../sound/player";
 const COPIED_MS = 1500;
 
 /** The words of the block controls in the language the document states. */
-const words = () => catalogFor(clientLocale()).blocks;
+const words = () => browserCatalogFor(clientLocale()).blocks;
 
 /**
  * The one polite status for assistive technology; a button's text change alone
@@ -66,8 +66,8 @@ const copyLabel = (block: Element) =>
 export function localizeBlocks(root: ParentNode = document) {
   const locale = documentLocale();
   if (!locale || locale === DEFAULT_LOCALE) return;
-  const stale = catalogFor(DEFAULT_LOCALE).blocks;
-  const own = catalogFor(locale).blocks;
+  const stale = browserCatalogFor(DEFAULT_LOCALE).blocks;
+  const own = browserCatalogFor(locale).blocks;
   const write = (node: Element, text: string) => {
     if (node.textContent !== text) node.textContent = text;
   };

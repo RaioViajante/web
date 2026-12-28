@@ -143,6 +143,26 @@ experiment pages measured 13,404 against 13,312, so their `max.stylesheet` becam
 same rule, `max.total` of boot-sector, execution-states and filename-classifier became 81,408.
 The CSS was first cut from 80 per-character rules to 20 to keep the growth this small.
 
+## what the shared script carries
+
+Every page loads the shared behavior script, so a byte there is paid on every page of the four
+sites.
+
+### browser strings (December 2026)
+
+`packages/design/catalog.ts` used to ship whole, in both languages, though scripts read about a third
+of it. The strings they do read are now in `catalog-browser.ts`, and the rest stays on the server.
+No limit changed. Measured on a cold mobile load, in bytes:
+
+| Page                    | Before | After  | `max.script` |
+| ----------------------- | ------ | ------ | ------------ |
+| lab scheduler simulator | 22,520 | 21,047 | 22,528       |
+| lab boot sector         | 18,390 | 16,917 | 18,432       |
+| docs, all three pages   | 13,536 | 12,054 | 14,336       |
+
+`packages/design/tests/browser-catalog.test.ts` bundles the script and fails if a server-only string
+of either language is in it. Add a key to `catalog-browser.ts` only when a script reads it.
+
 ## NO_LCP: when Lighthouse cannot collect an LCP
 
 `NO_LCP` means Lighthouse found no largest-contentful-paint candidate and scored performance 0.

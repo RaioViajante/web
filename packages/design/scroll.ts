@@ -5,12 +5,12 @@
  */
 
 import { LOCALE_IDS } from "../../site/locales";
-import { catalogFor } from "./catalog";
+import { browserCatalogFor } from "./catalog-browser";
 
 /** "On this page" is named in the page's language: match the name of every locale. */
 const TOC_LINKS = LOCALE_IDS.map(
   (locale) =>
-    `nav[aria-label="${catalogFor(locale).shell.onThisPageAria}"] a[href^="#"]`,
+    `nav[aria-label="${browserCatalogFor(locale).shell.onThisPageAria}"] a[href^="#"]`,
 ).join(", ");
 
 function updateProgress() {

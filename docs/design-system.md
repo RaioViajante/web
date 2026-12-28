@@ -272,6 +272,11 @@ search, pager, legal chrome, 404 copy and soft blocks.
 
 - `Record<LocaleId, SharedCatalog>` makes a missing locale or key a type error, and `catalogFor`
   throws for an unknown locale: there is no English fallback.
+- The strings that browser code reads (sound, search results, soft blocks, the "on this page" name)
+  are in `packages/design/catalog-browser.ts`, which every page downloads in every locale. The full
+  catalog spreads them in, so each is written once, and is server-only: browser modules use
+  `browserCatalogFor`. `tests/browser-catalog.test.ts` bundles the client script and fails if a
+  server-only string of either locale is in it.
 - Page prose, taglines, project and experiment text, legal bodies and each app's 404 voice stay in
   the apps.
 - Shared components take the rendered `locale` explicitly. The route states it; nothing is read from

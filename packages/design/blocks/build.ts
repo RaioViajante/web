@@ -6,7 +6,8 @@
 import type { Element, ElementContent } from "hast";
 import { h } from "hastscript";
 import { DEFAULT_LOCALE, type LocaleId } from "../../../site/locales";
-import { catalogFor, type CalloutKindId } from "../catalog";
+import { catalogFor } from "../catalog";
+import type { CalloutKindId } from "../catalog-browser";
 import type { BlockModel, BlockPanel, BlockRow } from "./model";
 import { TREE_CLASSES } from "./model";
 import type { Line } from "./highlight";

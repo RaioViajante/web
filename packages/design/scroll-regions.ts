@@ -4,7 +4,7 @@
  * a region role and a label; they lose them again when they fit.
  * `data-scroll-label` overrides the default label.
  */
-import { catalogFor } from "./catalog";
+import { browserCatalogFor } from "./catalog-browser";
 import { clientLocale } from "./document-locale";
 
 const SELECTOR = ".table-block, .block pre, [data-scroll-region]";
@@ -12,7 +12,7 @@ const MARK = "data-scroll-focus";
 
 function defaultLabel(region: HTMLElement) {
   if (region.dataset.scrollLabel) return region.dataset.scrollLabel;
-  const { blocks } = catalogFor(clientLocale());
+  const { blocks } = browserCatalogFor(clientLocale());
   return region.matches("pre") ? blocks.scrollCode : blocks.scrollTable;
 }
 
