@@ -163,6 +163,9 @@ No limit changed. Measured on a cold mobile load, in bytes:
 `packages/design/tests/browser-catalog.test.ts` bundles the script and fails if a server-only string
 of either language is in it. Add a key to `catalog-browser.ts` only when a script reads it.
 
+The origin tables in `site/sites.ts` are marked pure, so the script no longer carries them either.
+That took another 74 to 83 bytes off each of these pages (scheduler simulator: 20,973).
+
 ## NO_LCP: when Lighthouse cannot collect an LCP
 
 `NO_LCP` means Lighthouse found no largest-contentful-paint candidate and scored performance 0.

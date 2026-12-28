@@ -20,9 +20,13 @@ export const SITES: readonly Site[] = [
   { id: "lab", label: "lab", href: "https://lab.raioviajante.com" },
 ];
 
+// `siteOrigins` and `hostOrigins` are computed, and a bundler keeps a computed
+// value unless it is marked pure. The marks let it drop both tables, with roll
+// and go, from the script every page loads, which reads `SITES` only.
+
 /** Production origin by site id. */
-export const siteOrigins = Object.fromEntries(
-  SITES.map((site) => [site.id, site.href]),
+export const siteOrigins = /* @__PURE__ */ Object.fromEntries(
+  /* @__PURE__ */ SITES.map((site) => [site.id, site.href]),
 ) as Record<SiteId, string>;
 
 /**
@@ -49,11 +53,11 @@ export const GO = {
 
 /** Every host deployed from this repository, for per-host HTTP policy. */
 export type HostId = SiteId | typeof ROLL.id | typeof GO.id;
-export const hostOrigins: Record<HostId, string> = {
+export const hostOrigins: Record<HostId, string> = /* @__PURE__ */ (() => ({
   ...siteOrigins,
   [ROLL.id]: ROLL.href,
   [GO.id]: GO.href,
-};
+}))();
 
 export const CONTACT = {
   email: "mail@raioviajante.com",
