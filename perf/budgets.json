@@ -699,13 +699,6 @@
       "performance": 95
     },
     "_quality": "Quality target, reported but never failing: a valid performance score between the hard floor (90) and 95 is noted. The hard floor stays 90 because the local baseline varies by up to five points; it is a regression guard, not the goal.",
-    "knownNoLcp": [
-      {
-        "app": "docs",
-        "route": "/search/",
-        "profile": "mobile",
-        "why": "Lighthouse 13 intermittently cannot collect an LCP for this page (NO_LCP in 11 of 13 baseline runs) although the page renders and Chromium's own PerformanceObserver reports an LCP; accepted only while an independent browser observation of the page finds a real LCP entry, visible content, no page error and no failed first-party request"
-      }
-    ]
+    "knownNoLcp": []
   }
 }
