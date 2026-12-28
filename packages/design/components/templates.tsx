@@ -3,7 +3,7 @@ import { Art } from "./art";
 import { type LinkComponent } from "./link";
 import { LeaderRow, PageHeader, Section } from "./page";
 import { DEFAULT_LOCALE, type LocaleId } from "../../../site/locales";
-import { siteById, type SiteId } from "../../../site/sites";
+import { hostLabel, type LabelledHostId } from "../../../site/sites";
 import { catalogFor } from "../catalog";
 
 export interface LegalSection {
@@ -14,6 +14,7 @@ export interface LegalSection {
 /**
  * Legal page template for Terms of Use and Privacy Policy: "In short"
  * leaders first, then numbered sections. Site-specific sections are passed in.
+ * Used by the four sites and listen.
  */
 export function LegalPage({
   site,
@@ -23,7 +24,7 @@ export function LegalPage({
   sections,
   lastUpdated,
 }: {
-  site: SiteId;
+  site: LabelledHostId;
   /** The document title in the page's language (the footer catalog names both). */
   title: string;
   /** The rendered locale: the language of the template's chrome. */
@@ -33,7 +34,7 @@ export function LegalPage({
   /** Omit until the date is known; nothing renders in its place. */
   lastUpdated?: string;
 }) {
-  const host = siteById(site).label;
+  const host = hostLabel(site);
   const { legal } = catalogFor(locale);
   return (
     <>
@@ -73,8 +74,8 @@ export interface TryInstead {
 }
 
 /**
- * 404 content, one design for all four sites. Each site passes its voice and
- * its links; the requested path is filled in by the shared behavior script.
+ * 404 content, one design for the four sites and listen. Each passes its voice
+ * and its links; the requested path is filled in by the shared behavior script.
  */
 export function NotFoundPage({
   site,
@@ -84,7 +85,7 @@ export function NotFoundPage({
   ask,
   linkComponent,
 }: {
-  site: SiteId;
+  site: LabelledHostId;
   /** The rendered locale: the language of the shared 404 copy. */
   locale: LocaleId;
   /** The app's own voice line. */
@@ -94,7 +95,7 @@ export function NotFoundPage({
   ask?: ReactNode;
   linkComponent?: LinkComponent;
 }) {
-  const host = siteById(site).label;
+  const host = hostLabel(site);
   const { notFound } = catalogFor(locale);
   return (
     <>
