@@ -43,6 +43,13 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # Java stays on 25, the LTS release: its patches come, 26 does not. This image
+    # is the only place where Dependabot sees the Java version. pom.xml and the
+    # workflows are changed by hand, with this, when the API moves to another LTS.
+    ignore:
+      - dependency-name: eclipse-temurin
+        update-types:
+          - version-update:semver-major
     groups:
       docker-minor-and-patch:
         update-types:

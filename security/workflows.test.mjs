@@ -367,6 +367,33 @@ test("dependabot keeps the pinned actions current without auto-merging", () => {
   assert.ok(!/- major/.test(code));
 });
 
+test("Java is 25 everywhere, and Dependabot proposes only its patches", async () => {
+  const api = new URL("../apps/listen/api/", import.meta.url);
+  const pom = await readFile(new URL("pom.xml", api), "utf8");
+  const dockerfile = await readFile(new URL("Dockerfile", api), "utf8");
+  const versions = (text, pattern) =>
+    [...text.matchAll(pattern)].map((match) => match[1]);
+
+  assert.deepEqual(versions(pom, /<java\.version>(.*?)</g), ["25"]);
+  assert.deepEqual(versions(dockerfile, /^FROM eclipse-temurin:(\d+)/gm), [
+    "25",
+  ]);
+  for (const { name, text } of workflows) {
+    const setups = text.match(/actions\/setup-java@/g) ?? [];
+    assert.deepEqual(
+      versions(uncomment(text), /java-version: *"?([^"\n]*)/g),
+      setups.map(() => "25"),
+      name,
+    );
+  }
+
+  const config = uncomment(all.find((f) => f.name === "dependabot.yml").text);
+  assert.match(
+    config.split("package-ecosystem: ").find((e) => e.startsWith("docker")),
+    /ignore:\n\s+- dependency-name: eclipse-temurin\n\s+update-types:\n\s+- version-update:semver-major\n(?!\s+- version-update)/,
+  );
+});
+
 test("CodeQL skips external fork pull requests instead of widening access", () => {
   const code = uncomment(
     workflows.find((f) => f.name === "workflows/codeql.yml").text,

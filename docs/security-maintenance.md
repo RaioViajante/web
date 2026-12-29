@@ -178,6 +178,11 @@ composite action. Pins are full SHAs with a `# vX.Y.Z` comment, and Dependabot r
 For each of the three, minor and patch updates share one pull request and majors stay separate. At
 most five are open, with no auto-merge, labels or reviewers.
 
+**Java stays on 25**, the LTS release. Dependabot ignores new major versions of the `eclipse-temurin`
+image and still proposes the patches of 25. It never touches `java.version` in `pom.xml` or
+`java-version` in the workflows, so another LTS is a change by hand in all of them, and
+`security/workflows.test.mjs` fails while they differ.
+
 The `/.github/actions/*` entry is needed because the default for `/` covers only
 `.github/workflows` and a root `action.yml`. Dependabot's first run (2026-10-07) updated
 `/.github/actions/setup`, so the glob works.
