@@ -14,9 +14,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.access.intercept.AuthorizationFilter;
-import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfException;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 
 /**
@@ -27,18 +28,20 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @ConditionalOnWebApplication
 class SecurityConfiguration {
 
-  /** {@code __Host-} makes browsers refuse the cookie from a sibling subdomain or over HTTP. */
-  static final String CSRF_COOKIE = "__Host-listen-csrf";
-
-  static final String CSRF_HEADER = "X-CSRF-Token";
-
   @Bean
   SecurityFilterChain api(
       HttpSecurity http,
-      OpenEndpoints open,
+      Endpoints endpoints,
       RateLimitKeys keys,
+      SignInProperties signIn,
+      GitHubSignIn github,
+      OwnerSession session,
+      CsrfCookie csrfCookie,
       ListenProperties properties,
       Problems problems) {
+    if (signIn.enabled()) {
+      http.oauth2Login(github::configure);
+    }
     return http.authorizeHttpRequests(
             requests ->
                 requests
@@ -47,11 +50,21 @@ class SecurityConfiguration {
                     .permitAll()
                     .dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll()
-                    .requestMatchers(open.matcher())
+                    .requestMatchers(endpoints.open())
                     .permitAll()
+                    .requestMatchers(endpoints.signedIn())
+                    .authenticated()
                     .anyRequest()
                     .denyAll())
-        .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfTokens()))
+        // The plain handler makes a token when one is asked for. csrf.spa() makes one on every
+        // response, which would give each visitor a cookie.
+        .csrf(
+            csrf ->
+                csrf.csrfTokenRepository(csrfCookie)
+                    .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+        .securityContext(context -> context.securityContextRepository(session))
+        // A sign-in starts a new session and ends the one the browser had.
+        .sessionManagement(sessions -> sessions.sessionFixation(fixation -> fixation.newSession()))
         .headers(
             headers ->
                 headers
@@ -70,30 +83,38 @@ class SecurityConfiguration {
         .exceptionHandling(
             errors ->
                 errors
-                    // The same answer for every closed address, whether something is there or
-                    // not. 401 comes with the sign-in, for the endpoints a session opens.
+                    // 401 only where signing in helps. Every other closed address answers the
+                    // same, whether something is there or not, and to the owner too.
                     .authenticationEntryPoint(
-                        (request, response, error) ->
-                            problems.write(request, response, HttpStatus.NOT_FOUND))
+                        (request, response, error) -> {
+                          // A cookie that opens nothing is of no use to the browser.
+                          if (!Cookies.read(request, SessionCookie.NAME).isEmpty()) {
+                            Cookies.remove(response, SessionCookie.NAME);
+                          }
+                          problems.write(
+                              request,
+                              response,
+                              endpoints.signedIn().matches(request)
+                                  ? HttpStatus.UNAUTHORIZED
+                                  : HttpStatus.NOT_FOUND);
+                        })
                     .accessDeniedHandler(
                         (request, response, error) ->
-                            problems.write(request, response, HttpStatus.FORBIDDEN)))
+                            problems.write(
+                                request,
+                                response,
+                                error instanceof CsrfException
+                                    ? HttpStatus.FORBIDDEN
+                                    : HttpStatus.NOT_FOUND)))
+        // Before the sign-in's own filters, which answer without going any further.
         .addFilterBefore(
-            new RateLimitFilter(properties.rateLimit(), keys, problems), AuthorizationFilter.class)
+            new RateLimitFilter(properties.rateLimit(), keys, problems),
+            OAuth2AuthorizationRequestRedirectFilter.class)
         .formLogin(AbstractHttpConfigurer::disable)
         .httpBasic(AbstractHttpConfigurer::disable)
         .logout(AbstractHttpConfigurer::disable)
         .requestCache(AbstractHttpConfigurer::disable)
         .build();
-  }
-
-  /** The page reads this cookie and sends its value back in a header, which another site cannot. */
-  private static CookieCsrfTokenRepository csrfTokens() {
-    var tokens = CookieCsrfTokenRepository.withHttpOnlyFalse();
-    tokens.setCookieName(CSRF_COOKIE);
-    tokens.setHeaderName(CSRF_HEADER);
-    tokens.setCookieCustomizer(cookie -> cookie.path("/").secure(true).sameSite("Lax"));
-    return tokens;
   }
 
   @Bean

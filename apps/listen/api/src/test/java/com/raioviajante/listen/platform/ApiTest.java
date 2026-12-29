@@ -119,7 +119,7 @@ class ApiTest {
 
   @Test
   void everyResponseCarriesTheSecurityHeaders() throws Exception {
-    for (var response : new HttpResponse<?>[] {http.get("/test/session"), http.get("/api/texts")}) {
+    for (var response : new HttpResponse<?>[] {http.get("/test/slow"), http.get("/api/texts")}) {
       var headers = response.headers();
       assertThat(headers.firstValue("X-Content-Type-Options")).contains("nosniff");
       assertThat(headers.firstValue("X-Frame-Options")).contains("DENY");
@@ -136,15 +136,17 @@ class ApiTest {
   }
 
   @Test
-  void theSessionCookieIsLockedDown() throws Exception {
-    var cookies = http.get("/test/session").headers().allValues("Set-Cookie");
+  void aVisitorGetsNoCookie() throws Exception {
+    for (var path : List.of("/api/me", "/api/texts", "/test/slow")) {
+      assertThat(http.get(path).headers().allValues("Set-Cookie")).as(path).isEmpty();
+    }
+  }
 
-    assertThat(cookies)
-        .filteredOn(cookie -> cookie.startsWith("__Host-listen="))
-        .singleElement()
-        .asString()
-        .contains("Path=/", "Secure", "HttpOnly", "SameSite=Lax")
-        .doesNotContain("Domain");
+  @Test
+  void withoutItsSettingsTheSignInIsClosed() throws Exception {
+    assertProblem(http.get("/api/auth/github"), 404);
+    assertProblem(http.get("/api/auth/callback/github?code=c&state=s"), 404);
+    assertProblem(http.get("/api/me"), 401);
   }
 
   @Test
@@ -152,27 +154,12 @@ class ApiTest {
     var without =
         http.request("/test/echo", "Content-Type", "application/json")
             .POST(BodyPublishers.ofString("{\"text\":\"x\"}"));
-    assertProblem(http.send(without), 403);
+    var refused = http.send(without);
+    assertProblem(refused, 403);
+    // Nor is a token handed out here: only the owner gets one (SignInTest).
+    assertThat(refused.headers().allValues("Set-Cookie")).isEmpty();
 
-    // The value the API itself hands out, sent back the way a page does.
-    var cookie =
-        http.get("/test/slow").headers().allValues("Set-Cookie").stream()
-            .filter(value -> value.startsWith("__Host-listen-csrf="))
-            .findFirst()
-            .orElseThrow();
-    assertThat(cookie).contains("Path=/", "Secure", "SameSite=Lax").doesNotContain("HttpOnly");
-    var pair = cookie.substring(0, cookie.indexOf(';'));
-    var with =
-        http.request(
-                "/test/echo",
-                "Content-Type",
-                "application/json",
-                "Cookie",
-                pair,
-                "X-CSRF-Token",
-                pair.substring(pair.indexOf('=') + 1))
-            .POST(BodyPublishers.ofString("{\"text\":\"x\"}"));
-    assertThat(http.send(with).statusCode()).isEqualTo(200);
+    assertThat(http.post("/test/echo", "{\"text\":\"x\"}").statusCode()).isEqualTo(200);
   }
 
   @Test

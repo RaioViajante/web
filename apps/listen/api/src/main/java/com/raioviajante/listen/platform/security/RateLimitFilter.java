@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.stream.Stream;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -63,7 +62,7 @@ class RateLimitFilter extends OncePerRequestFilter {
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
-    var key = keys.resolve(request, SecurityContextHolder.getContext().getAuthentication());
+    var key = keys.resolve(request);
     if (key.isPresent()) {
       var route =
           routes.stream().filter(r -> r.matcher().matches(request)).findFirst().orElse(fallback);

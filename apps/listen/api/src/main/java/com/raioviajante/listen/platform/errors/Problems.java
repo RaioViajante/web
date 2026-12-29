@@ -8,11 +8,13 @@ import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import org.apache.coyote.BadRequestException;
 import org.apache.tomcat.util.http.InvalidParameterException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.CannotCreateTransactionException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -57,6 +59,9 @@ public class Problems {
         switch (error) {
           case InvalidParameterException form -> HttpStatus.resolve(form.getErrorCode());
           case BadRequestException malformed -> HttpStatus.BAD_REQUEST;
+          // The database does not answer. A session is read before any controller runs.
+          case DataAccessResourceFailureException unreachable -> HttpStatus.SERVICE_UNAVAILABLE;
+          case CannotCreateTransactionException unreachable -> HttpStatus.SERVICE_UNAVAILABLE;
           default -> null;
         };
     return code == null ? HttpStatus.INTERNAL_SERVER_ERROR : code;
