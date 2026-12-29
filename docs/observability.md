@@ -87,7 +87,7 @@ redaction, another reason to keep visitor input out of error messages. Vercel
 
 ## listen API
 
-Not deployed yet. `apps/listen/api` cannot use the package, so it follows the same rules in Java
+Live on Cloud Run. `apps/listen/api` cannot use the package, so it follows the same rules in Java
 ([0005](decisions/0005-java-observability.md)).
 
 **The line** has the fields above, with `app` as `listen-api`, `env` from `LISTEN_ENV` and `release`

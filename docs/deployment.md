@@ -1,6 +1,6 @@
 # deployment
 
-how the six Vercel projects are set up, when each one rebuilds, and how the listen API will deploy.<br>
+how the six Vercel projects are set up, when each one rebuilds, and how the listen API deploys.<br>
 what is live, and what was checked, is in [operations.md](operations.md).
 
 ## projects
@@ -14,8 +14,8 @@ what is live, and what was checked, is in [operations.md](operations.md).
 | `roll.raioviajante.com` | `roll`             | `apps/roll`    | Astro     |
 | `go.raioviajante.com`   | `go`               | `apps/go`      | none      |
 
-`listen.raioviajante.com` is planned: its web app on Vercel, from `apps/listen/web`, and its
-[API](#listen-api) on Google Cloud Run. Neither is deployed.
+listen's [API](#listen-api) is live on Google Cloud Run. `listen.raioviajante.com` is not: its web app,
+on Vercel from `apps/listen/web`, comes in phase 2.
 
 - Every project deploys from `RaioViajante/web`, production branch `main`.
 - `www.raioviajante.com` redirects (308) to `raioviajante.com`.
@@ -105,9 +105,8 @@ confirmed on real deployments ([operations.md](operations.md)).
 
 ## listen API
 
-The one thing here that Vercel does not deploy. **Written and not yet run:** no cloud project exists,
-and the workflow is off. The steps that turn it on are in
-[infra/listen](../infra/listen/README.md#first-time); the reasons, in
+The one thing here that Vercel does not deploy. Live on Cloud Run since 2026-12-29. How its cloud was
+set up is in [infra/listen](../infra/listen/README.md#first-time); the reasons, in
 [0006](decisions/0006-public-repository-deploys.md).
 
 `.github/workflows/listen-api-deploy.yml` starts on a push to `main` that changes `apps/listen/api`,
