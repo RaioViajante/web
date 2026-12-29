@@ -100,8 +100,9 @@ You need the `gcloud` CLI and Terraform 1.17. Replace what is in `<>`.
    openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add listen-probe-key --data-file=-
    ```
 
-   `listen-otlp-headers` and `listen-sentry-dsn` can wait. When they have values, set `otlp_endpoint`
-   and `sentry_enabled` in `terraform.tfvars`, apply again and deploy.
+   The two of the [sign-in](#the-sign-in) can wait, and so can `listen-otlp-headers` and
+   `listen-sentry-dsn`. When the last two have values, set
+   `otlp_endpoint` and `sentry_enabled` in `terraform.tfvars`, apply again and deploy.
 
 6. **The rest.** Read the plan before accepting it:
 
@@ -122,6 +123,56 @@ You need the `gcloud` CLI and Terraform 1.17. Replace what is in `<>`.
 Phase 2 uses `terraform output api_url` for the rewrite in the Vercel project of `apps/listen/web`.
 Nothing on Vercel changes before that.
 
+## the sign-in
+
+Until this is done the API runs and nobody can sign in. The order matters: a revision that reads an
+empty secret does not start.
+
+1. **GitHub.** Settings → Developer settings → OAuth Apps, on the owner's account, with two-factor
+   sign-in on. Two apps, each with a client secret of its own:
+
+   | App              | Homepage                          | Callback                                                   |
+   | ---------------- | --------------------------------- | ---------------------------------------------------------- |
+   | `listen`         | `https://listen.raioviajante.com` | `https://listen.raioviajante.com/api/auth/callback/github` |
+   | `listen (local)` | `http://localhost:4321`           | `http://localhost:4321/api/auth/callback/github`           |
+
+   The second is only for the `.env` of [the API](../../apps/listen/api/README.md#signing-in-locally).
+
+2. **The names of the secrets:**
+
+   ```sh
+   terraform apply -target=google_secret_manager_secret.listen
+   ```
+
+3. **Their values.** Paste the client secret of `listen`, then Ctrl-D twice. Nobody needs to see the
+   key that signs the cookies:
+
+   ```sh
+   gcloud secrets versions add listen-github-client-secret --data-file=-
+   openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add listen-session-key --data-file=-
+   ```
+
+4. **Who the owner is.** Set `sign_in` in `terraform.tfvars`, with the client id of `listen` and the
+   number that `gh api user --jq .id` prints. Then `terraform apply`, reading the plan.
+
+5. **Deploy**, by approving the one that waits or by running _listen API deploy_ by hand.
+
+**A new session key.** Add a version with the new key, a comma and the old one, then deploy: the first
+signs, and both are accepted, so nobody is signed out. After 90 days, the longest a session lives, add
+a version with only the new one and deploy again. If the key leaked, leave the old one out from the
+start and deploy: that ends every session, once the instances that were running have stopped. This
+prints nothing:
+
+```sh
+old=$(gcloud secrets versions access latest --secret listen-session-key)
+printf '%s,%s' "$(openssl rand -hex 32)" "${old%%,*}" |
+  gcloud secrets versions add listen-session-key --data-file=-
+unset old
+```
+
+**Signing out everywhere,** from a lost computer for example: in Neon's SQL Editor,
+`delete from spring_session;` on the `listen` database.
+
 ## afterwards
 
 - **Changing something:** edit, `terraform plan`, `terraform apply`. The image and the traffic belong
@@ -132,6 +183,7 @@ Nothing on Vercel changes before that.
   there is no supported way to stop it. Leave the Cloud Trace API as it is: `cloudapis.googleapis.com`
   depends on it, so do not force it off. The sample can hold the whole address, so
   [no address carries data](../../docs/decisions/0005-java-observability.md#cloud-runs-own-trace-sample).
+  The one exception is GitHub's answer to a sign-in, with a `code` and a `state` that were used once.
 
   After a deploy that adds routes, use them and then look. This only reads, and shows the name, the
   label keys and the address of each span in up to five traces of the last day:
