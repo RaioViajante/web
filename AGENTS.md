@@ -14,7 +14,7 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
 | `apps/roll`              | `@raioviajante/roll`          | Photo hobby, with its own design    |
 | `apps/go`                | `@raioviajante/go`            | Short links: redirects only         |
 | `apps/listen/web`        | `@raioviajante/listen`        | Read-aloud tool, web (planned)      |
-| `apps/listen/api`        | none: Maven, not pnpm         | Read-aloud tool, API (not deployed) |
+| `apps/listen/api`        | none: Maven, not pnpm         | Read-aloud tool, API (Cloud Run)    |
 | `packages/design`        | `@raioviajante/design`        | Shared design, behavior and artwork |
 | `packages/observability` | `@raioviajante/observability` | Server logs of root and dump        |
 
@@ -52,7 +52,7 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
 - `apps/go` is outside it too: redirects and one plain 404 page, described in
   `apps/go/AGENTS.md`.
 - `apps/listen` is the owner's read-aloud tool, in two parts: `web` (Astro, not
-  built yet) and `api` (Java, not deployed), whose cloud is described in
+  built yet) and `api` (Java, live on Cloud Run), whose cloud is described in
   `infra/listen`. `web` uses the shared tokens,
   font, parts and templates, but not the four-site shell, sound, search or
   Portuguese. See `docs/decisions/`. "All four apps" does not include it.

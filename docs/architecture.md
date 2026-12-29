@@ -28,16 +28,15 @@ The sites link to one another by full URL. None implements another site as a loc
 - A link into a case page must be a full navigation, because the CSP belongs to the document.
 - `/work/*` answers `noindex` and stays out of the sitemap and search.
 
-### listen (planned)
+### listen
 
-listen is a personal read-aloud tool with one user, its owner. Nothing of it is deployed. It has two
-parts: `apps/listen/web` (Astro, on Vercel), which does not exist yet, and `apps/listen/api` (Java, on
-Google Cloud Run). What exists is the groundwork:
+listen is a personal read-aloud tool with one user, its owner. It has two parts: `apps/listen/api`
+(Java), live on Google Cloud Run, and `apps/listen/web` (Astro, on Vercel), which comes in phase 2 and
+does not exist yet. What exists is the groundwork:
 
 - The [API](../apps/listen/api/README.md) starts, reports its health and refuses everything else. Its
   modules are Java packages, and a test keeps them apart. [infra/listen](../infra/listen/README.md)
-  describes its cloud, and nobody has applied it.
-
+  describes its cloud, which the owner applies by hand.
 - `LISTEN` in `site/sites.ts`, outside `SITES`: no search, locales, footer or sitemap lists it.
   `UNPUBLISHED_HOSTS` keeps it out of the production check and security.txt until it ships.
 - The shared legal and 404 templates accept it, and the workspace, boundaries test, CSP and Ignored

@@ -25,6 +25,36 @@ plus enough to explain a slow or failed request.
 - **The browser sends no telemetry to anyone.** The page reports nothing: only a failed
   call to the API is recorded, by the API.
 
+## Cloud Run's own trace sample
+
+Added 2026-12-29, after the first deploy. Separate from the OpenTelemetry above, Google records some
+requests by itself, before the application sees them.
+
+- **What it records:** [at most one request every ten seconds](https://docs.cloud.google.com/run/docs/trace)
+  for each instance, with its timing. The caller can also ask for a request to be recorded. Google's
+  [label for the address](https://docs.cloud.google.com/trace/docs/trace-labels) is defined as the
+  complete URL. No trace existed yet when this was written, so what Cloud Run really puts there is not
+  confirmed. Until it is, assume the host, the path and the query string.
+- **Why it stays:** the rate cannot be set. Turning the Cloud Trace API off means turning off
+  `cloudapis.googleapis.com`, which depends on it, and an organization policy needs an organization,
+  which a personal project does not have.
+- **Who can read it:** only who has a role in the Google Cloud project that allows it, such as owner,
+  editor, viewer or Cloud Trace user. Google keeps it for 30 days.
+
+**The rule: an address carries no data.** A path holds fixed words and opaque ids. Titles, text,
+searches, e-mail addresses and tokens go in the body or in a header, never in the path or the query
+string. `QueryParametersTest` fails when an endpoint declares a query parameter that is not on its
+list, which is empty. Nothing checks the paths: that is for review, and for the
+[audit](../../infra/listen/README.md#afterwards) after a deploy that adds routes.
+
+**Open until phase 5: the podcast feed.** [0001](0001-personal-only-access.md) puts a long random token
+in the feed's address, because a podcast app cannot sign in. This sample can record that address, so
+the token alone in the path must not ship without a decision. The options:
+
+- HTTP basic authentication on the feed, which keeps the secret in a header, if the podcast app
+  supports it;
+- the token in the path, accepting that it can be sampled, and easy to replace.
+
 ## alternatives
 
 - **Sentry in the browser too:** it would show errors the API never sees, but adds a third-party

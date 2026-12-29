@@ -128,8 +128,29 @@ Nothing on Vercel changes before that.
   to the deploy workflow, and Terraform ignores them. **A change to the service is live only after the
   next deploy**: until then its revision has no traffic, so run _listen API deploy_ by hand. A plan
   after a deploy also shows the revision's name being removed, which is expected.
-- **Tracing by Google:** leave the Cloud Trace API off. Cloud Run may record requests there by itself,
-  URLs included, and `logging.tf` covers only the logs. Check that it is empty after the first deploy.
+- **Tracing by Google:** Cloud Run sends a small sample of requests to Cloud Trace by itself, and
+  there is no supported way to stop it. Leave the Cloud Trace API as it is: `cloudapis.googleapis.com`
+  depends on it, so do not force it off. The sample can hold the whole address, so
+  [no address carries data](../../docs/decisions/0005-java-observability.md#cloud-runs-own-trace-sample).
+
+  After a deploy that adds routes, use them and then look. This only reads, and shows the name, the
+  label keys and the address of each span in up to five traces of the last day:
+
+  ```sh
+  printf 'Authorization: Bearer %s' "$(gcloud auth print-access-token)" |
+    curl -sS --get --header @- \
+      "https://cloudtrace.googleapis.com/v1/projects/$(gcloud config get project)/traces" \
+      --data-urlencode view=COMPLETE --data-urlencode pageSize=5 \
+      --data-urlencode "startTime=$(jq -nr 'now - 86400 | floor | todate')" |
+    jq 'if .error then error(.error.message) else . end |
+      [.traces[]?.spans[]? | {name, keys: (.labels // {} | keys),
+        address: (.labels // {} | with_entries(select(.key | test("url|path|host|target|query"; "i"))))}]'
+  ```
+
+  `[]` means that nothing was sampled; a refused request ends in an error instead. Anything but fixed
+  words and opaque ids in an address is a defect: move it to the body, and remember that Google keeps
+  the trace for 30 days. Do not paste the output in the repository or in an issue.
+
 - **A new value for a secret:** add a version, then deploy again. Cloud Run reads it whenever an
   instance starts, so the revision in production also takes it at its next start, before any deploy,
   and going back to an older revision does not bring the old value back. Check a database URL before
