@@ -25,7 +25,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.testcontainers.utility.MountableFile;
 
 /** The API and its migrations against a real PostgreSQL, each with its own role. */
 @Testcontainers
@@ -34,13 +33,7 @@ import org.testcontainers.utility.MountableFile;
     properties = {"management.server.port=0", "listen.probe-key=probe"})
 class DatabaseTest {
 
-  /** The same image and roles as compose.yaml. */
-  @Container
-  static final PostgreSQLContainer POSTGRES =
-      new PostgreSQLContainer("postgres:18-alpine")
-          .withCopyFileToContainer(
-              MountableFile.forHostPath("dev/roles.sql"),
-              "/docker-entrypoint-initdb.d/roles.sql");
+  @Container static final PostgreSQLContainer POSTGRES = Postgres.container();
 
   @Autowired private JdbcClient app;
   @Autowired private HikariDataSource pool;
@@ -92,7 +85,7 @@ class DatabaseTest {
                 .sql("select version from flyway_schema_history where success order by version")
                 .query(String.class)
                 .list())
-        .containsExactly("1");
+        .containsExactly("1", "2");
   }
 
   @Test
@@ -141,7 +134,8 @@ class DatabaseTest {
             SQLException.class,
             // insufficient_privilege: refused for who asks, not for how it is written.
             refused -> assertThat(refused.getSQLState()).isEqualTo("42501"));
-    assertThat(tables()).containsExactlyInAnyOrder("flyway_schema_history", "later");
+    assertThat(tables()).containsExactlyInAnyOrder(
+            "flyway_schema_history", "later", "spring_session", "spring_session_attributes");
   }
 
   /** What a later migration will do, with no grant of its own. */
@@ -165,8 +159,7 @@ class DatabaseTest {
   }
 
   private static String url(String role, String password) {
-    return "jdbc:postgresql://%s:%d/listen?user=%s&password=%s"
-        .formatted(POSTGRES.getHost(), POSTGRES.getMappedPort(5432), role, password);
+    return Postgres.url(POSTGRES, role, password);
   }
 
   private record Migration(int exit, String output) {}
