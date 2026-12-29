@@ -34,7 +34,7 @@ listen is a personal read-aloud tool with one user, its owner. It has two parts:
 (Java), live on Google Cloud Run, and `apps/listen/web` (Astro, on Vercel), which comes in phase 2 and
 does not exist yet. What exists is the groundwork:
 
-- The [API](../apps/listen/api/README.md) starts, reports its health and refuses everything else. Its
+- The [API](../apps/listen/api/README.md) signs its owner in, reports its health and refuses everything else. Its
   modules are Java packages, and a test keeps them apart. [infra/listen](../infra/listen/README.md)
   describes its cloud, which the owner applies by hand.
 - `LISTEN` in `site/sites.ts`, outside `SITES`: no search, locales, footer or sitemap lists it.

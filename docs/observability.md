@@ -100,14 +100,19 @@ from the image, plus:
 | `trace_id`   | the trace of the request                                                               |
 | `route`      | the pattern, such as `/api/texts/{id}`, not the path: a path can hold an id or a token |
 
-| Event            | Level | Means                                                     |
-| ---------------- | ----- | --------------------------------------------------------- |
-| `request_failed` | error | a request answered 5xx                                    |
-| `request_slow`   | warn  | it took `listen.slow-request` (2 s) or longer             |
-| `app_log`        | any   | our own code, without an event name; startup, for example |
-| `library_log`    | any   | a library's own line                                      |
+| Event                  | Level | Means                                                                                  |
+| ---------------------- | ----- | -------------------------------------------------------------------------------------- |
+| `request_failed`       | error | a request answered 5xx                                                                 |
+| `request_slow`         | warn  | it took `listen.slow-request` (2 s) or longer                                          |
+| `auth_signed_in`       | info  | the owner signed in                                                                    |
+| `auth_signed_out`      | info  | the owner signed out                                                                   |
+| `auth_rejected`        | info  | another account signed in and was turned away. Not which                               |
+| `auth_failed`          | warn  | a sign-in did not finish: cancelled, or GitHub did not answer                          |
+| `auth_cookie_rejected` | warn  | a session cookie without our signature. At most one line a minute, and never its value |
+| `app_log`              | any   | our own code, without an event name; startup, for example                              |
+| `library_log`          | any   | a library's own line                                                                   |
 
-A request that succeeds, or is refused with a 4xx, leaves no line. The metrics count it.
+Apart from the sign-in, a request that succeeds, or is refused with a 4xx, leaves no line. The metrics count it.
 
 **Stricter than the package**, because libraries quote what they were given: while a request is being
 served, a library's message and every exception's message are dropped, and only class names are kept.
@@ -129,8 +134,8 @@ Tomcat's are dropped at any time, because it quotes request lines and cookies be
 - **Limit:** Cloud Run slows the CPU between requests, so traces and metrics can arrive late. They are
   sent on shutdown, and can still be lost. The logs are the record to trust.
 
-`RedactionTest` runs the API as its own process, sends it a request full of private values, and looks
-for them in the logs and in everything it sends.
+`RedactionTest` runs the API as its own process, sends it requests full of private values, a sign-in
+that is turned away among them, and looks for them in the logs and in everything it sends.
 
 ## log drain (optional)
 

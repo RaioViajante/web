@@ -1,10 +1,11 @@
 # listen API
 
 the Java side of listen.raioviajante.com: Spring Boot on Cloud Run, for one person.<br>
-only the base exists: health, errors, logs, telemetry and security. no feature, no sign-in. it is live.
+the base and the owner's sign-in exist: no reading, library or voice yet. it is live.
 
 ```
-platform ···· configuration, errors, observability, security
+platform ···· configuration, errors, observability, security and the sign-in
+account ····· who is signed in, and signing out
 health ······ whether it runs, and whether it reaches the database
 ```
 
@@ -32,11 +33,19 @@ The `local` profile also serves the OpenAPI document at `/api/openapi.json`. Met
 are on `http://127.0.0.1:9090/actuator`, never on the public port. The variables are described in
 [.env.example](.env.example).
 
+### signing in locally
+
+Without the five sign-in variables the API runs and the sign-in is closed; with only some of them it
+does not start. Use the OAuth App made for this computer
+([infra/listen](../../../infra/listen/README.md#the-sign-in)), whose callback is on
+`http://localhost:4321`, where the web app's development server will pass `/api` to this one. Chrome
+and Firefox accept the `Secure` cookies on `http://localhost`; Safari does not.
+
 ## check it
 
 ```sh
 ./mvnw -B verify                                       # everything; Docker must be running
-./mvnw -B test -Dtest='!DatabaseTest'                  # without Docker
+./mvnw -B test -Dtest='!DatabaseTest,!SignInTest'      # without Docker
 ./mvnw test -Dtest=OpenApiTest -Dopenapi.write         # after changing an endpoint
 docker build -t listen-api . && ./smoke.sh listen-api  # the image starts, with its cache
 ```
@@ -46,13 +55,18 @@ it does not match the code.
 
 ## endpoints
 
-| Path                    | Open               | Answers                                                             |
-| ----------------------- | ------------------ | ------------------------------------------------------------------- |
-| `GET /api/health`       | yes                | the process runs. Never touches the database: Cloud Run probes this |
-| `GET /api/health/ready` | with the probe key | the database answers. The answer is kept for five seconds           |
-| anything else           | no                 | 404, or 403 for a write without the CSRF token                      |
+| Path                            | For                | Answers                                                             |
+| ------------------------------- | ------------------ | ------------------------------------------------------------------- |
+| `GET /api/health`               | anyone             | the process runs. Never touches the database: Cloud Run probes this |
+| `GET /api/health/ready`         | with the probe key | the database answers. The answer is kept for five seconds           |
+| `GET /api/auth/github`          | anyone             | a redirect to GitHub. Never touches the database                    |
+| `GET /api/auth/callback/github` | anyone             | a redirect to the web app: see [the sign-in](#the-sign-in)          |
+| `GET /api/me`                   | the owner          | their GitHub login and name, or 401                                 |
+| `POST /api/auth/logout`         | the owner          | 204 and no more session, or 401                                     |
+| anything else                   | nobody             | 404, to the owner too                                               |
 
-An endpoint is closed until it is added to `OpenEndpoints`.
+An endpoint is closed until it is added to `Endpoints`, as open or for the owner. A write without the
+CSRF token answers 403, whatever its address.
 
 **The probe key.** Asking the database wakes it, and it is billed while awake, so only the deploy may
 ask. The `X-Listen-Probe` header must hold `LISTEN_PROBE_KEY`; without it the answer is the same 404 as
@@ -62,12 +76,42 @@ for an address where nothing is, and an empty variable closes the endpoint. Loca
 curl -H 'X-Listen-Probe: local' http://localhost:8080/api/health/ready
 ```
 
-Every closed address answers 404 while there is no sign-in. With it, in phase 2, the endpoints that a
-session opens will answer 401.
-
 Every error is an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem with a `requestId`, also
 in the `X-Request-Id` header. Its text depends only on the status. The exception is in the log line
 with the same id, never in the answer.
+
+## the sign-in
+
+GitHub OAuth, with no scopes, for one account ([0001](../../../docs/decisions/0001-personal-only-access.md)).
+`GitHubSignIn` is where to start reading.
+
+```
+/api/auth/github ············ makes a state and a PKCE verifier, puts them in a cookie, goes to GitHub
+/api/auth/callback/github ··· checks them, trades the code for a token, asks who it is, drops the token
+        the owner ··········· a new session, then /
+        anyone else ········· no session and no row, then /not-owner
+        it did not finish ··· /#sign-in-failed
+```
+
+| Cookie                  | Given to                    | Holds                                 | Lasts      |
+| ----------------------- | --------------------------- | ------------------------------------- | ---------- |
+| `__Host-listen_signin`  | who starts a sign-in        | the state and the verifier, signed    | 10 minutes |
+| `__Host-listen_session` | the owner                   | the session's id and last day, signed | 90 days    |
+| `__Host-listen-csrf`    | the owner, by `GET /api/me` | a random value that the page repeats  | the visit  |
+
+- **Whoever does not press the button gets no cookie.**
+- **A session ends** after 30 days without use, or 90 days after the sign-in, whichever comes first.
+  Both are checked here, not trusted to the cookie. Signing in again replaces it.
+- **A made-up session cookie costs no query**: its signature is checked first. Nor does one past its
+  last day, one over the rate limit, or one whose session was already looked for and not found, so a
+  copy left in a lost computer cannot keep the database awake. `SignInTest` counts the connections.
+- **The session holds three strings**: the account's number, login and name. The number is compared
+  with `LISTEN_OWNER_ID` on every request.
+- **Expired rows are removed at the next sign-in.** Spring Session would do it every minute, and so
+  keep the database awake. If the database does not answer then, the sign-in did not finish.
+- **The sign-in's rate limit is shared.** Whoever comes through the web app has one of Vercel's few
+  addresses, so someone who insists can keep the owner from signing in for a while. A session that is
+  open does not notice.
 
 ## requests and trust
 
@@ -80,9 +124,10 @@ The Cloud Run address is public, and a request through Vercel looks like any oth
   `X-Forwarded-For` is used, because Cloud Run writes it. What comes before it is the caller's claim.
   Through Vercel, that last address is one of Vercel's. An IPv6 `/64` counts as one address.
 - **No trace context is accepted** from a caller, so none can choose our trace ids.
-- **Rate limits** are per person once someone is signed in, and per address on open endpoints. They
+- **Rate limits** are per address on open endpoints, and per session anywhere else. They
   are set by path in `application.yml`, and counted in each instance's memory.
-- **CSRF:** the page reads the `__Host-listen-csrf` cookie and sends it back as `X-CSRF-Token`.
+- **CSRF:** the page reads the `__Host-listen-csrf` cookie and sends it back as `X-CSRF-Token`, on
+  every request that changes something.
 - **Bodies** over 1 MB are refused before anything reads them, whoever sends them. Forms and uploads
   are off: the API speaks JSON, and large files will go straight to R2.
 
