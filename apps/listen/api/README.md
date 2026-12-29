@@ -1,7 +1,7 @@
 # listen API
 
 the Java side of listen.raioviajante.com: Spring Boot on Cloud Run, for one person.<br>
-only the base exists: health, errors, logs, telemetry and security. no feature, no sign-in, not deployed.
+only the base exists: health, errors, logs, telemetry and security. no feature, no sign-in. it is live.
 
 ```
 platform ···· configuration, errors, observability, security
