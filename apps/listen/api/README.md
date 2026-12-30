@@ -103,12 +103,13 @@ GitHub OAuth, with no scopes, for one account ([0001](../../../docs/decisions/00
 - **A session ends** after 30 days without use, or 90 days after the sign-in, whichever comes first.
   Both are checked here, not trusted to the cookie. Signing in again replaces it.
 - **A made-up session cookie costs no query**: its signature is checked first. Nor does one past its
-  last day, one over the rate limit, or one whose session was already looked for and not found, so a
+  last day, or one over the rate limit. One whose session ended costs a single query in each instance, so a
   copy left in a lost computer cannot keep the database awake. `SignInTest` counts the connections.
 - **The session holds three strings**: the account's number, login and name. The number is compared
   with `LISTEN_OWNER_ID` on every request.
 - **Expired rows are removed at the next sign-in.** Spring Session would do it every minute, and so
-  keep the database awake. If the database does not answer then, the sign-in did not finish.
+  keep the database awake. If the database does not answer then, the sign-in did not finish. If it stops just after,
+  or the browser still had a session, the answer is a 503 instead.
 - **The sign-in's rate limit is shared.** Whoever comes through the web app has one of Vercel's few
   addresses, so someone who insists can keep the owner from signing in for a while. A session that is
   open does not notice.

@@ -2,6 +2,7 @@ package com.raioviajante.listen.platform.security;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.session.Session;
 import org.springframework.session.SessionRepository;
 
@@ -47,6 +48,18 @@ class StoredSessions<S extends Session> implements SessionRepository<S> {
   public void deleteById(String id) {
     database.deleteById(id);
     ended.put(id, true);
+  }
+
+  /**
+   * Ends the browser's session, if it has one. The row goes first: invalidating removes the cookie
+   * even when the database fails, and a sign-out that did not happen would look as if it had.
+   */
+  void end(HttpServletRequest request) {
+    var session = request.getSession(false);
+    if (session != null) {
+      deleteById(session.getId());
+      session.invalidate();
+    }
   }
 
   void removeExpired() {

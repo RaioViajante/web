@@ -33,27 +33,21 @@ public class OwnerSession implements SecurityContextRepository {
   private final String ownerId;
   private final Duration absolute;
   private final CsrfCookie csrf;
+  private final StoredSessions<?> sessions;
 
-  OwnerSession(SignInProperties properties, CsrfCookie csrf) {
+  OwnerSession(SignInProperties properties, CsrfCookie csrf, StoredSessions<?> sessions) {
     this.ownerId = properties.ownerId();
     this.absolute = properties.absolute();
     this.csrf = csrf;
+    this.sessions = sessions;
   }
 
   /** Signs out: the row goes, and with it the cookies. */
   public void end(HttpServletRequest request, HttpServletResponse response) {
-    close(request);
+    sessions.end(request);
     csrf.saveToken(null, request, response);
     SecurityContextHolder.clearContext();
     log.atInfo().addKeyValue("event", "auth_signed_out").log("the owner signed out");
-  }
-
-  /** Ends the browser's session, if it has one. */
-  static void close(HttpServletRequest request) {
-    var session = request.getSession(false);
-    if (session != null) {
-      session.invalidate();
-    }
   }
 
   /** Called through loadDeferredContext, and so only when something asks who is calling. */

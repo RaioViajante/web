@@ -86,18 +86,15 @@ class SecurityConfiguration {
                     // 401 only where signing in helps. Every other closed address answers the
                     // same, whether something is there or not, and to the owner too.
                     .authenticationEntryPoint(
-                        (request, response, error) -> {
-                          // A cookie that opens nothing is of no use to the browser.
-                          if (!Cookies.read(request, SessionCookie.NAME).isEmpty()) {
-                            Cookies.remove(response, SessionCookie.NAME);
-                          }
-                          problems.write(
-                              request,
-                              response,
-                              endpoints.signedIn().matches(request)
-                                  ? HttpStatus.UNAUTHORIZED
-                                  : HttpStatus.NOT_FOUND);
-                        })
+                        // The session cookie stays, even one that opens nothing: this answer
+                        // could arrive after a sign-in in another tab, and take the new one.
+                        (request, response, error) ->
+                            problems.write(
+                                request,
+                                response,
+                                endpoints.signedIn().matches(request)
+                                    ? HttpStatus.UNAUTHORIZED
+                                    : HttpStatus.NOT_FOUND))
                     .accessDeniedHandler(
                         (request, response, error) ->
                             problems.write(

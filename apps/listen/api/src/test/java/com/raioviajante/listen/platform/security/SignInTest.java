@@ -43,6 +43,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DelegatingDataSource;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.junit.jupiter.Container;
@@ -410,14 +411,15 @@ class SignInTest {
   }
 
   @Test
-  void aSessionThatEndedIsLookedForOnceAndItsCookieRemoved() throws Exception {
+  void aSessionThatEndedIsLookedForOnce() throws Exception {
     var session = signIn();
     // Signing out everywhere, by hand.
     database.sql("delete from spring_session").update();
 
     var first = http.get("/api/me", "Cookie", session);
     assertThat(first.statusCode()).isEqualTo(401);
-    assertThat(cookie(first, SessionCookie.NAME)).isEmpty();
+    // This answer may arrive after another tab signed in, so it must not touch the cookie.
+    assertThat(first.headers().allValues("Set-Cookie")).isEmpty();
 
     // Whoever kept the cookie does not keep the database awake with it.
     CONNECTIONS.set(0);
@@ -536,6 +538,26 @@ class SignInTest {
     assertThat(count("spring_session")).isZero();
     assertThat(http.get("/api/me", "Cookie", session).statusCode()).isEqualTo(401);
     assertThat(output).contains("\"event\":\"auth_signed_out\"");
+  }
+
+  @Test
+  void aSignOutThatFailedDoesNotLookDone() throws Exception {
+    var session = signIn();
+    var csrf = cookie(http.get("/api/me", "Cookie", session), CSRF);
+    var admin =
+        JdbcClient.create(
+            new DriverManagerDataSource(Postgres.url(POSTGRES, "listen_migrator", "listen")));
+    admin.sql("revoke delete on spring_session from listen_app").update();
+    try {
+      var response =
+          http.send(logout("Cookie", session + "; " + CSRF + "=" + csrf, "X-CSRF-Token", csrf));
+
+      assertThat(response.statusCode()).isGreaterThanOrEqualTo(500);
+      assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
+      assertThat(http.get("/api/me", "Cookie", session).statusCode()).isEqualTo(200);
+    } finally {
+      admin.sql("grant delete on spring_session to listen_app").update();
+    }
   }
 
   // What is there, and for whom

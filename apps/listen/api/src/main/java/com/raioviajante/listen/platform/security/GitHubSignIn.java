@@ -115,7 +115,7 @@ class GitHubSignIn {
               user.userService(request -> owner(client, request));
             })
         .successHandler(GitHubSignIn::signedIn)
-        .failureHandler(GitHubSignIn::failed)
+        .failureHandler(this::failed)
         .withObjectPostProcessor(
             new ObjectPostProcessor<OAuth2LoginAuthenticationFilter>() {
               @Override
@@ -230,10 +230,10 @@ class GitHubSignIn {
     log.atInfo().addKeyValue("event", "auth_signed_in").log("the owner signed in");
   }
 
-  private static void failed(
+  private void failed(
       HttpServletRequest request, HttpServletResponse response, AuthenticationException error) {
     if (error instanceof NotOwnerException) {
-      OwnerSession.close(request);
+      sessions.end(request);
       // Not who: nothing about them is kept.
       log.atInfo().addKeyValue("event", "auth_rejected").log("an account that is not the owner's");
       redirect(response, NOT_OWNER);

@@ -107,7 +107,7 @@ from the image, plus:
 | `auth_signed_in`       | info  | the owner signed in                                                                    |
 | `auth_signed_out`      | info  | the owner signed out                                                                   |
 | `auth_rejected`        | info  | another account signed in and was turned away. Not which                               |
-| `auth_failed`          | warn  | a sign-in did not finish: cancelled, or GitHub did not answer                          |
+| `auth_failed`          | warn  | a sign-in did not finish: cancelled, or GitHub or the database did not answer          |
 | `auth_cookie_rejected` | warn  | a session cookie without our signature. At most one line a minute, and never its value |
 | `app_log`              | any   | our own code, without an event name; startup, for example                              |
 | `library_log`          | any   | a library's own line                                                                   |
