@@ -21,7 +21,7 @@ class ProblemHandler extends ResponseEntityExceptionHandler {
   @ExceptionHandler
   ResponseEntity<Object> unexpected(Exception error, WebRequest request) {
     return handleExceptionInternal(
-        error, null, new HttpHeaders(), HttpStatus.INTERNAL_SERVER_ERROR, request);
+        error, null, new HttpHeaders(), Problems.status(error), request);
   }
 
   /** Spring Security answers these itself (SecurityConfiguration). */

@@ -36,7 +36,26 @@ for other people. The code is public, so anyone can read how access works.
 - Access is as strong as the owner's GitHub account, which must have two-factor sign-in on.
 - If GitHub is down, a new sign-in fails; an open session keeps working.
 - Each authenticated request reads the session from the database.
-- **To do with the sign-in (phase 2): sign the session cookie.** Spring Session looks up whatever id
-  the cookie holds, so a request with a random one would reach Postgres and wake Neon, which is billed
-  while awake. The cookie will carry an HMAC of the id, and one with a bad signature will be refused
-  before any database lookup. The key will be a secret in Secret Manager.
+
+## how it was built
+
+Added 2026-12-29, with the API's side of the sign-in.
+
+- **The session cookie is signed.** Spring Session looks up whatever id the cookie holds, so a request
+  with a random one would reach Postgres and wake Neon, which is billed while awake. The cookie holds
+  the id, the last day it can be used and their HMAC-SHA256. One with a bad signature, or late, is
+  dropped before any database access. The key is a secret in Secret Manager, and a previous key can stay accepted while it is replaced.
+- **Starting a sign-in writes nothing either.** What must be remembered until GitHub answers is in a
+  signed cookie of ten minutes, not in a session.
+- **A session ends** after 30 days without use, or 90 days after the sign-in.
+- **404 and 401.** An address that does not exist answers 404 to everyone, the owner included, except
+  that a write without the CSRF token is refused with 403 before anything else is looked at. Only the
+  known endpoints of the owner answer 401 when nobody is signed in, so that the page knows to offer the
+  sign-in. Their addresses are in the public code anyway.
+- **GitHub gives more than is used.** With no scopes, its answer is still the whole public profile. The
+  API reads the number, login and name, keeps them for the owner only, and drops the token at once.
+- **Being turned away also ends the session** the browser had, if any: whoever is there now is not the
+  owner. The page cannot say which account it was, because that would put a login in an address
+  ([0005](0005-java-observability.md)).
+- **Vercel's previews cannot sign in.** They use the production API, and GitHub sends the browser back
+  to the production address only. They show the signed-out page, behind Vercel's own protection.

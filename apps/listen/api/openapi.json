@@ -8,22 +8,57 @@
     "url" : "/"
   } ],
   "paths" : {
+    "/api/auth/logout" : {
+      "post" : {
+        "operationId" : "signOut",
+        "responses" : {
+          "204" : {
+            "description" : "Signed out"
+          },
+          "401" : {
+            "description" : "Nobody is signed in"
+          }
+        },
+        "tags" : [ "account-controller" ]
+      }
+    },
     "/api/health" : {
       "get" : {
-        "tags" : [ "health-controller" ],
         "operationId" : "live",
         "responses" : {
           "200" : {
-            "description" : "OK",
             "content" : {
               "application/json" : {
                 "schema" : {
                   "$ref" : "#/components/schemas/Health"
                 }
               }
-            }
+            },
+            "description" : "OK"
           }
-        }
+        },
+        "tags" : [ "health-controller" ]
+      }
+    },
+    "/api/me" : {
+      "get" : {
+        "operationId" : "me",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Me"
+                }
+              }
+            },
+            "description" : "The owner"
+          },
+          "401" : {
+            "description" : "Nobody is signed in"
+          }
+        },
+        "tags" : [ "account-controller" ]
       }
     }
   },
@@ -36,6 +71,18 @@
             "type" : "string"
           }
         }
+      },
+      "Me" : {
+        "type" : "object",
+        "properties" : {
+          "login" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "login", "name" ]
       }
     }
   }

@@ -2,39 +2,36 @@ package com.raioviajante.listen.platform.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Optional;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
 /**
  * Whose allowance a request spends.
  *
  * <ul>
- *   <li>Signed in: the person, whatever the address. Traffic through Vercel shares a few addresses,
- *       and a new session must not bring a new allowance.
- *   <li>Not signed in, on an open endpoint: the address.
- *   <li>Not signed in, anywhere else: nobody's. The request is refused before it does any work.
+ *   <li>On an open endpoint: the address, even with a session, which is not read. Everyone who
+ *       comes through Vercel shares a few of them.
+ *   <li>Anywhere else, with a session cookie that we signed: the session, whatever the address. This
+ *       is before the session is looked for, so that a request over the limit costs no query.
+ *   <li>Anywhere else, without one: nobody's. The request is refused before it does any work.
  * </ul>
  */
 @Component
 class RateLimitKeys {
 
-  private final OpenEndpoints open;
+  private final Endpoints endpoints;
   private final ClientAddress addresses;
+  private final SessionCookie cookie;
 
-  RateLimitKeys(OpenEndpoints open, ClientAddress addresses) {
-    this.open = open;
+  RateLimitKeys(Endpoints endpoints, ClientAddress addresses, SessionCookie cookie) {
+    this.endpoints = endpoints;
     this.addresses = addresses;
+    this.cookie = cookie;
   }
 
-  Optional<String> resolve(HttpServletRequest request, Authentication authentication) {
-    if (authentication != null
-        && authentication.isAuthenticated()
-        && !(authentication instanceof AnonymousAuthenticationToken)) {
-      return Optional.of("user:" + authentication.getName());
+  Optional<String> resolve(HttpServletRequest request) {
+    if (endpoints.open().matches(request)) {
+      return Optional.of("ip:" + addresses.of(request));
     }
-    return open.matcher().matches(request)
-        ? Optional.of("ip:" + addresses.of(request))
-        : Optional.empty();
+    return cookie.readCookieValues(request).stream().findFirst().map(id -> "session:" + id);
   }
 }

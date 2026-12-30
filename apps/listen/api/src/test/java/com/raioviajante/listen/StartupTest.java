@@ -28,6 +28,11 @@ class StartupTest {
                   "--server.port=0",
                   "--management.server.port=0",
                   "--listen.probe-key=probe",
+                  "--listen.sign-in.origin=https://listen.example.com",
+                  "--listen.sign-in.owner-id=1",
+                  "--listen.sign-in.client-id=id",
+                  "--listen.sign-in.client-secret=secret",
+                  "--listen.sign-in.session-key=0123456789abcdef0123456789abcdef",
                   "--spring.datasource.hikari.connection-timeout=500",
                   "--spring.datasource.url=" + url)) {
         var http =
@@ -36,6 +41,8 @@ class StartupTest {
         assertThat(context.getBeanProvider(Flyway.class).stream()).isEmpty();
         assertThat(http.get("/api/health").statusCode()).isEqualTo(200);
         assertThat(http.get("/api/health/ready").statusCode()).isEqualTo(404);
+        assertThat(http.get("/api/auth/github").statusCode()).isEqualTo(302);
+        assertThat(http.get("/api/me").statusCode()).isEqualTo(401);
         assertThat(connections).hasValue(0);
 
         // The counter works: readiness, with the key, is what asks the database.

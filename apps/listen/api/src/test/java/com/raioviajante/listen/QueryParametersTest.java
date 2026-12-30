@@ -17,7 +17,8 @@ import tools.jackson.databind.json.JsonMapper;
  * goes in the body.
  *
  * <p>OpenApiTest keeps openapi.json equal to the code. An endpoint hidden from it, or one that reads
- * the query by itself, is not seen here.
+ * the query by itself, is not seen here: GitHub's answer to the sign-in is the only one, and the
+ * decision says why.
  */
 class QueryParametersTest {
 

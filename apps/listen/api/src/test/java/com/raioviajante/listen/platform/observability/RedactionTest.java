@@ -1,7 +1,9 @@
 package com.raioviajante.listen.platform.observability;
 
+import static java.util.Map.entry;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.raioviajante.listen.GitHubStub;
 import com.raioviajante.listen.Http;
 import com.raioviajante.listen.ListenApplication;
 import com.raioviajante.listen.platform.security.TestEndpoints;
@@ -15,6 +17,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,6 +35,8 @@ import org.springframework.boot.SpringApplication;
  */
 class RedactionTest {
 
+  private static final String SESSION_KEY = "session-key-that-nobody-may-see-1";
+
   private static final List<String> PRIVATE =
       List.of(
           "203.0.113.7",
@@ -45,6 +50,16 @@ class RedactionTest {
           "state-secret",
           "path-secret",
           "probe-secret",
+          "code-secret",
+          "error-secret",
+          "victor-login",
+          "Frankenstein",
+          "1818",
+          "public@example.com",
+          "mary-login",
+          GitHubStub.TOKEN,
+          GitHubStub.CLIENT_SECRET,
+          SESSION_KEY,
           "It was on a dreary night of November");
 
   /** The application with the test endpoints. */
@@ -52,6 +67,74 @@ class RedactionTest {
     public static void main(String[] args) {
       SpringApplication.run(new Class<?>[] {ListenApplication.class, TestEndpoints.class}, args);
     }
+  }
+
+  /** No database here: turning someone away needs none, and the owner's sign-in ends without it. */
+  @Test
+  void aSignInTellsNobodyWhoSignedIn() throws Exception {
+    var services = services();
+    var github = new GitHubStub();
+    try {
+      var endpoint = "http://127.0.0.1:" + services.getAddress().getPort();
+      var seen = new ArrayList<String>();
+      var logs =
+          run(
+              Map.ofEntries(
+                  entry("LISTEN_ENV", "production"),
+                  entry("LISTEN_ORIGIN", "https://listen.example.com"),
+                  entry("LISTEN_OWNER_ID", "1816"),
+                  entry("GITHUB_CLIENT_ID", "client-id"),
+                  entry("GITHUB_CLIENT_SECRET", GitHubStub.CLIENT_SECRET),
+                  entry("LISTEN_SESSION_KEY", SESSION_KEY),
+                  entry("LISTEN_SIGN_IN_GITHUB_AUTHORIZE_URI", github.authorizeUri()),
+                  entry("LISTEN_SIGN_IN_GITHUB_TOKEN_URI", github.tokenUri()),
+                  entry("LISTEN_SIGN_IN_GITHUB_USER_URI", github.userUri()),
+                  entry("LISTEN_DB_URL", "jdbc:postgresql://127.0.0.1:1/none"),
+                  entry("SPRING_DATASOURCE_HIKARI_CONNECTIONTIMEOUT", "500"),
+                  entry("OTEL_EXPORTER_OTLP_ENDPOINT", endpoint),
+                  entry("SENTRY_DSN", endpoint.replace("//", "//key@") + "/1")),
+              port -> {
+                github.account(1818, "victor-login", "Victor Frankenstein");
+                assertThat(signIn(port, "code=code-secret", seen)).isEqualTo("/not-owner");
+                assertThat(signIn(port, "error=error-secret&error_description=error-secret", seen))
+                    .isEqualTo("/#sign-in-failed");
+                github.losesTheAccount();
+                assertThat(signIn(port, "code=code-secret", seen)).isEqualTo("/#sign-in-failed");
+                github.account(1816, "mary-login", "Mary");
+                assertThat(signIn(port, "code=code-secret", seen)).isEqualTo("/#sign-in-failed");
+                new Http(port).get("/api/me", "Cookie", "__Host-listen_session=cookie-secret.x");
+              });
+
+      assertThat(logs)
+          .contains("\"auth_rejected\"", "\"auth_failed\"", "\"auth_cookie_rejected\"")
+          .doesNotContain("\"auth_signed_in\"", "\"request_failed\"");
+      assertThat(received).containsKey("/v1/traces");
+      seen.addAll(PRIVATE);
+      for (var secret : seen) {
+        assertThat(logs).as("logs").doesNotContain(secret);
+        received.forEach((path, body) -> assertThat(body).as(path).doesNotContain(secret));
+      }
+    } finally {
+      services.stop(0);
+      github.server().stop();
+    }
+  }
+
+  /** Where the browser ends, or the status if nowhere; {@code seen} gets the state and cookie. */
+  private static String signIn(int port, String answer, List<String> seen) throws Exception {
+    var http = new Http(port);
+    var start = http.get("/api/auth/github");
+    var location = start.headers().firstValue("Location").orElseThrow();
+    var state = location.replaceAll(".*[?&]state=([^&]*).*", "$1");
+    var cookie = start.headers().firstValue("Set-Cookie").orElseThrow().replaceAll(";.*", "");
+    seen.add(state.replace("%3D", ""));
+    seen.add(cookie.substring(cookie.lastIndexOf('.')));
+    var response =
+        http.get("/api/auth/callback/github?" + answer + "&state=" + state, "Cookie", cookie);
+    return response
+        .headers()
+        .firstValue("Location")
+        .orElseThrow();
   }
 
   @TempDir private Path directory;
@@ -106,7 +189,16 @@ class RedactionTest {
     }
   }
 
+  /** What a test does with the running API, on this port. */
+  private interface Requests {
+    void send(int port) throws Exception;
+  }
+
   private String run(Map<String, String> environment) throws Exception {
+    return run(environment, RedactionTest::everythingPrivate);
+  }
+
+  private String run(Map<String, String> environment, Requests requests) throws Exception {
     var output = directory.resolve("output.log");
     var builder =
         new ProcessBuilder(
@@ -119,41 +211,12 @@ class RedactionTest {
                 "--logging.level.org.springframework.boot.tomcat=info")
             .redirectErrorStream(true)
             .redirectOutput(output.toFile());
-    builder.environment().keySet().removeIf(name -> name.matches("(OTEL|SENTRY|LISTEN)_.*"));
+    builder.environment().keySet().removeIf(name -> name.matches("(OTEL|SENTRY|LISTEN|GITHUB)_.*"));
     builder.environment().putAll(environment);
 
     var process = builder.start();
     try {
-      var port = port(process, output);
-      var response =
-          new Http(port)
-              .post(
-                  "/test/notes/mary@example.com?token=query-secret&e=mary%40example.com",
-                  "{\"text\":\"It was on a dreary night of November\"}",
-                  "X-Forwarded-For",
-                  "2001:db8::7, 203.0.113.7",
-                  "Cookie",
-                  "other=cookie-secret",
-                  "Authorization",
-                  "Bearer bearer-secret",
-                  "User-Agent",
-                  "agent-secret",
-                  "traceparent",
-                  "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
-                  "X-Listen-Probe",
-                  "probe-secret",
-                  "tracestate",
-                  "vendor=state-secret");
-      assertThat(response.statusCode()).isEqualTo(500);
-      malformed(port, "GET /api/path-secret<x> HTTP/1.1\r\nHost: x\r\n\r\n");
-      malformed(
-          port,
-          "GET /api/health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"
-              + "Cookie: __Host-listen=cookie-secret x;\r\n\r\n");
-      malformed(
-          port,
-          "GET /api/health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"
-              + "Bad Header mary@example.com: query-secret\r\n\r\n");
+      requests.send(port(process, output));
     } finally {
       // SIGTERM, as Cloud Run sends: what is still in memory must leave before the end.
       process.destroy();
@@ -162,6 +225,38 @@ class RedactionTest {
       }
     }
     return Files.readString(output);
+  }
+
+  private static void everythingPrivate(int port) throws Exception {
+    var response =
+        new Http(port)
+            .post(
+                "/test/notes/mary@example.com?token=query-secret&e=mary%40example.com",
+                "{\"text\":\"It was on a dreary night of November\"}",
+                "X-Forwarded-For",
+                "2001:db8::7, 203.0.113.7",
+                "Cookie",
+                "other=cookie-secret",
+                "Authorization",
+                "Bearer bearer-secret",
+                "User-Agent",
+                "agent-secret",
+                "traceparent",
+                "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+                "X-Listen-Probe",
+                "probe-secret",
+                "tracestate",
+                "vendor=state-secret");
+    assertThat(response.statusCode()).isEqualTo(500);
+    malformed(port, "GET /api/path-secret<x> HTTP/1.1\r\nHost: x\r\n\r\n");
+    malformed(
+        port,
+        "GET /api/health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"
+            + "Cookie: __Host-listen=cookie-secret x;\r\n\r\n");
+    malformed(
+        port,
+        "GET /api/health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n"
+            + "Bad Header mary@example.com: query-secret\r\n\r\n");
   }
 
   /** What Tomcat reads, and may complain about, before any filter of ours. */

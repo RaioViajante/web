@@ -13,7 +13,7 @@ class ModulesTest {
   @Test
   void modulesUseOnlyWhatOthersExpose() {
     assertThat(modules.stream().map(ApplicationModule::getDisplayName))
-        .containsExactlyInAnyOrder("Platform", "Health");
+        .containsExactlyInAnyOrder("Platform", "Health", "Account");
     modules.verify();
   }
 }

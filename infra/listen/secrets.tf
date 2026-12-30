@@ -6,9 +6,11 @@ locals {
     # Each is a whole JDBC URL, with its role and password.
     database_url_app      = "listen-database-url-app"
     database_url_migrator = "listen-database-url-migrator"
+    github_client_secret  = "listen-github-client-secret"
     otlp_headers          = "listen-otlp-headers"
     probe_key             = "listen-probe-key"
     sentry_dsn            = "listen-sentry-dsn"
+    session_key           = "listen-session-key"
   }
 
   # What the service reads, by variable. Reading a secret with no value stops a
@@ -17,6 +19,10 @@ locals {
     {
       LISTEN_DB_URL    = "database_url_app"
       LISTEN_PROBE_KEY = "probe_key"
+    },
+    var.sign_in == null ? {} : {
+      GITHUB_CLIENT_SECRET = "github_client_secret"
+      LISTEN_SESSION_KEY   = "session_key"
     },
     var.otlp_endpoint == "" ? {} : { OTEL_EXPORTER_OTLP_HEADERS = "otlp_headers" },
     var.sentry_enabled ? { SENTRY_DSN = "sentry_dsn" } : {},

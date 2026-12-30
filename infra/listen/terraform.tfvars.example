@@ -8,5 +8,9 @@ monthly_budget = {
 }
 
 # Once the matching secrets have values (README.md).
+# sign_in = {
+#   owner_id  = "<your number on GitHub>"
+#   client_id = "<the OAuth App's client id>"
+# }
 # otlp_endpoint  = "https://<host>/otlp"
 # sentry_enabled = true

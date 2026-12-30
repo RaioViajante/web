@@ -57,6 +57,18 @@ resource "google_cloud_run_v2_service" "api" {
       }
 
       dynamic "env" {
+        for_each = var.sign_in == null ? {} : {
+          LISTEN_ORIGIN    = "https://listen.raioviajante.com"
+          LISTEN_OWNER_ID  = var.sign_in.owner_id
+          GITHUB_CLIENT_ID = var.sign_in.client_id
+        }
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+
+      dynamic "env" {
         for_each = var.otlp_endpoint == "" ? [] : [var.otlp_endpoint]
         content {
           name  = "OTEL_EXPORTER_OTLP_ENDPOINT"

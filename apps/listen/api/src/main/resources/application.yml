@@ -15,10 +15,27 @@ listen:
   probe-key: ${LISTEN_PROBE_KEY:}
   health:
     keep: 5s
+  # The first five go together: with none, nobody can sign in (README.md).
+  sign-in:
+    origin: ${LISTEN_ORIGIN:}
+    owner-id: ${LISTEN_OWNER_ID:}
+    client-id: ${GITHUB_CLIENT_ID:}
+    client-secret: ${GITHUB_CLIENT_SECRET:}
+    session-key: ${LISTEN_SESSION_KEY:}
+    idle: 30d
+    absolute: 90d
+    github:
+      authorize-uri: https://github.com/login/oauth/authorize
+      token-uri: https://github.com/login/oauth/access_token
+      user-uri: https://api.github.com/user
+      timeout: 5s
   rate-limit:
     max-keys: 10000
     rules:
       - path: /api/health/**
+        limit: { requests: 60, period: 1m }
+      # Everyone who comes through the web app shares Vercel's few addresses.
+      - path: /api/auth/**
         limit: { requests: 60, period: 1m }
     fallback: { requests: 300, period: 1m }
 
@@ -30,20 +47,15 @@ server:
   # No X-Forwarded-* header changes what the API believes about a request: a
   # direct caller can send any of them (docs/decisions/0002-api-on-cloud-run.md).
   request.header.forwarded.strategy: none
-  servlet:
-    session:
-      timeout: 30d
-      cookie:
-        name: __Host-listen
-        http-only: true
-        secure: true
-        same-site: lax
-        path: /
 
 spring:
   # Both read a body before any check of ours. Neither is used: the API speaks
   # JSON, and large files go straight to R2.
-  mvc.formcontent.filter.enabled: false
+  mvc:
+    formcontent.filter.enabled: false
+    # An event nobody listens to. It reads the session at the end of every
+    # request, health included, which would wake the database.
+    publish-request-handled-events: false
   servlet.multipart.enabled: false
   application.name: listen-api
   main.banner-mode: off
@@ -82,6 +94,8 @@ logging:
 
 springdoc:
   default-produces-media-type: application/json
+  # The same order whatever finds the controllers, since the file is committed.
+  writer-with-order-by-keys: true
   api-docs:
     # Outside production only (application-local.yml).
     enabled: false

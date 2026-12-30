@@ -41,9 +41,4 @@ public class FailingController {
     Thread.sleep(150);
     return new Note("slow");
   }
-
-  @GetMapping("/session")
-  void session(HttpServletRequest request) {
-    request.getSession(true);
-  }
 }

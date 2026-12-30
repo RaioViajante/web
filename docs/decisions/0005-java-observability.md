@@ -47,6 +47,14 @@ string. `QueryParametersTest` fails when an endpoint declares a query parameter 
 list, which is empty. Nothing checks the paths: that is for review, and for the
 [audit](../../infra/listen/README.md#afterwards) after a deploy that adds routes.
 
+**The one exception: GitHub's answer to a sign-in.** OAuth brings the browser back to
+`/api/auth/callback/github?code=…&state=…`, and that cannot be changed. If Google records it, or Vercel
+does on the way, neither value is of use: GitHub accepts a code once and for ten minutes, and only with
+the client secret and the PKCE verifier; the state works only with the signed cookie of the browser
+that started. Neither says who signed in. After it, the API answers with addresses that carry nothing:
+`/`, `/not-owner` or `/#sign-in-failed`, whose fragment never leaves the browser. The callback is a
+filter, not a controller, so `QueryParametersTest` does not see it.
+
 **Open until phase 5: the podcast feed.** [0001](0001-personal-only-access.md) puts a long random token
 in the feed's address, because a podcast app cannot sign in. This sample can record that address, so
 the token alone in the path must not ship without a decision. The options:
