@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -486,7 +487,7 @@ class SignInTest {
     created(Duration.ofDays(90).plusMinutes(5));
     var response = http.get("/api/me", "Cookie", session);
     assertThat(response.statusCode()).isEqualTo(401);
-    assertThat(cookie(response, SessionCookie.NAME)).isEmpty();
+    assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
     assertThat(count("spring_session")).isZero();
   }
 
@@ -544,19 +545,47 @@ class SignInTest {
   void aSignOutThatFailedDoesNotLookDone() throws Exception {
     var session = signIn();
     var csrf = cookie(http.get("/api/me", "Cookie", session), CSRF);
+
+    assertFailsAndKeeps(
+        session,
+        () -> http.send(logout("Cookie", session + "; " + CSRF + "=" + csrf, "X-CSRF-Token", csrf)));
+  }
+
+  @Test
+  void aSignInThatCannotEndTheOldSessionKeepsIt() throws Exception {
+    var session = signIn();
+    assertFailsAndKeeps(session, () -> callback(start(), "code-2", session));
+
+    GITHUB.account(1818, "victor-login", "Victor Frankenstein");
+    assertFailsAndKeeps(session, () -> callback(start(), "code-3", session));
+  }
+
+  /** Here a session's row cannot be deleted; anything else in the database works. */
+  private void assertFailsAndKeeps(String session, Callable<HttpResponse<String>> request)
+      throws Exception {
     var admin =
         JdbcClient.create(
             new DriverManagerDataSource(Postgres.url(POSTGRES, "listen_migrator", "listen")));
-    admin.sql("revoke delete on spring_session from listen_app").update();
+    admin
+        .sql(
+            """
+            create function refuse() returns trigger language plpgsql
+            as $$ begin raise exception 'refused'; end $$
+            """)
+        .update();
+    admin
+        .sql(
+            "create trigger refuse before delete on spring_session for each row execute function refuse()")
+        .update();
     try {
-      var response =
-          http.send(logout("Cookie", session + "; " + CSRF + "=" + csrf, "X-CSRF-Token", csrf));
+      var response = request.call();
 
       assertThat(response.statusCode()).isGreaterThanOrEqualTo(500);
-      assertThat(response.headers().allValues("Set-Cookie")).isEmpty();
+      assertThat(response.headers().allValues("Set-Cookie"))
+          .noneMatch(line -> line.startsWith(SessionCookie.NAME) || line.startsWith(CSRF));
       assertThat(http.get("/api/me", "Cookie", session).statusCode()).isEqualTo(200);
     } finally {
-      admin.sql("grant delete on spring_session to listen_app").update();
+      admin.sql("drop function refuse() cascade").update();
     }
   }
 

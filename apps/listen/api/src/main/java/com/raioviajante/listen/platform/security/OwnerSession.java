@@ -90,7 +90,9 @@ public class OwnerSession implements SecurityContextRepository {
     }
     // The owner is checked again each time, so that changing LISTEN_OWNER_ID ends every session.
     if (tooOld(session) || ownerId.isEmpty() || !ownerId.equals(session.getAttribute(ID))) {
-      session.invalidate();
+      // Only the row. Invalidating would also remove the cookie, and this answer could arrive after a
+      // sign-in in another tab, and take the new one.
+      sessions.deleteById(session.getId());
       return Optional.empty();
     }
     return Optional.of(

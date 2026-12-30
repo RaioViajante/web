@@ -35,6 +35,7 @@ class SecurityConfiguration {
       RateLimitKeys keys,
       SignInProperties signIn,
       GitHubSignIn github,
+      StoredSessions<?> stored,
       OwnerSession session,
       CsrfCookie csrfCookie,
       ListenProperties properties,
@@ -63,8 +64,14 @@ class SecurityConfiguration {
                 csrf.csrfTokenRepository(csrfCookie)
                     .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
         .securityContext(context -> context.securityContextRepository(session))
-        // A sign-in starts a new session and ends the one the browser had.
-        .sessionManagement(sessions -> sessions.sessionFixation(fixation -> fixation.newSession()))
+        // A sign-in ends the session the browser had, and starts a new one. Added, not set: setting
+        // it would bring a filter that reads the session on every request.
+        .sessionManagement(
+            sessions ->
+                sessions
+                    .addSessionAuthenticationStrategy(
+                        (owner, request, response) -> stored.end(request))
+                    .sessionFixation(fixation -> fixation.newSession()))
         .headers(
             headers ->
                 headers
