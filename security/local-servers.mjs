@@ -4,40 +4,33 @@ import { spawn } from "node:child_process";
 // Running servers are reused; otherwise the built apps are started and
 // `stop()` ends them (pnpm spawns the server as a child, so the whole process
 // group is stopped). Exit code 2 from a verifier means "nothing was verified".
-export const ports = { root: 3002, dump: 3001, docs: 4321, lab: 4322 };
-/** roll is not one of the four sites (site/sites.ts), so callers ask for it by name. */
+export const ports = {
+  root: 3002,
+  dump: 3001,
+  docs: Number(process.env.DOCS_PREVIEW_PORT ?? 4321),
+  lab: 4322,
+};
+/** Standalone hosts sit outside the four sites in site/sites.ts. */
 export const rollPort = 4323;
-const portOf = (site) => (site === "roll" ? rollPort : ports[site]);
+export const listenPort = Number(process.env.LISTEN_PREVIEW_PORT ?? 4324);
+const portOf = (site) =>
+  ({ ...ports, roll: rollPort, "listen/web": listenPort })[site];
+const preview = (port) => [
+  "astro",
+  "preview",
+  "--ignore-lock",
+  "--host",
+  "127.0.0.1",
+  "--port",
+  String(port),
+];
 const commands = {
   root: ["next", "start", "-p", "3002"],
   dump: ["next", "start", "-p", "3001"],
-  docs: [
-    "astro",
-    "preview",
-    "--ignore-lock",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    "4321",
-  ],
-  lab: [
-    "astro",
-    "preview",
-    "--ignore-lock",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    "4322",
-  ],
-  roll: [
-    "astro",
-    "preview",
-    "--ignore-lock",
-    "--host",
-    "127.0.0.1",
-    "--port",
-    "4323",
-  ],
+  docs: preview(ports.docs),
+  lab: preview(ports.lab),
+  roll: preview(rollPort),
+  "listen/web": preview(listenPort),
 };
 const up = (site) =>
   fetch(`http://127.0.0.1:${portOf(site)}/`).then(

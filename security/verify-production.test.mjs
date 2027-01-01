@@ -35,6 +35,7 @@ test("the check visits every deployed host, and no host before it ships", () => 
     "lab",
     "roll",
     "go",
+    "listen",
   ]);
 });
 

@@ -196,7 +196,8 @@ a:hover {
 .rv-nav .rv-label {
   margin-bottom: 17.6px;
 }
-.rv-nav a {
+.rv-nav a,
+.rv-nav__text {
   display: flex;
   gap: 10px;
   text-decoration: none;
@@ -807,7 +808,8 @@ kbd {
   .rv-nav[data-nav="pages"] .rv-label {
     grid-column: 1 / -1;
   }
-  .rv-nav a {
+  .rv-nav a,
+  .rv-nav__text {
     padding: 5.3px 8.8px;
   }
   .rv-nav a.rv-search {

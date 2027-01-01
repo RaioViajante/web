@@ -211,6 +211,20 @@ async function checksFor(site) {
       status: 404,
     });
   } else checks["/"] = page("/", { status: 200 });
+  if (site === "listen") {
+    checks["/api/health"] = async () =>
+      responseProblems(await get(origin + "/api/health"), { status: 200 });
+    checks["/api/me"] = async () => {
+      const response = await get(origin + "/api/me");
+      const problems = responseProblems(response, { status: 401 });
+      const type = response.headers.get("content-type")?.split(";")[0];
+      if (type !== "application/problem+json")
+        problems.push("expected application/problem+json");
+      if (response.headers.has("set-cookie"))
+        problems.push("anonymous request set a cookie");
+      return problems;
+    };
+  }
   if (site === "dump")
     checks["/rss.xml"] = async () => {
       const response = await get(`${origin}/rss.xml`);

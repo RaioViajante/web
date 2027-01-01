@@ -1,0 +1,62 @@
+---
+import fontUrl from "@raioviajante/design/fonts/NotoSansMono-Latin-Variable.woff2?url";
+import { themeColor } from "@raioviajante/design/theme-color";
+import "@raioviajante/design/fonts.css";
+import "@raioviajante/design/styles.css";
+import "../styles/listen.css";
+import { ListenNav } from "./ListenNav";
+import { LISTEN } from "../../../../../site/sites";
+
+interface Props {
+  title?: string;
+  current?: string;
+  session?: boolean;
+}
+
+const { title, current, session = false } = Astro.props;
+const color = await themeColor();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta property="og:image" content={LISTEN.href + "/og-image.jpg"} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="theme-color" content={color} />
+    <link
+      rel="preload"
+      href={fontUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon.png" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>{title ? title + " — listen" : "listen"}</title>
+  </head>
+  <body>
+    <a class="rv-skip" href="#content">
+      Skip to content
+    </a>
+    {session ? (
+      <slot />
+    ) : (
+      <div class="rv-shell listen-shell">
+        <ListenNav current={current} />
+        <main class="rv-main rv-column listen-main" id="content" tabindex="-1">
+          <slot />
+        </main>
+      </div>
+    )}
+    <script>
+      import { startPageBehavior } from "@raioviajante/design/page-behavior";
+      startPageBehavior();
+    </script>
+  </body>
+</html>

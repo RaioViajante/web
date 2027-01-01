@@ -7,7 +7,10 @@ import { shippedSources } from "./source-files.mjs";
 // source, and every third-party script origin, must be on this list. Adding a
 // new use fails here until the inventory and the privacy pages are reviewed.
 const apis = {
-  "document.cookie": ["packages/design/sound/preference.ts"],
+  "document.cookie": [
+    "apps/listen/web/src/session/Session.tsx",
+    "packages/design/sound/preference.ts",
+  ],
   localStorage: ["packages/design/sound/preference.ts"], // legacy value, read once
   sessionStorage: [],
   indexedDB: [],
@@ -59,7 +62,7 @@ test("giscus is the only third-party script and loads from one place", async () 
 });
 
 test("no analytics or telemetry dependency is installed", async () => {
-  for (const app of ["root", "dump", "docs", "lab", "roll", "go"]) {
+  for (const app of ["root", "dump", "docs", "lab", "roll", "go", "listen/web"]) {
     const pkg = JSON.parse(
       await readFile(
         new URL(`../apps/${app}/package.json`, import.meta.url),

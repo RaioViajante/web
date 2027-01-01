@@ -1,0 +1,48 @@
+.listen-shell {
+  width: min(calc(100% - 48px), var(--shell));
+  padding-block: clamp(32px, 7vw, 96px);
+}
+
+.listen-main {
+  width: 100%;
+}
+
+.listen-shell .rv-sidebar a,
+.listen-action {
+  min-height: 44px;
+  align-items: center;
+}
+
+.listen-action {
+  display: inline-flex;
+  padding: 0 12px;
+  color: var(--fg);
+  background: transparent;
+  border: 1px solid var(--fg-2);
+  font: inherit;
+}
+
+.listen-action:hover {
+  color: var(--hover-link);
+}
+
+.listen-sign-in {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.listen-account {
+  overflow-wrap: anywhere;
+}
+
+.listen-account .listen-action {
+  padding-inline: 0;
+  border: 0;
+  text-decoration: underline;
+}
+
+.listen-excerpt {
+  max-width: 62ch;
+  margin: 36px auto 0;
+}

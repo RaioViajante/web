@@ -14,23 +14,12 @@ import { attachScrollRegions } from "./scroll-regions";
 import { attachSearch } from "./search/client";
 import { initOwnerClock, updateOwnerClocks } from "./clock";
 import { attachMotion } from "./motion";
-import { prefersReducedMotion } from "./reduced-motion";
-import { attachTypedTitles, settleTypedTitles } from "./typed";
-
-function fillRequestedPath() {
-  document
-    .querySelectorAll<HTMLElement>("[data-requested-path]")
-    .forEach((node) => {
-      if (node.textContent !== window.location.pathname)
-        node.textContent = window.location.pathname;
-    });
-}
+import { attachTypedTitles } from "./typed";
+import { refreshPagePresentation } from "./page-behavior";
 
 function refreshPageState() {
-  fillRequestedPath();
+  refreshPagePresentation();
   updateOwnerClocks();
-  // A page that arrives under reduced motion has nothing to type.
-  if (prefersReducedMotion()) settleTypedTitles();
 }
 
 export function startBehavior() {

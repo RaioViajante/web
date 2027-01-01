@@ -10,7 +10,7 @@ import {
   securityTxtPath,
 } from "./security-txt.ts";
 
-const sites = ["root", "dump", "docs", "lab", "roll", "go"];
+const sites = ["root", "dump", "docs", "lab", "roll", "go", "listen"];
 
 test("every published host is covered", () => {
   assert.deepEqual(
@@ -31,7 +31,7 @@ test("a host leaves the unpublished list once its app can be deployed", () => {
 for (const site of sites) {
   test(`${site}: committed security.txt matches the source and is valid`, async () => {
     const file = new URL(
-      `../apps/${site}/public${securityTxtPath}`,
+      `../apps/${site === "listen" ? "listen/web" : site}/public${securityTxtPath}`,
       import.meta.url,
     );
     const text = await readFile(file, "utf8");

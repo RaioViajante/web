@@ -1,0 +1,25 @@
+---
+import { PageHeader } from "@raioviajante/design/parts";
+import ListenLayout from "../components/ListenLayout.astro";
+import { LISTEN } from "../../../../../site/sites";
+---
+
+<ListenLayout session>
+  <div
+    id="listen-session"
+    class="rv-shell listen-shell"
+    data-production-origin={LISTEN.href}
+  >
+    <main class="rv-main rv-column listen-main" id="content" tabindex="-1">
+      <PageHeader title="listen" />
+      <p role="status">Checking sign-in…</p>
+      <noscript>
+        <p>
+          Enable JavaScript to check your session.{" "}
+          <a href="/privacy">Privacy</a>
+        </p>
+      </noscript>
+    </main>
+  </div>
+  <script src="../session/mount.tsx"></script>
+</ListenLayout>

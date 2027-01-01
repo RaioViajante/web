@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -13,14 +13,11 @@ const root = resolve(fileURLToPath(import.meta.url), "../..");
 const skip = new Set(["node_modules", ".next", "dist", ".astro", "coverage", ".git", "test-results"]);
 const exts = /\.(ts|tsx|mjs|astro)$/;
 
-// Directories that are apps. listen's web app does not exist yet: until it does,
-// the synthetic cases below are what test its rules. Its API is Java.
+// Directories that are web apps. Listen's API is Java.
 const apps = ["root", "dump", "docs", "lab", "roll", "go", "listen/web"];
-const planned = ["apps/listen/web"];
 
 function files(dir) {
   const out = [];
-  if (planned.includes(relative(root, dir)) && !existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
     if (skip.has(name)) continue;
     const path = join(dir, name);

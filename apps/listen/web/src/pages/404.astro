@@ -1,0 +1,18 @@
+---
+import { NotFoundPage } from "@raioviajante/design/templates";
+import ListenLayout from "../components/ListenLayout.astro";
+
+const tryInstead = [
+  { label: "home", value: "listen", href: "/" },
+  { label: "privacy", value: "privacy policy", href: "/privacy" },
+];
+---
+
+<ListenLayout title="Page not found">
+  <NotFoundPage
+    site="listen"
+    locale="en"
+    line="This page could not be found."
+    tryInstead={tryInstead}
+  />
+</ListenLayout>
