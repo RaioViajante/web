@@ -1,6 +1,6 @@
 # browser storage and third parties
 
-what the six apps store in the browser, and who else they contact.<br>
+what the seven web apps store in the browser, and who else they contact.<br>
 facts only: this is not a legal assessment.
 
 Whether any consent mechanism is required is not answered here; that needs review by the site
@@ -26,7 +26,12 @@ name them), or when this page stops naming the keys.
 | `localStorage` key `starlight-theme` | docs origin, returning visitors | an older theme switcher                         | inactive legacy value; nothing reads or writes it |
 | `localStorage` key `lab-theme`       | lab origin, returning visitors  | an older theme switcher                         | inactive legacy value; nothing reads or writes it |
 
-Nothing else: no other cookie or storage from our code, no `sessionStorage`, IndexedDB, Cache
+Listen's API also sets the temporary `__Host-listen_signin` cookie during OAuth and the
+owner-only `__Host-listen_session` and `__Host-listen-csrf` cookies. See
+[the sign-in contract](../apps/listen/api/README.md#the-sign-in). The web app reads the CSRF
+cookie for sign-out. It writes no browser storage.
+
+No `sessionStorage`, IndexedDB, Cache
 Storage or service workers. Search state, lab input and lab results live in page memory and
 are lost on reload.
 

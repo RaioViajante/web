@@ -1,6 +1,6 @@
 # browser and accessibility checks
 
-the five built apps in a real Chromium, with Playwright and axe.<br>
+the six built apps in a real Chromium, with Playwright and axe.<br>
 nothing here reaches a public host.
 
 ## run it
@@ -78,6 +78,11 @@ docs anchors, the font fallback, the gallery, and Root's projects and cases.
 **Roll** has its own spec, `e2e/roll.spec.ts`, because it does not use the shared shell: the
 same page audit at both viewports on every page type (one photo page stands for all), its
 headers, internal links and files, and the home, photo and table interactions.
+
+**Listen** has its own spec, `e2e/listen.spec.ts`. The API is mocked to cover session loading,
+sign-in failure, owner rendering, and successful and failed sign-out. It also checks the public
+pages at both viewports. Use `LISTEN_PREVIEW_PORT` if local port 4324 is occupied, or
+`DOCS_PREVIEW_PORT` to move the Docs preview while Listen development uses port 4321.
 
 ## why giscus is outside it
 

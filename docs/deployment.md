@@ -1,6 +1,6 @@
 # deployment
 
-how the six Vercel projects are set up, when each one rebuilds, and how the listen API deploys.<br>
+how the seven Vercel projects are set up, when each one rebuilds, and how the listen API deploys.<br>
 what is live, and what was checked, is in [operations.md](operations.md).
 
 ## projects
@@ -13,9 +13,10 @@ what is live, and what was checked, is in [operations.md](operations.md).
 | `lab.raioviajante.com`  | `lab`              | `apps/lab`     | Astro     |
 | `roll.raioviajante.com` | `roll`             | `apps/roll`    | Astro     |
 | `go.raioviajante.com`   | `go`               | `apps/go`      | none      |
+| `listen.raioviajante.com` | `listen` | `apps/listen/web` | Astro |
 
-listen's [API](#listen-api) is live on Google Cloud Run. `listen.raioviajante.com` is not: its web app,
-on Vercel from `apps/listen/web`, comes in phase 2.
+Listen's [API](#listen-api) is live on Google Cloud Run. See the [web setup](#listen-web)
+for the first release of `listen.raioviajante.com`.
 
 - Every project deploys from `RaioViajante/web`, production branch `main`.
 - `www.raioviajante.com` redirects (308) to `raioviajante.com`.
@@ -40,8 +41,8 @@ wins over the same setting in the dashboard.
 
 ```
 framework ········ nextjs (root, dump), astro (docs, lab, roll), null (go)
-ignoreCommand ···· node ../../security/vercel-ignore.mjs, the same in all six
-headers ·········· security headers for docs, lab, roll and go
+ignoreCommand ···· node ../../security/vercel-ignore.mjs, the shared script; listen uses one extra parent directory
+headers ·········· security headers for docs, lab, roll, go and listen
 ```
 
 - `node security/sync-vercel.mjs` generates the headers; `pnpm security:check` checks them.
@@ -89,11 +90,10 @@ site ··············· canonical origins and contact constants
 - **Anything doubtful builds:** a missing, malformed or unknown previous SHA, a previous
   commit that is not in the clone (shallow clones are common), an unrecognizable working
   directory, or a git error. A wrongly skipped deployment is the costly mistake.
-- A shared path rebuilds all six projects, even an app that does not use it: go does not
+- A shared path rebuilds all seven projects, even an app that does not use it: go does not
   use `packages/design`, and roll takes only its reduced-motion helper.
 - Changes only under `docs/`, in the root README or in other apps skip a project.
-- `apps/listen/web` is known to the script but has no Vercel project yet. It is one level deeper, so
-  its command will be `node ../../../security/vercel-ignore.mjs`. It also watches
+- `apps/listen/web` is one level deeper, so its command is `node ../../../security/vercel-ignore.mjs`. It also watches
   `apps/listen/api/openapi.json`, the contract its client is generated from; nothing else in the
   API rebuilds it.
 - **When an app starts using a new shared folder, add it to `sharedPaths` in the script
@@ -102,6 +102,25 @@ site ··············· canonical origins and contact constants
 `security/vercel-ignore.test.mjs` runs the real script in throwaway git repositories and
 covers each rule above. It proves the script, not how Vercel evaluates the setting; that is
 confirmed on real deployments ([operations.md](operations.md)).
+
+## listen web
+
+After merging the web app, follow these steps in order. The weekly production check includes the
+host from this release.
+
+1. Import `RaioViajante/web` as project `listen`. Choose Astro, set the Root Directory to
+   `apps/listen/web`, and enable files outside the Root Directory. Use Node 24.x, production branch
+   `main`, default install and build commands, standard preview protection, and no environment variables.
+2. Add `listen.raioviajante.com` under the project's domains. Use the CNAME target that Vercel
+   shows for that exact domain.
+3. In the Cloudflare zone for `raioviajante.com`, set the `listen` CNAME to that target, with
+   **DNS only**. Add a verification TXT only if Vercel requests one.
+4. Wait for Vercel to show a valid domain and HTTPS. Check health, anonymous session, GitHub
+   redirect, owner sign-in and sign-out, and rejection with another account. Verify the API
+   keeps its own headers and supplies no cookie on an anonymous session request.
+
+The production callback is on the custom domain. On Vercel previews the sign-in link takes the
+owner to the production origin. The rewrite keeps API traffic same-origin for the browser.
 
 ## listen API
 
@@ -172,7 +191,7 @@ After changing a setting, or setting up a new project:
 9. **Verify.** For go, use its list in
    [operations.md](operations.md#first-deploy-live-checks). For the others, check the
    sitemap, robots, social images, host 404, cross-origin search index, icons and manifest.
-   Then check that a commit touching only `packages/design` rebuilds all six projects, and
+   Then check that a commit touching only `packages/design` rebuilds all seven projects, and
    one touching only `apps/docs` rebuilds only docs (Deployments shows "Canceled by Ignored
    Build Step" for the others).
 
