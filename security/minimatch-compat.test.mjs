@@ -41,8 +41,8 @@ const atLeast = (version, minimum) => {
 test("eslint resolves minimatch to the shim over a patched release", () => {
   assert.match(shimEntry, /minimatch-compat/);
   assert.ok(
-    atLeast(modernVersion(), "11.0.1"),
-    `minimatch ${modernVersion()} is below the GHSA-g3hv-75wg-m249 fix`,
+    atLeast(modernVersion(), "11.0.25"),
+    `minimatch ${modernVersion()} is below the GHSA-p9q2-3w37-w9wr fix`,
   );
 });
 
@@ -95,7 +95,7 @@ test("the patched pattern preprocessing limit applies through the shim", () => {
   // a child process with a small heap and a deadline instead of in this one.
   // Both sides of the configured limit are pinned, so the option itself is
   // what bounds the work: six repetitions build exactly 64 sets, and seven
-  // would pass 64, which 11.0.10 refuses with a RangeError (11.0.1 to 11.0.3
+  // would pass 64, which the current release refuses with a RangeError (11.0.1 to 11.0.3
   // returned the set cut at the limit instead).
   const script = `
     const m = require(${JSON.stringify(shimEntry)});

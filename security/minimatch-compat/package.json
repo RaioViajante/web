@@ -6,6 +6,6 @@
   "license": "MIT",
   "main": "index.js",
   "dependencies": {
-    "minimatch-modern": "npm:minimatch@11.0.10"
+    "minimatch-modern": "npm:minimatch@11.0.31"
   }
 }
