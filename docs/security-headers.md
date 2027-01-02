@@ -1,6 +1,6 @@
 # security headers
 
-the HTTP security headers and Content Security Policy of the six apps.<br>
+the HTTP security headers and Content Security Policy of the seven web apps.<br>
 `security/headers.ts` is the only source; this page says what it does and why.
 
 ## where they come from
@@ -29,7 +29,7 @@ security/headers.test.mjs ·············· policy tests, and an audi
 root, dump ···· nonce CSP, dynamic HTML
 docs, lab ····· static CSP, external scripts and CSS only
 roll ·········· static CSP; connects only to itself, since it reads no other site
-listen ········ not deployed yet; the same policy as roll
+listen ········ the same page policy as roll; its API sends separate Cloud Run headers
 go ············ one 404 page with one stylesheet, so everything else is denied
 ```
 

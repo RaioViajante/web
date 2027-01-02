@@ -1,6 +1,6 @@
 # architecture
 
-how the pieces fit: six apps, one shared design package, three neutral folders.
+how the pieces fit: seven web apps, one shared design package, three neutral folders.
 
 RaioViajante/web is not one application split into parts. Each app has its own purpose,
 framework and production deployment. They share one pnpm workspace, one lockfile, one CI
@@ -31,16 +31,16 @@ The sites link to one another by full URL. None implements another site as a loc
 ### listen
 
 listen is a personal read-aloud tool with one user, its owner. It has two parts: `apps/listen/api`
-(Java), live on Google Cloud Run, and `apps/listen/web` (Astro, on Vercel), which comes in phase 2 and
-does not exist yet. What exists is the groundwork:
+(Java), live on Google Cloud Run, and [`apps/listen/web`](../apps/listen/web/README.md)
+(static Astro), which is ready to configure on Vercel after its first merge:
 
 - The [API](../apps/listen/api/README.md) signs its owner in, reports its health and refuses everything else. Its
   modules are Java packages, and a test keeps them apart. [infra/listen](../infra/listen/README.md)
   describes its cloud, which the owner applies by hand.
 - `LISTEN` in `site/sites.ts`, outside `SITES`: no search, locales, footer or sitemap lists it.
-  `UNPUBLISHED_HOSTS` keeps it out of the production check and security.txt until it ships.
-- The shared legal and 404 templates accept it, and the workspace, boundaries test, CSP and Ignored
-  Build Step know `apps/listen/web`.
+- The home page checks the session with the API and displays the owner's menu. The public pages
+  use the shared legal and 404 templates. The production check includes the web host and its
+  same-origin health and anonymous session endpoints.
 
 The choices behind it are in [decisions/](decisions/README.md).
 
@@ -147,7 +147,7 @@ by a relative path into `packages/`. Two exceptions read a file, because the too
 
 ## deployment topology
 
-One Git repository feeds six Vercel projects. Each builds only its own app directory:
+One Git repository feeds seven Vercel projects. Each builds only its own app directory:
 
 ```text
 RaioViajante/web (main)

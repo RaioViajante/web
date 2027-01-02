@@ -17,6 +17,7 @@
     "./sections": "./blocks/sections.ts",
     "./sound": "./sound/index.ts",
     "./behavior": "./behavior.ts",
+    "./page-behavior": "./page-behavior.ts",
     "./behavior-react": "./behavior-react.tsx",
     "./clock": "./clock.ts",
     "./reduced-motion": "./reduced-motion.ts",

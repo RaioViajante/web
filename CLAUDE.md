@@ -13,7 +13,7 @@ explicit task instructions take precedence. `CLAUDE.md` mirrors this file.
 | `apps/lab`               | `@raioviajante/lab`           | Interactive experiments             |
 | `apps/roll`              | `@raioviajante/roll`          | Photo hobby, with its own design    |
 | `apps/go`                | `@raioviajante/go`            | Short links: redirects only         |
-| `apps/listen/web`        | `@raioviajante/listen`        | Read-aloud tool, web (planned)      |
+| `apps/listen/web`        | `@raioviajante/listen`        | Read-aloud tool, web                |
 | `apps/listen/api`        | none: Maven, not pnpm         | Read-aloud tool, API (Cloud Run)    |
 | `packages/design`        | `@raioviajante/design`        | Shared design, behavior and artwork |
 | `packages/observability` | `@raioviajante/observability` | Server logs of root and dump        |
@@ -51,9 +51,8 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
   root, dump, docs and lab.
 - `apps/go` is outside it too: redirects and one plain 404 page, described in
   `apps/go/AGENTS.md`.
-- `apps/listen` is the owner's read-aloud tool, in two parts: `web` (Astro, not
-  built yet) and `api` (Java, live on Cloud Run), whose cloud is described in
-  `infra/listen`. `web` uses the shared tokens,
+- `apps/listen` is the owner's read-aloud tool: `web` is static Astro and `api`
+  is Java on Cloud Run, described in `infra/listen`. `web` uses the shared tokens,
   font, parts and templates, but not the four-site shell, sound, search or
   Portuguese. See `docs/decisions/`. "All four apps" does not include it.
 - All four apps load `@raioviajante/design/styles.css`. Colors come from
@@ -92,6 +91,8 @@ Read `docs/design-system.md` and `docs/blocks.md` for the implemented contract.
 - Next.js renders shared React on the server. Astro uses `@astrojs/react`
   statically: no `client:*` or browser React. Shared `behavior` handles common
   interactions; lab benches use small plain TypeScript Astro scripts.
+  Listen's home is the exception: its own external module mounts React for
+  session state without Astro client directives.
 - Web Audio synthesis lives in `packages/design/sound`; no audio files or sound
   on load. Use `data-sound` / `playSound`, one `rv-sound` cookie on
   `.raioviajante.com`, and respect reduced motion.
@@ -172,7 +173,7 @@ Never push without explicit authorization or rewrite imported history/tags
 
 ## Production and generated files
 
-- See `docs/deployment.md`: six Vercel projects, Root Directory `apps/<app>`.
+- See `docs/deployment.md`: seven Vercel projects, Root Directory `apps/<app>` (listen: `apps/listen/web`).
   Each app's `vercel.json` holds its framework and Ignored Build Step
   (`security/vercel-ignore.mjs`), which must keep watching the shared paths
   listed there. Dashboard settings, domains and environment (dump

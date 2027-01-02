@@ -8,6 +8,8 @@ this is the one place that records production state. other pages link here.
 The repository, the GitHub checks and the six Vercel projects have been run and verified
 in production; go since 2026-12-22. "First push" and "First deploy" record what was
 inspected then, and are the checklist for repeating it on a new setup.
+The listen API sign-in is deployed. The listen web host still needs its
+[first Vercel deployment and DNS setup](deployment.md#listen-web).
 
 ## before every push
 

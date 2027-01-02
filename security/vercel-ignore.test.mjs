@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
-  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -196,8 +195,6 @@ test("appFromCwd only accepts the directory of a known app", () => {
 test("every project calls the same short script command", () => {
   for (const app of apps) {
     const file = join(here, `../apps/${app}/vercel.json`);
-    // listen's web app does not exist yet; its command is checked once it does.
-    if (app === "listen/web" && !existsSync(file)) continue;
     const { ignoreCommand } = JSON.parse(readFileSync(file, "utf8"));
     assert.equal(ignoreCommand, command(app), app);
   }

@@ -1,0 +1,44 @@
+{
+  "name": "@raioviajante/listen",
+  "private": true,
+  "version": "0.0.1",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro check && astro build",
+    "preview": "astro preview --port 4324",
+    "typecheck": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "api:generate": "openapi-typescript ../api/openapi.json -o src/session/api.generated.ts",
+    "api:check": "openapi-typescript ../api/openapi.json -o src/session/api.generated.ts --check",
+    "test": "pnpm api:check && vitest run tests/session.test.ts && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.0.0",
+    "@raioviajante/design": "workspace:*",
+    "astro": "^7.4.12",
+    "openapi-fetch": "0.17.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-astro": "^1.3.1",
+    "openapi-typescript": "7.13.0",
+    "prettier": "^3.9.6",
+    "prettier-plugin-astro": "^1.0.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.70.0",
+    "vitest": "^5.0.3"
+  }
+}

@@ -30,7 +30,8 @@ export interface NavItem {
 
 export interface NavGroupProps {
   label: string;
-  items: NavItem[];
+  /** An item without an href is rendered as plain text. */
+  items: Array<NavItem | Omit<NavItem, "href">>;
   /** The item whose `href` equals this value is current. */
   current?: string;
   /**
@@ -64,25 +65,39 @@ export function NavGroup({
   collapsible,
   linkComponent,
 }: NavGroupProps) {
-  const links = items.map((item, index) => (
-    <SiteLink
-      key={item.href}
-      linkComponent={linkComponent}
-      href={item.href}
-      data-sound="nav"
-      className={item.sub ? "rv-nav__sub" : undefined}
-      aria-current={
-        item.href === current
-          ? "page"
-          : item.href === section
-            ? "true"
-            : undefined
-      }
-    >
-      <span className="rv-nav__num">{item.number ?? pad(index)}</span>
-      <span>{item.label}</span>
-    </SiteLink>
-  ));
+  const links = items.map((item, index) => {
+    const text = (
+      <>
+        <span className="rv-nav__num">{item.number ?? pad(index)}</span>
+        <span>{item.label}</span>
+      </>
+    );
+    if (!("href" in item))
+      return (
+        <span className="rv-nav__text" key={item.label}>
+          {text}
+        </span>
+      );
+
+    return (
+      <SiteLink
+        key={item.href}
+        linkComponent={linkComponent}
+        href={item.href}
+        data-sound="nav"
+        className={item.sub ? "rv-nav__sub" : undefined}
+        aria-current={
+          item.href === current
+            ? "page"
+            : item.href === section
+              ? "true"
+              : undefined
+        }
+      >
+        {text}
+      </SiteLink>
+    );
+  });
   return (
     <nav
       className="rv-nav"

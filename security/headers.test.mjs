@@ -69,11 +69,11 @@ async function* htmlFiles(directory) {
   }
 }
 
-for (const site of ["docs", "lab", "roll"]) {
+for (const site of ["docs", "lab", "roll", "listen"]) {
   test(`${site}: every built page works without inline scripts or unlisted styles`, async () => {
     let pages = 0;
     for await (const file of htmlFiles(
-      new URL(`../apps/${site}/dist/`, import.meta.url),
+      new URL(`../apps/${site === "listen" ? "listen/web" : site}/dist/`, import.meta.url),
     )) {
       const html = await readFile(file, "utf8");
       pages++;

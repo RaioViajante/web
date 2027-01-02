@@ -21,4 +21,5 @@ export const appCopies = {
   ...next("dump"),
   ...astro("docs"),
   ...astro("lab"),
+  ...astro("listen/web"),
 };

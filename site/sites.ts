@@ -76,7 +76,7 @@ export const hostOrigins: Record<HostId, string> = /* @__PURE__ */ (() => ({
  * the production check does not visit them. Remove a host here in the change
  * that publishes its app.
  */
-export const UNPUBLISHED_HOSTS: readonly HostId[] = ["listen"];
+export const UNPUBLISHED_HOSTS: readonly HostId[] = [];
 
 export const CONTACT = {
   email: "mail@raioviajante.com",
