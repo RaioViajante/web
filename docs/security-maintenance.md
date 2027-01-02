@@ -50,6 +50,11 @@ them.
 | `sprintf-js` 1.0.3 | [GHSA-hp3w-g68c-fv3c](https://github.com/advisories/GHSA-hp3w-g68c-fv3c) | 2026-10-22 | dump's `gray-matter > js-yaml > argparse`, and Jest                           |
 | `deepmerge` 4.3.1  | [GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) | 2026-11-16 | Jest's `jest-config` only, in dump's tests                                    |
 
+## patched within existing ranges
+
+The lockfile resolves `js-yaml` to 3.15.3 and 4.3.3, and `ws` to 7.5.16 and 8.23.4.
+Their existing parent ranges allow these updates.
+
 ## overrides
 
 In `pnpm-workspace.yaml`. Each replaces a vulnerable version its owner still asks for. Remove
@@ -61,8 +66,8 @@ one when the owning package ships the fix.
 | `satori` 0.25.0 to 0.33.5       | `@vercel/og` 0.11.1 pins 0.25.0, which escapes SVG incorrectly (GHSA-wx4j-mvgx-mqwp, fixed in 0.33.5)                                                                                         | `@vercel/og` ships it in a version we can use                          |
 | `sharp` 0.34.5 to 0.35.5        | `@vercel/og` 0.11.1 asks for `^0.34.5`, with libvips/librsvg advisories fixed in 0.35.5                                                                                                       | same                                                                   |
 | `zod` to 4.6.7                  | chromium-bidi accepts 3 or 4, but the lockfile kept 3.25.76 (GHSA-mrhx-c7xc-m3w5)                                                                                                             | the lockfile resolves a patched version without it                     |
-| `minimatch` 9 and 10 to 11.0.10 | GHSA-g3hv-75wg-m249, fixed in 11.0.1                                                                                                                                                          | typescript-estree, glob and test-exclude ask for a patched range       |
-| `glob` 9 to 14.0.1, to 14.0.7   | GHSA-3g3m-2fjr-6pw4, fixed in 14.0.2                                                                                                                                                          | Jest and its coverage tooling ask for a patched range                  |
+| `minimatch` 9 and 10 to 11.0.31 | GHSA-g3hv-75wg-m249 and later advisories through GHSA-p9q2-3w37-w9wr                                                                                                                                                          | typescript-estree, glob and test-exclude ask for a patched range       |
+| `glob` 9 to 14.0.1, to 15.0.14  | GHSA-3g3m-2fjr-6pw4 and later advisories through GHSA-w4g8-mp59-hhc3                                                                                                                                                          | Jest and its coverage tooling ask for a patched range                  |
 | `minimatch` 3.1.5 to the shim   | same minimatch advisory; see [the shim](#minimatch-shim)                                                                                                                                      | eslint and its plugins ask for minimatch 11 or later, or stop using it |
 | `css-what` 7 to 8.1.0           | svgo 4.1.0 asks for `^7.0.0`, which has no fix (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff)                                                                                | svgo asks for css-what 8                                               |
 | `css-select` 6 to 7.0.0         | svgo 4.1.0 asks for 6, which asks for domutils 3; the fix is only in domutils 4.1.0 (GHSA-42h4-gpjh-8xhf, GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj, GHSA-pvqx-4ghw-x6gp) | svgo asks for css-select 7                                             |
@@ -79,7 +84,7 @@ one when the owning package ships the fix.
   It is in the production class through astro, but docs and lab do not configure it. With
   css-what 8, output for one test SVG and the docs and lab builds were identical.
 - **pnpm warns** that two minimatch overrides match the same dependency. The result is right:
-  eslint and its plugins get the shim, the rest get 11.0.10.
+  eslint and its plugins get the shim, the rest get 11.0.31.
 
 ### pinned: shiki
 
@@ -96,7 +101,7 @@ minimatch 11 has only named exports. When this was decided, the newest eslint as
 
 `security/minimatch-compat` is a private package with one line of code:
 `module.exports = require("minimatch-modern").minimatch`, where `minimatch-modern` is
-`npm:minimatch@11.0.10`. It is a wrapper over a patched release, not a reimplementation and not
+`npm:minimatch@11.0.31`. It is a wrapper over a patched release, not a reimplementation and not
 an upstream fix of 3.1.5. It says nothing about vulnerabilities in other glob or pattern code.
 
 **Exposure.** The advisory covers every release below 11.0.1, but 3.1.5 has neither the
@@ -106,8 +111,7 @@ default is 1. The shim removes a flagged release, without evidence of exposure.
 
 **Evidence.** `security/minimatch-compat.test.mjs` resolves `minimatch` as eslint does and checks
 the version, the call shape, 21 results taken from 3.1.5, the missing `makeRe` and the patched
-limit. One-off comparisons with 3.1.5 were made in October 2026 on 11.0.3 and **not re-run for
-11.0.10**:
+limit. One-off comparisons with 3.1.5 were made in October 2026 on 11.0.3 and apply only to that release:
 
 ```
 callable form ············ 5,730 of 5,733 combinations agreed
@@ -125,7 +129,7 @@ plugin rules ············· 7 of the 8 that call minimatch gave the 
 - With `dot: true` (and `matchBase: true` for `.*`), 3.1.5 matched `/abs/..` against `.*` and
   `**/.*`; 11 does not. No pattern or path in our configs is affected.
 - At `optimizationLevel` 2, a pattern past `braceExpandMax` (100,000 by default) throws a
-  `RangeError` ("too many patterns"). glob 14.0.7 always uses level 2 with a limit of 10,000, so
+  `RangeError` ("too many patterns"). glob 15.0.14 uses level 2 with a limit of 10,000, so
   a glob that repeats `**/../<dir>` 14 or more times throws. No pattern here contains `**/..`.
   The limit bounds the work; it does not make a very large pattern free.
 - More than 256 extglobs in a pattern throws a `TypeError` ("too many extglobs") at any level.
